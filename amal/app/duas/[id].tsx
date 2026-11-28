@@ -137,7 +137,7 @@ export default function DuaDetailsScreen() {
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <ScreenHeader
-        title={isRecitation ? 'দোয়ার বিস্তারিত' : 'আমলের বিস্তারিত'}
+        title={`${primaryCategory ? `${primaryCategory.nameBn} • ` : ''}${CONTENT_TYPE_LABELS[contentType]}`}
         rightAction={
           <View style={styles.headerActionsRow}>
             <Pressable
@@ -201,18 +201,9 @@ export default function DuaDetailsScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
-        {/* Category Tag + Short Title (always anchors context at top) */}
-        <View style={styles.titleBlock}>
-          <View style={[styles.categoryChip, { backgroundColor: theme.surfaceSubtle }]}>
-            <Text style={[styles.categoryChipText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-              {primaryCategory ? `${primaryCategory.nameBn} • ` : ''}
-              {CONTENT_TYPE_LABELS[contentType]}
-            </Text>
-          </View>
-          <Text style={[styles.title, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-            {dua.titleBn}
-          </Text>
-        </View>
+        <Text style={[styles.title, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+          {dua.titleBn}
+        </Text>
 
         {activeTab === 'main' ? (
           <FadeSlideIn duration={DURATION.quick} style={styles.tabContent}>
@@ -591,13 +582,6 @@ const styles = StyleSheet.create({
   tabText: { fontSize: 13, lineHeight: 19 },
   tabContent: { gap: SPACING.lg },
   scroll: { padding: SPACING.lg, gap: SPACING.md + 2, paddingBottom: 40 },
-  titleBlock: { gap: SPACING.xs, alignItems: 'flex-start' },
-  categoryChip: {
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
-    borderRadius: RADII.sm,
-  },
-  categoryChipText: { fontSize: 12, lineHeight: 18 },
   title: { fontSize: 21, lineHeight: 30 },
   audioBtn: {
     minHeight: MIN_TOUCH_TARGET,
