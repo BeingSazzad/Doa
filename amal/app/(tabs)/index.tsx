@@ -529,11 +529,6 @@ export default function HomeScreen() {
             <Text style={[styles.heroSub, { fontFamily: FONT_FAMILIES.bengaliRegular }]}>
               আজকের দিনটিও হোক আল্লাহর সন্তুষ্টির জন্য
             </Text>
-            <View style={styles.heroDatePill}>
-              <Text style={[styles.heroDateText, { fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                {bdHijri.formattedBn} • {formatBengaliDate(todayIso)}
-              </Text>
-            </View>
           </View>
           <Pressable
             accessibilityRole="button"
@@ -558,10 +553,10 @@ export default function HomeScreen() {
             </View>
             <View style={styles.prayerInfoCol}>
               <Text style={[styles.prayerSmallLabel, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                এখনকার নামাজ ({prayer.currentPrayerNameBn}) • {prefs.city === 'Dhaka' ? 'ঢাকা' : prefs.city}
+                এখনকার নামাজ • {bdHijri.formattedBn}
               </Text>
               <Text style={[styles.prayerBigTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                {prayer.nextPrayerNameBn} এর সময় আসছে
+                {prayer.currentPrayerNameBn} ওয়াক্ত
               </Text>
               <Text style={[styles.prayerCountdown, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                 {prayer.countdownDigitalBn}
@@ -584,7 +579,7 @@ export default function HomeScreen() {
             <View style={styles.prayerToggleLeft}>
               <Bell size={16} color={theme.primary} />
               <Text style={[styles.prayerToggleText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                দৈনিক আমলের রিমাইন্ডার সক্রিয় রাখুন
+                নামাজ ও আমলের আগে মনে করিয়ে দিন
               </Text>
             </View>
             <Switch
@@ -622,14 +617,6 @@ export default function HomeScreen() {
             </View>
           </Pressable>
         ) : null}
-
-        {/* Honest Content Policy Notice */}
-        <NoticeBanner
-          variant="info"
-          message="উৎস যাচাইকৃত ডেমো ডেটাসেট (আলেম পর্যালোচনা মুলতবি)। প্রতিটি দোয়ায় মূল কুরআন-হাদীস রেফারেন্স যুক্ত আছে।"
-          actionLabel="নীতিমালা"
-          onAction={() => router.push('/settings/about')}
-        />
       </View>
     </ScrollView>
   );

@@ -252,9 +252,6 @@ export default function DuaDetailsScreen() {
             <Text style={[styles.cardBodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
               {shortSourceStr}
             </Text>
-            <Text style={[styles.sourceStatusNote, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-              মূল আরবি লিংক ও হাদীসের মান দেখতে “তথ্য ও সূত্র” ট্যাবে চাপুন • ডেমো ডেটাসেট (আলেম পর্যালোচনা মুলতবি)
-            </Text>
           </Pressable>
         )}
 
@@ -356,12 +353,7 @@ export default function DuaDetailsScreen() {
               {isThisPlaying ? 'তেলাওয়াত বিরতি দিন' : 'দোয়া শুনুন'}
             </Text>
           </Pressable>
-        ) : (
-          <NoticeBanner
-            variant="info"
-            message="এই দোয়ার যাচাইকৃত অডিও রেকর্ডিং এখনো যুক্ত হয়নি। সঠিক উচ্চারণের জন্য মূল আরবি অনুসরণ করুন।"
-          />
-        )}
+        ) : null}
 
         {/* Bottom 3 Action Pills matching Reference Screen 3 */}
         <View style={styles.bottomActionsRow}>
@@ -405,35 +397,6 @@ export default function DuaDetailsScreen() {
               আমলে যোগ
             </Text>
           </Pressable>
-        </View>
-
-        {/* Secondary Helpful Shortcuts */}
-        <View style={styles.secondaryRow}>
-          <Pressable
-            onPress={() =>
-              router.push({
-                pathname: '/reminders/configure',
-                params: { kind: 'amal', duaId: dua.id },
-              })
-            }
-            style={[styles.smallPillBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
-          >
-            <BellPlus size={14} color={theme.primary} />
-            <Text style={[styles.smallPillText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-              রিমাইন্ডার সেট করুন
-            </Text>
-          </Pressable>
-          {(dua.prescribedCount || dua.isDailyAmal) ? (
-            <Pressable
-              onPress={() => router.push('/tasbih')}
-              style={[styles.smallPillBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
-            >
-              <Sparkles size={14} color={theme.primary} />
-              <Text style={[styles.smallPillText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                তাসবিহ কাউন্টার
-              </Text>
-            </Pressable>
-          ) : null}
         </View>
       </ScrollView>
     </View>

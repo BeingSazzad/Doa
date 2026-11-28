@@ -111,8 +111,8 @@ export default function DuaCategoriesScreen() {
                     style={[styles.catCount, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}
                   >
                     {cat.duaCount > 0
-                      ? `${toBengaliDigits(cat.duaCount)}টি যাচাইকৃত দোয়া ও দলীল`
-                      : `${cat.nameEn} • যাচাইকৃত এন্ট্রি যুক্ত হচ্ছে`}
+                      ? `${toBengaliDigits(cat.duaCount)}টি দোয়া`
+                      : cat.nameEn}
                   </Text>
                 </View>
                 <ChevronRight size={18} color={theme.textMuted} />

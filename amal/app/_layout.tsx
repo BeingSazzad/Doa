@@ -6,11 +6,11 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import {
-  NotoSansBengali_400Regular,
-  NotoSansBengali_500Medium,
-  NotoSansBengali_600SemiBold,
-  NotoSansBengali_700Bold,
-} from '@expo-google-fonts/noto-sans-bengali';
+  HindSiliguri_400Regular,
+  HindSiliguri_500Medium,
+  HindSiliguri_600SemiBold,
+  HindSiliguri_700Bold,
+} from '@expo-google-fonts/hind-siliguri';
 import {
   NotoNaskhArabic_400Regular,
   NotoNaskhArabic_500Medium,
@@ -35,10 +35,10 @@ export default function RootLayout() {
   const bootstrap = useAppStore((s) => s.bootstrap);
 
   const [fontsLoaded] = useFonts({
-    NotoSansBengali_400Regular,
-    NotoSansBengali_500Medium,
-    NotoSansBengali_600SemiBold,
-    NotoSansBengali_700Bold,
+    HindSiliguri_400Regular,
+    HindSiliguri_500Medium,
+    HindSiliguri_600SemiBold,
+    HindSiliguri_700Bold,
     NotoNaskhArabic_400Regular,
     NotoNaskhArabic_500Medium,
     NotoNaskhArabic_700Bold,
