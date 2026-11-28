@@ -52,10 +52,8 @@ export default function HijriMonthsGuideScreen() {
                 <Pressable
                   onPress={() => setExpandedMonth(expanded ? null : m.monthNumber)}
                   accessibilityRole="button"
-                  style={({ pressed }) => [
-                    styles.rowHeader,
-                    { backgroundColor: pressed ? theme.surfaceSubtle : 'transparent' },
-                  ]}
+                  android_ripple={{ color: theme.surfaceSubtle }}
+                  style={styles.rowHeader}
                 >
                   <View style={[styles.numBadge, { backgroundColor: theme.surfaceSubtle }]}>
                     <Text style={[styles.numText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>

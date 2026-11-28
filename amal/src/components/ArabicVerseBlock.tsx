@@ -52,10 +52,11 @@ export function ArabicVerseBlock({
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
             accessibilityLabel="আরবি দোয়া কপি করুন"
-            style={({ pressed }) => [
+            android_ripple={{ color: theme.surfaceSubtle }}
+            style={[
               styles.copyChip,
               {
-                backgroundColor: pressed ? theme.surfaceSubtle : theme.background,
+                backgroundColor: theme.background,
                 borderColor: theme.border,
               },
             ]}

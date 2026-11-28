@@ -51,10 +51,8 @@ export default function SalahGuideScreen() {
                 <Pressable
                   onPress={() => setExpandedId(expanded ? null : item.id)}
                   accessibilityRole="button"
-                  style={({ pressed }) => [
-                    styles.rowHeader,
-                    { backgroundColor: pressed ? theme.surfaceSubtle : 'transparent' },
-                  ]}
+                  android_ripple={{ color: theme.surfaceSubtle }}
+                  style={styles.rowHeader}
                 >
                   <View style={styles.rowTextCol}>
                     <Text style={[styles.rowTitle, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>

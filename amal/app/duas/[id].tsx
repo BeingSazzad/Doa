@@ -275,7 +275,8 @@ export default function DuaDetailsScreen() {
               <Pressable
                 onPress={() => void toggleFavorite(dua.id)}
                 accessibilityRole="button"
-                style={({ pressed }) => [styles.actionBtn, { opacity: pressed ? 0.65 : 1 }]}
+                android_ripple={{ color: theme.surfaceSubtle }}
+                style={styles.actionBtn}
               >
                 <Bookmark size={18} color={theme.primary} fill={isFav ? theme.primary : 'none'} />
                 <Text
@@ -295,7 +296,8 @@ export default function DuaDetailsScreen() {
               <Pressable
                 onPress={() => router.push({ pathname: '/amal/edit', params: { duaId: dua.id } })}
                 accessibilityRole="button"
-                style={({ pressed }) => [styles.actionBtn, { opacity: pressed ? 0.65 : 1 }]}
+                android_ripple={{ color: theme.surfaceSubtle }}
+                style={styles.actionBtn}
               >
                 <PlusCircle size={18} color={theme.primary} />
                 <Text
@@ -309,7 +311,8 @@ export default function DuaDetailsScreen() {
               <Pressable
                 onPress={() => void handleShare()}
                 accessibilityRole="button"
-                style={({ pressed }) => [styles.actionBtn, { opacity: pressed ? 0.65 : 1 }]}
+                android_ripple={{ color: theme.surfaceSubtle }}
+                style={styles.actionBtn}
               >
                 <Share2 size={18} color={theme.primary} />
                 <Text

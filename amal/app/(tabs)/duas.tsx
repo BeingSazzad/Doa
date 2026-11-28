@@ -95,10 +95,8 @@ export default function DuaCategoriesScreen() {
         {/* Smart Search Trigger (Tonal borderless pill) */}
         <Pressable
           onPress={() => router.push('/duas/search')}
-          style={({ pressed }) => [
-            styles.searchBar,
-            { backgroundColor: pressed ? theme.border : theme.surfaceSubtle },
-          ]}
+          android_ripple={{ color: theme.border }}
+          style={[styles.searchBar, { backgroundColor: theme.surfaceSubtle }]}
           accessibilityRole="search"
         >
           <Search size={19} color={theme.textSecondary} />
@@ -191,10 +189,10 @@ export default function DuaCategoriesScreen() {
                 <Pressable
                   key={cat.id}
                   onPress={() => router.push(`/duas/category/${cat.id}`)}
-                  style={({ pressed }) => [
+                  android_ripple={{ color: theme.surfaceSubtle }}
+                  style={[
                     styles.catRow,
                     {
-                      backgroundColor: pressed ? theme.surfaceSubtle : 'transparent',
                       borderBottomColor: theme.border,
                       borderBottomWidth: idx < categories.length - 1 ? 1 : 0,
                     },
@@ -253,10 +251,10 @@ export default function DuaCategoriesScreen() {
                 <Pressable
                   key={prof.id}
                   onPress={() => router.push(`/duas/collection/${prof.id}` as never)}
-                  style={({ pressed }) => [
+                  android_ripple={{ color: theme.surfaceSubtle }}
+                  style={[
                     styles.catRow,
                     {
-                      backgroundColor: pressed ? theme.surfaceSubtle : 'transparent',
                       borderBottomColor: theme.border,
                       borderBottomWidth: idx < CURATED_COLLECTIONS.length - 1 ? 1 : 0,
                     },
@@ -292,10 +290,10 @@ export default function DuaCategoriesScreen() {
                 <Pressable
                   key={prof.id}
                   onPress={() => router.push(`/duas/collection/${prof.id}` as never)}
-                  style={({ pressed }) => [
+                  android_ripple={{ color: theme.surfaceSubtle }}
+                  style={[
                     styles.catRow,
                     {
-                      backgroundColor: pressed ? theme.surfaceSubtle : 'transparent',
                       borderBottomColor: theme.border,
                       borderBottomWidth: idx < LIFESTYLE_PROFILES.length - 1 ? 1 : 0,
                     },
@@ -344,7 +342,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  scroll: { paddingTop: SPACING.lg, paddingBottom: SPACING.xxxl, gap: SPACING.md },
+  scroll: { paddingTop: SPACING.md, paddingBottom: SPACING.xxl, gap: SPACING.md },
   searchBar: {
     marginHorizontal: SPACING.lg,
     minHeight: MIN_TOUCH_TARGET,
@@ -354,7 +352,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACING.sm,
   },
-  searchPlaceholder: { fontSize: 14, lineHeight: 20, flex: 1 },
+  searchPlaceholder: { fontSize: 14, lineHeight: 20, flex: 1, minWidth: 0 },
   segmentBar: {
     marginHorizontal: SPACING.lg,
     flexDirection: 'row',
@@ -403,8 +401,9 @@ const styles = StyleSheet.create({
     borderRadius: RADII.md,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
-  catTextCol: { flex: 1, gap: 2 },
+  catTextCol: { flex: 1, minWidth: 0, gap: 2 },
   catName: { fontSize: 15, lineHeight: 22 },
   catCount: { fontSize: 13, lineHeight: 18 },
 });

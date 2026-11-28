@@ -129,12 +129,12 @@ export function BangladeshDistrictPicker({
           <Pressable
             onPress={() => void handleDetect()}
             disabled={detecting}
-            style={({ pressed }) => [
+            android_ripple={{ color: theme.border }}
+            style={[
               styles.detectBtn,
               {
                 backgroundColor: theme.surfaceSubtle,
                 borderColor: theme.primary,
-                opacity: pressed ? 0.85 : 1,
               },
             ]}
             accessibilityRole="button"

@@ -49,13 +49,13 @@ export function DuaListItem({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={dua.titleBn}
-      style={({ pressed }) => [
+      android_ripple={{ color: theme.surfaceSubtle }}
+      style={[
         styles.row,
         {
           backgroundColor: theme.surface,
           borderBottomColor: theme.border,
           borderBottomWidth: showDivider ? 1 : 0,
-          opacity: pressed ? 0.72 : 1,
         },
       ]}
     >
@@ -101,10 +101,10 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: SPACING.md,
+    paddingVertical: SPACING.sm + 3,
     paddingHorizontal: SPACING.lg,
     gap: SPACING.md,
-    minHeight: 58,
+    minHeight: 54,
   },
   typeBadge: {
     width: 36,
@@ -112,9 +112,11 @@ const styles = StyleSheet.create({
     borderRadius: RADII.md,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   textCol: {
     flex: 1,
+    minWidth: 0,
   },
   title: {
     fontSize: 15,
@@ -126,5 +128,6 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: RADII.sm,
     overflow: 'hidden',
+    flexShrink: 0,
   },
 });

@@ -97,13 +97,8 @@ export function EvidencePanel({ evidences }: { evidences: Evidence[] }) {
           <Pressable
             accessibilityRole="link"
             onPress={() => void Linking.openURL(ev.sourceUrl)}
-            style={({ pressed }) => [
-              styles.linkBtn,
-              {
-                borderColor: theme.border,
-                backgroundColor: pressed ? theme.surfaceSubtle : 'transparent',
-              },
-            ]}
+            android_ripple={{ color: theme.surfaceSubtle }}
+            style={[styles.linkBtn, { borderColor: theme.border }]}
           >
             <Text
               numberOfLines={1}

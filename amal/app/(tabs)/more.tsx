@@ -152,10 +152,10 @@ export default function MoreScreen() {
           <Pressable
             key={item.route}
             onPress={() => router.push(item.route as never)}
-            style={({ pressed }) => [
+            android_ripple={{ color: theme.surfaceSubtle }}
+            style={[
               styles.row,
               {
-                backgroundColor: pressed ? theme.surfaceSubtle : 'transparent',
                 borderBottomColor: theme.border,
                 borderBottomWidth: idx < list.length - 1 ? 1 : 0,
               },
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     justifyContent: 'center',
   },
-  scroll: { paddingTop: SPACING.lg, gap: SPACING.lg, paddingBottom: 32 },
+  scroll: { paddingTop: SPACING.md, gap: SPACING.md + 2, paddingBottom: 24 },
   title: { fontSize: 20, lineHeight: 28 },
   group: { gap: SPACING.xs + 2 },
   groupTitle: { fontSize: 13, lineHeight: 19, paddingHorizontal: SPACING.lg },
@@ -223,8 +223,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
   },
-  left: { flexDirection: 'row', alignItems: 'center', gap: 14, flex: 1 },
-  textCol: { flex: 1, gap: 2 },
+  left: { flexDirection: 'row', alignItems: 'center', gap: 14, flex: 1, minWidth: 0 },
+  textCol: { flex: 1, minWidth: 0, gap: 2 },
   rowLabel: { fontSize: 15, lineHeight: 22 },
   rowSub: { fontSize: 13, lineHeight: 18 },
 });

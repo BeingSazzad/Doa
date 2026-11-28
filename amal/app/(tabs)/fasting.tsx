@@ -287,12 +287,12 @@ export default function FastingScreen() {
                             });
                           }
                         }}
-                        style={({ pressed }) => [
+                        android_ripple={{ color: theme.surfaceSubtle }}
+                        style={[
                           styles.planBtn,
                           {
                             backgroundColor: isSaved ? theme.surfaceSubtle : theme.background,
                             borderColor: isSaved ? theme.primary : theme.border,
-                            opacity: pressed ? 0.72 : 1,
                           },
                         ]}
                       >

@@ -299,12 +299,8 @@ export default function HomeScreen() {
         <Pressable
           onPress={() => router.push('/duas/search')}
           accessibilityRole="search"
-          style={({ pressed }) => [
-            styles.searchBar,
-            {
-              backgroundColor: pressed ? theme.border : theme.surfaceSubtle,
-            },
-          ]}
+          android_ripple={{ color: theme.border }}
+          style={[styles.searchBar, { backgroundColor: theme.surfaceSubtle }]}
         >
           <Search size={19} color={theme.textSecondary} />
           <Text numberOfLines={1} style={[styles.searchPlaceholder, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
@@ -354,7 +350,7 @@ export default function HomeScreen() {
               <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                 {nextSavedPlan ? 'আমার পরবর্তী রোজা' : 'আসন্ন নফল রোজা'}
               </Text>
-              <Pressable onPress={() => router.push('/(tabs)/fasting')} style={styles.seeAllBtn}>
+              <Pressable onPress={() => router.push('/(tabs)/fasting')} hitSlop={10} style={styles.seeAllBtn}>
                 <Text style={[styles.seeAllText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
                   ক্যালেন্ডার
                 </Text>
@@ -410,7 +406,7 @@ export default function HomeScreen() {
             <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
               প্রিয় দোয়া
             </Text>
-            <Pressable onPress={() => router.push('/favorites')} style={styles.seeAllBtn}>
+            <Pressable onPress={() => router.push('/favorites')} hitSlop={10} style={styles.seeAllBtn}>
               <Text style={[styles.seeAllText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
                 সব দেখুন
               </Text>
@@ -450,7 +446,7 @@ export default function HomeScreen() {
             <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
               আপনার জন্য নির্বাচিত দোয়া
             </Text>
-            <Pressable onPress={() => router.push('/settings/personalization')} style={styles.seeAllBtn}>
+            <Pressable onPress={() => router.push('/settings/personalization')} hitSlop={10} style={styles.seeAllBtn}>
               <Text style={[styles.seeAllText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
                 আগ্রহ
               </Text>
@@ -476,7 +472,7 @@ export default function HomeScreen() {
               <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                 {contextualHighlight.headingBn}
               </Text>
-              <Pressable onPress={() => router.push('/amal/virtuous')} style={styles.seeAllBtn}>
+              <Pressable onPress={() => router.push('/amal/virtuous')} hitSlop={10} style={styles.seeAllBtn}>
                 <Text style={[styles.seeAllText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
                   সব আমল
                 </Text>
@@ -521,7 +517,8 @@ const LivePrayerHeroRow = React.memo(function LivePrayerHeroRow({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel="নামাজের বিস্তারিত সময়সূচি দেখুন"
-      style={({ pressed }) => [styles.heroPrayerRow, { opacity: pressed ? 0.88 : 1 }]}
+      android_ripple={{ color: 'rgba(255, 255, 255, 0.16)' }}
+      style={styles.heroPrayerRow}
     >
       <View style={styles.prayerCol}>
         {livePrayer.isForbiddenNow ? (
@@ -529,20 +526,32 @@ const LivePrayerHeroRow = React.memo(function LivePrayerHeroRow({
             নিষিদ্ধ / মাকরূহ সময়
           </Text>
         ) : null}
-        <Text style={[styles.prayerMainTitle, { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliBold }]}>
+        <Text
+          numberOfLines={1}
+          style={[styles.prayerMainTitle, { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliBold }]}
+        >
           {livePrayer.currentPrayerNameBn}
         </Text>
-        <Text style={[styles.prayerWindowText, { color: '#FFFFFF', opacity: 0.94, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+        <Text
+          numberOfLines={1}
+          style={[styles.prayerWindowText, { color: '#FFFFFF', opacity: 0.94, fontFamily: FONT_FAMILIES.bengaliRegular }]}
+        >
           {livePrayer.isForbiddenNow && livePrayer.forbiddenNoticeBn
             ? livePrayer.forbiddenNoticeBn
             : `শেষ হবে ${formatTimeBn(livePrayer.currentWindowEndTime, prefs.timezone)}`}
         </Text>
       </View>
       <View style={styles.heroRightCol}>
-        <Text style={[styles.timerText, { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliBold }]}>
+        <Text
+          numberOfLines={1}
+          style={[styles.timerText, { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliBold }]}
+        >
           {livePrayer.countdownDigitalBn}
         </Text>
-        <Text style={[styles.nextPrayerMini, { color: '#FFFFFF', opacity: 0.92, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+        <Text
+          numberOfLines={1}
+          style={[styles.nextPrayerMini, { color: '#FFFFFF', opacity: 0.92, fontFamily: FONT_FAMILIES.bengaliMedium }]}
+        >
           পরবর্তী: {livePrayer.nextPrayerNameBn} • {formatTimeBn(livePrayer.nextPrayerTime, prefs.timezone)}
         </Text>
       </View>
@@ -590,14 +599,14 @@ function QuickTile({
 
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden' },
-  outerScroll: { paddingBottom: SPACING.xxxl + 12 },
+  outerScroll: { paddingBottom: SPACING.xxl + 4 },
   heroBand: {
     position: 'relative',
     overflow: 'hidden',
     paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.lg,
-    paddingBottom: SPACING.lg + 2,
-    gap: SPACING.md,
+    paddingTop: SPACING.md + 2,
+    paddingBottom: SPACING.md + 2,
+    gap: SPACING.sm + 2,
   },
   heroBgImage: {
     position: 'absolute',
@@ -622,7 +631,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: SPACING.sm,
   },
-  headerTextCol: { flex: 1, gap: 4 },
+  headerTextCol: { flex: 1, minWidth: 0, gap: 3 },
   greetingLine: { fontSize: 16, lineHeight: 22 },
   dateLine: { fontSize: 13, lineHeight: 18 },
   locationRow: {
@@ -642,6 +651,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(232, 201, 135, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   heroDivider: { height: 1, backgroundColor: 'rgba(232, 201, 135, 0.32)' },
   heroPrayerRow: {
@@ -650,17 +660,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: SPACING.md,
   },
-  prayerCol: { flex: 1, gap: 2 },
+  prayerCol: { flex: 1, minWidth: 0, gap: 2 },
   prayerEyebrow: { fontSize: 12, lineHeight: 17 },
-  prayerMainTitle: { fontSize: 25, lineHeight: 32 },
+  prayerMainTitle: { fontSize: 24, lineHeight: 31 },
   prayerWindowText: { fontSize: 13, lineHeight: 19 },
-  heroRightCol: { alignItems: 'flex-end', gap: 2 },
+  heroRightCol: { alignItems: 'flex-end', flexShrink: 1, maxWidth: '58%', gap: 2 },
   timerText: { fontSize: 21, lineHeight: 27, fontVariant: ['tabular-nums'] },
-  nextPrayerMini: { fontSize: 13, lineHeight: 18 },
+  nextPrayerMini: { fontSize: 12.5, lineHeight: 18 },
   bodyContent: {
     paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.lg,
-    gap: SPACING.lg + 2,
+    paddingTop: SPACING.md,
+    gap: SPACING.md + 2,
   },
   fivePrayerStrip: {
     flexDirection: 'row',
@@ -671,9 +681,10 @@ const styles = StyleSheet.create({
   },
   prayerSlot: {
     flex: 1,
+    minWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: SPACING.sm + 1,
+    paddingVertical: SPACING.sm,
     paddingHorizontal: 2,
     borderRadius: RADII.sm,
     gap: 2,
@@ -689,38 +700,39 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACING.sm,
   },
-  searchPlaceholder: { fontSize: 14, lineHeight: 20, flex: 1 },
+  searchPlaceholder: { fontSize: 14, lineHeight: 20, flex: 1, minWidth: 0 },
   quickCard: {
     borderWidth: 1,
     borderRadius: RADII.lg,
     paddingHorizontal: SPACING.xs,
-    paddingVertical: SPACING.sm + 2,
+    paddingVertical: SPACING.sm,
   },
   quickGrid: { flexDirection: 'row', gap: 2 },
   quickTile: {
-    minHeight: 72,
+    minHeight: 64,
     alignItems: 'center',
     justifyContent: 'center',
     gap: SPACING.xs + 2,
     paddingVertical: SPACING.xs,
   },
   quickIconBg: {
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
     borderRadius: RADII.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   quickLabel: { fontSize: 12, lineHeight: 17, textAlign: 'center' },
-  section: { gap: SPACING.sm },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sectionTitle: { fontSize: 16, lineHeight: 23 },
+  section: { gap: SPACING.xs + 2 },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: SPACING.sm },
+  sectionTitle: { fontSize: 16, lineHeight: 22, flex: 1, minWidth: 0 },
   seeAllBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    minHeight: MIN_TOUCH_TARGET,
-    paddingVertical: SPACING.xs,
+    paddingVertical: 4,
+    paddingLeft: 8,
+    flexShrink: 0,
   },
   seeAllText: { fontSize: 13, lineHeight: 18 },
   compactEmptyRow: {
@@ -733,7 +745,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: SPACING.sm,
   },
-  compactEmptyText: { fontSize: 13, lineHeight: 20, flex: 1 },
+  compactEmptyText: { fontSize: 13, lineHeight: 20, flex: 1, minWidth: 0 },
   plainList: {
     borderWidth: 1,
     borderRadius: RADII.lg,
@@ -749,7 +761,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: SPACING.sm,
   },
-  fastMetaCol: { flex: 1, gap: 2 },
+  fastMetaCol: { flex: 1, minWidth: 0, gap: 2 },
   fastTitle: { fontSize: 15, lineHeight: 22 },
   fastSub: { fontSize: 13, lineHeight: 19 },
   badgePill: { paddingHorizontal: SPACING.sm + 2, paddingVertical: SPACING.xs + 1, borderRadius: RADII.sm },

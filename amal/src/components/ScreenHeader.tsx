@@ -42,10 +42,8 @@ export function ScreenHeader({
             accessibilityRole="button"
             accessibilityLabel="পিছনে যান"
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
-            style={({ pressed }) => [
-              styles.backBtn,
-              { backgroundColor: pressed ? (isBrand ? theme.secondary : theme.surfaceSubtle) : 'transparent' },
-            ]}
+            android_ripple={{ color: isBrand ? 'rgba(255, 255, 255, 0.2)' : theme.surfaceSubtle, borderless: true }}
+            style={styles.backBtn}
           >
             <ArrowLeft size={21} color={fg} />
           </Pressable>
