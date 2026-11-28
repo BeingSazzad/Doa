@@ -80,7 +80,7 @@ export default function EditFastingPlanScreen() {
             style={styles.headerBtn}
             accessibilityLabel="পরিকল্পনা মুছুন"
           >
-            <Trash2 size={18} color={theme.error} />
+            <Trash2 size={18} color={theme.primaryForeground} />
           </Pressable>
         }
       />

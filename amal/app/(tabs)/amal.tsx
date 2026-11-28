@@ -11,6 +11,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react-native';
+import { AnimatedProgress } from '../../src/components/motion';
 import { EmptyState } from '../../src/components/EmptyState';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
@@ -54,66 +55,110 @@ export default function MyAmalScreen() {
 
   if (!snapshot || !stats) return null;
 
+  const progressValue = stats.routines.length > 0 ? stats.completedToday / stats.routines.length : 0;
+
   return (
-    <ScrollView
-      style={[styles.root, { backgroundColor: theme.background }]}
-      contentContainerStyle={styles.scroll}
-    >
-      <View style={styles.headerRow}>
-        <View>
-          <Text style={[styles.title, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-            আমার দৈনিক আমল
+    <View style={[styles.root, { backgroundColor: theme.background }]}>
+      <View style={[styles.brandHeader, { backgroundColor: theme.primary }]}>
+        <View style={styles.brandTextCol}>
+          <Text style={[styles.title, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+            আমার আমল
           </Text>
-          <Text style={[styles.sub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-            আজ সম্পন্ন: {toBengaliDigits(stats.completedToday)} / {toBengaliDigits(stats.routines.length)} • কেবল আপনার ব্যক্তিগত রেকর্ড
+          <Text style={[styles.sub, { color: theme.primaryForeground, opacity: 0.88, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+            আজ সম্পন্ন: {toBengaliDigits(stats.completedToday)} / {toBengaliDigits(stats.routines.length)} • ব্যক্তিগত রেকর্ড
           </Text>
         </View>
         <Pressable
           onPress={() => router.push('/amal/edit')}
-          style={[styles.addBtn, { backgroundColor: theme.primary }]}
+          style={[styles.addBtn, { backgroundColor: theme.surface }]}
           accessibilityLabel="নতুন আমল যোগ করুন"
         >
-          <Plus size={18} color={theme.primaryForeground} />
-          <Text style={[styles.addBtnText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+          <Plus size={18} color={theme.primary} />
+          <Text style={[styles.addBtnText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
             নতুন
           </Text>
         </Pressable>
       </View>
 
-      {/* Companion Shortcuts */}
-      <View style={styles.shortcutRow}>
-        <Pressable
-          onPress={() => router.push('/tasbih')}
-          style={[styles.shortcutCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
-        >
-          <Sparkles size={18} color={theme.primary} />
-          <Text style={[styles.shortcutLabel, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-            ডিজিটাল তাসবিহ
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => router.push('/favorites')}
-          style={[styles.shortcutCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
-        >
-          <Heart size={18} color={theme.primary} />
-          <Text style={[styles.shortcutLabel, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-            প্রিয় সংগ্রহ ({toBengaliDigits(snapshot.favorites.length)})
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => router.push('/reminders')}
-          style={[styles.shortcutCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
-        >
-          <Bell size={18} color={theme.primary} />
-          <Text style={[styles.shortcutLabel, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-            রিমাইন্ডার
-          </Text>
-        </Pressable>
-      </View>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        {/* 2x2 Companion Bento Grid */}
+        <View style={styles.bentoGrid}>
+          <Pressable
+            onPress={() => router.push('/favorites')}
+            style={[styles.bentoCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
+          >
+            <View style={[styles.bentoIcon, { backgroundColor: theme.surfaceSubtle }]}>
+              <Heart size={18} color={theme.primary} />
+            </View>
+            <Text style={[styles.bentoTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+              প্রিয় দোয়া
+            </Text>
+            <Text style={[styles.bentoMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+              {toBengaliDigits(snapshot.favorites.length)}টি সংরক্ষিত
+            </Text>
+          </Pressable>
 
-      <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-        আজকের রুটিন
-      </Text>
+          <Pressable
+            onPress={() => router.push('/tasbih')}
+            style={[styles.bentoCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
+          >
+            <View style={[styles.bentoIcon, { backgroundColor: theme.surfaceSubtle }]}>
+              <Sparkles size={18} color={theme.primary} />
+            </View>
+            <Text style={[styles.bentoTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+              ডিজিটাল তাসবিহ
+            </Text>
+            <Text style={[styles.bentoMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+              গণনা ও জিকির
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => router.push('/reminders')}
+            style={[styles.bentoCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
+          >
+            <View style={[styles.bentoIcon, { backgroundColor: theme.surfaceSubtle }]}>
+              <Bell size={18} color={theme.primary} />
+            </View>
+            <Text style={[styles.bentoTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+              রিমাইন্ডার
+            </Text>
+            <Text style={[styles.bentoMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+              নামাজ ও আমল
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => router.push('/amal/edit')}
+            style={[styles.bentoCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
+          >
+            <View style={[styles.bentoIcon, { backgroundColor: theme.surfaceSubtle }]}>
+              <Plus size={18} color={theme.primary} />
+            </View>
+            <Text style={[styles.bentoTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+              রুটিন যোগ করুন
+            </Text>
+            <Text style={[styles.bentoMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+              নিজস্ব আমল ও লক্ষ্য
+            </Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.progressHeader}>
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+            আজকের রুটিন
+          </Text>
+          <Text style={[styles.progressCount, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+            {toBengaliDigits(stats.completedToday)} / {toBengaliDigits(stats.routines.length)} সম্পন্ন
+          </Text>
+        </View>
+        <AnimatedProgress
+          value={progressValue}
+          color={theme.primary}
+          trackColor={theme.surfaceSubtle}
+          height={8}
+          accessibilityLabel="আজকের আমল সম্পন্নতার অগ্রগতি"
+        />
 
       {stats.routines.length === 0 ? (
         <EmptyState
@@ -233,38 +278,65 @@ export default function MyAmalScreen() {
           })}
         </View>
       )}
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  brandHeader: {
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  brandTextCol: { flex: 1, gap: 2 },
   scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 32 },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
-  title: { fontSize: 21, lineHeight: 32 },
-  sub: { fontSize: 12, lineHeight: 20 },
+  title: { fontSize: 20, lineHeight: 30 },
+  sub: { fontSize: 12, lineHeight: 19 },
   addBtn: {
-    minHeight: 42,
-    paddingHorizontal: 14,
+    minHeight: MIN_TOUCH_TARGET - 4,
+    paddingHorizontal: SPACING.md,
     borderRadius: RADII.sm,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
   },
   addBtnText: { fontSize: 13 },
-  shortcutRow: { flexDirection: 'row', gap: 8 },
-  shortcutCard: {
-    flex: 1,
-    minHeight: 68,
+  bentoGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
+  },
+  bentoCard: {
+    width: '48.5%',
+    minHeight: 96,
     borderWidth: 1,
     borderRadius: RADII.md,
+    padding: SPACING.md,
+    gap: 4,
+  },
+  bentoIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: RADII.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 8,
-    gap: 6,
+    marginBottom: 4,
   },
-  shortcutLabel: { fontSize: 12, lineHeight: 18, textAlign: 'center' },
-  sectionTitle: { fontSize: 16, lineHeight: 25, marginTop: 4 },
+  bentoTitle: { fontSize: 14, lineHeight: 21 },
+  bentoMeta: { fontSize: 12, lineHeight: 18 },
+  progressHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: SPACING.xs,
+  },
+  progressCount: { fontSize: 12, lineHeight: 18 },
+  sectionTitle: { fontSize: 16, lineHeight: 25 },
   listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
   routineRow: { padding: SPACING.md, gap: 6 },
   routineMain: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH_TARGET },

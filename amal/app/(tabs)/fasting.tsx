@@ -149,10 +149,12 @@ export default function FastingScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
-      <View style={[styles.topHeader, { borderBottomColor: theme.border }]}>
-        <Text style={[styles.title, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+      <View style={[styles.brandHeader, { backgroundColor: theme.primary }]}>
+        <Text style={[styles.title, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
           নফল রোজা ও হিজরি ক্যালেন্ডার
         </Text>
+      </View>
+      <View style={[styles.topHeader, { backgroundColor: theme.surface, borderBottomColor: theme.border }]}>
         <View style={styles.tabBar}>
           {(
             [
@@ -597,8 +599,14 @@ export default function FastingScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  topHeader: { padding: SPACING.lg, paddingBottom: SPACING.md, borderBottomWidth: 1, gap: SPACING.md },
-  title: { fontSize: 21, lineHeight: 32 },
+  brandHeader: {
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    minHeight: 56,
+    justifyContent: 'center',
+  },
+  topHeader: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md, borderBottomWidth: 1 },
+  title: { fontSize: 20, lineHeight: 30 },
   tabBar: { flexDirection: 'row', gap: 6 },
   segBtn: {
     flex: 1,

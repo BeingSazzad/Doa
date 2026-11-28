@@ -10,6 +10,7 @@ interface ScreenHeaderProps {
   subtitle?: string;
   showBack?: boolean;
   rightAction?: React.ReactNode;
+  tone?: 'brand' | 'surface';
 }
 
 export function ScreenHeader({
@@ -17,17 +18,21 @@ export function ScreenHeader({
   subtitle,
   showBack = true,
   rightAction,
+  tone = 'brand',
 }: ScreenHeaderProps) {
   const router = useRouter();
   const theme = useTheme();
+  const isBrand = tone === 'brand';
+  const fg = isBrand ? theme.primaryForeground : theme.textPrimary;
+  const subFg = isBrand ? theme.primaryForeground : theme.textSecondary;
 
   return (
     <View
       style={[
         styles.container,
         {
-          backgroundColor: theme.background,
-          borderBottomColor: theme.border,
+          backgroundColor: isBrand ? theme.primary : theme.background,
+          borderBottomColor: isBrand ? theme.primary : theme.border,
         },
       ]}
     >
@@ -39,10 +44,10 @@ export function ScreenHeader({
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
             style={({ pressed }) => [
               styles.backBtn,
-              { backgroundColor: pressed ? theme.surfaceSubtle : 'transparent' },
+              { backgroundColor: pressed ? (isBrand ? theme.secondary : theme.surfaceSubtle) : 'transparent' },
             ]}
           >
-            <ArrowLeft size={21} color={theme.textPrimary} />
+            <ArrowLeft size={21} color={fg} />
           </Pressable>
         ) : null}
         <View style={styles.titleBlock}>
@@ -50,7 +55,7 @@ export function ScreenHeader({
             numberOfLines={1}
             style={[
               styles.title,
-              { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold },
+              { color: fg, fontFamily: FONT_FAMILIES.bengaliBold },
             ]}
           >
             {title}
@@ -60,7 +65,7 @@ export function ScreenHeader({
               numberOfLines={1}
               style={[
                 styles.subtitle,
-                { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular },
+                { color: subFg, opacity: isBrand ? 0.85 : 1, fontFamily: FONT_FAMILIES.bengaliRegular },
               ]}
             >
               {subtitle}

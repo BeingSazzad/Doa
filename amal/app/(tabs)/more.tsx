@@ -151,25 +151,31 @@ export default function MoreScreen() {
   );
 
   return (
-    <ScrollView
-      style={[styles.root, { backgroundColor: theme.background }]}
-      contentContainerStyle={styles.scroll}
-    >
-      <Text style={[styles.title, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-        আরও ও সেটিংস
-      </Text>
-
-      {renderGroup('নামাজ, কিবলা ও ইসলামিক গাইড', worshipAndGuides)}
-      {renderGroup('ব্যক্তিগতকরণ ও অ্যাপ সেটিংস', settingsItems)}
-      {renderGroup('উৎস, গোপনীয়তা ও সহায়তা', policyItems)}
-    </ScrollView>
+    <View style={[styles.root, { backgroundColor: theme.background }]}>
+      <View style={[styles.topBrandHeader, { backgroundColor: theme.primary }]}>
+        <Text style={[styles.title, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+          আরও ও সেটিংস
+        </Text>
+      </View>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        {renderGroup('নামাজ, কিবলা ও ইসলামিক গাইড', worshipAndGuides)}
+        {renderGroup('ব্যক্তিগতকরণ ও অ্যাপ সেটিংস', settingsItems)}
+        {renderGroup('উৎস, গোপনীয়তা ও সহায়তা', policyItems)}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden' },
+  topBrandHeader: {
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    minHeight: 56,
+    justifyContent: 'center',
+  },
   scroll: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.lg, gap: SPACING.lg, paddingBottom: 32 },
-  title: { fontSize: 23, lineHeight: 32 },
+  title: { fontSize: 20, lineHeight: 30 },
   group: { gap: SPACING.xs + 2 },
   groupTitle: { fontSize: 12, lineHeight: 19, paddingHorizontal: 2 },
   listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },

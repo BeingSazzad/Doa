@@ -26,7 +26,7 @@ export default function OnboardingLocationScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
-      <ScreenHeader title="অবস্থান নির্বাচন" subtitle="ধাপ ৩ / ৪" />
+      <ScreenHeader title="অবস্থান নির্বাচন" subtitle="ধাপ ৩ / ৪" tone="surface" />
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text
           style={[

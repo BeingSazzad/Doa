@@ -58,7 +58,7 @@ export default function PrayerTimesScreen() {
             style={styles.headerBtn}
             accessibilityLabel="কিবলার দিক"
           >
-            <Compass size={20} color={theme.primary} />
+            <Compass size={20} color={theme.primaryForeground} />
           </Pressable>
         }
       />

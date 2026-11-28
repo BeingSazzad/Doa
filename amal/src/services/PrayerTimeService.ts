@@ -155,3 +155,9 @@ export function formatTimeBn(date: Date, timezone = DEFAULT_TIMEZONE): string {
   const hour12 = hour % 12 === 0 ? 12 : hour % 12;
   return `${toBengaliDigits(hour12)}:${toBengaliDigits(String(minute).padStart(2, '0'))} ${period}`;
 }
+
+export function formatCompactTimeBn(date: Date, timezone = DEFAULT_TIMEZONE): string {
+  const { hour, minute } = getDatePartsInTimeZone(date, timezone);
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${toBengaliDigits(hour12)}:${toBengaliDigits(String(minute).padStart(2, '0'))}`;
+}

@@ -66,6 +66,7 @@ export default function DuaDetailsScreen() {
   }
 
   const evidences = getEvidencesForIds(snapshot, dua.evidenceIds);
+  const primaryCategory = snapshot.categories.find((c) => dua.categoryIds.includes(c.id)) ?? null;
   const primaryEv = evidences[0];
   const audioAsset = getAudioAssetForDua(snapshot, dua);
   const downloaded = snapshot.audioDownloads.find((d) => d.audioId === audioAsset?.id);
@@ -120,8 +121,8 @@ export default function DuaDetailsScreen() {
             >
               <Bookmark
                 size={20}
-                color={isFav ? theme.primary : theme.textPrimary}
-                fill={isFav ? theme.primary : 'none'}
+                color={theme.primaryForeground}
+                fill={isFav ? theme.primaryForeground : 'none'}
               />
             </Pressable>
             <Pressable
@@ -129,17 +130,26 @@ export default function DuaDetailsScreen() {
               style={styles.headerIconBtn}
               accessibilityLabel="আরও অপশন"
             >
-              <MoreVertical size={20} color={theme.textPrimary} />
+              <MoreVertical size={20} color={theme.primaryForeground} />
             </Pressable>
           </View>
         }
       />
 
       <ScrollView contentContainerStyle={styles.scroll}>
-        {/* 1. Dua Title */}
-        <Text style={[styles.title, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-          {dua.titleBn}
-        </Text>
+        {/* 1. Primary Category Tag + Dua Title */}
+        <View style={styles.titleBlock}>
+          {primaryCategory ? (
+            <View style={[styles.categoryChip, { backgroundColor: theme.surfaceSubtle }]}>
+              <Text style={[styles.categoryChipText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                {primaryCategory.nameBn}
+              </Text>
+            </View>
+          ) : null}
+          <Text style={[styles.title, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+            {dua.titleBn}
+          </Text>
+        </View>
 
         {/* 2. Original Arabic */}
         <ArabicVerseBlock arabicText={dua.arabicText} />
@@ -418,6 +428,13 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   scroll: { padding: SPACING.lg, gap: SPACING.lg, paddingBottom: 40 },
+  titleBlock: { gap: SPACING.xs, alignItems: 'flex-start' },
+  categoryChip: {
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: RADII.sm,
+  },
+  categoryChipText: { fontSize: 12, lineHeight: 18 },
   title: { fontSize: 22, lineHeight: 32 },
   audioBtn: {
     minHeight: MIN_TOUCH_TARGET,

@@ -18,7 +18,7 @@ import {
   getVisibleFastingRules,
 } from '../../src/repositories/AmalRepository';
 import { generateUpcomingFastingOccurrences } from '../../src/services/FastingCalendarService';
-import { calculatePrayerTimesForLocation, formatTimeBn } from '../../src/services/PrayerTimeService';
+import { calculatePrayerTimesForLocation, formatCompactTimeBn, formatTimeBn } from '../../src/services/PrayerTimeService';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
@@ -114,235 +114,281 @@ export default function HomeScreen() {
   } = derived;
 
   const prayer = calculatePrayerTimesForLocation(prefs, nowTick);
+  const fiveSlots = [
+    { name: 'ফজর', time: prayer.fajr },
+    { name: 'যোহর', time: prayer.dhuhr },
+    { name: 'আসর', time: prayer.asr },
+    { name: 'মাগরিব', time: prayer.maghrib },
+    { name: 'ইশা', time: prayer.isha },
+  ];
 
   return (
     <ScrollView
       style={[styles.root, { backgroundColor: theme.background }]}
-      contentContainerStyle={styles.scroll}
+      contentContainerStyle={styles.outerScroll}
     >
-      {/* Compact Editorial Header */}
-      <View style={styles.headerRow}>
-        <View style={styles.headerTextCol}>
-          <Text style={[styles.greeting, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-            আসসালামু আলাইকুম
-          </Text>
-          <Text style={[styles.dateLine, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-            {bdHijri.formattedBn} • {formatBengaliDate(todayIso)} ({prefs.city === 'Dhaka' ? 'ঢাকা' : prefs.city})
-          </Text>
+      {/* Top Emerald Anchor + Dominant Prayer Hierarchy */}
+      <View style={[styles.heroBand, { backgroundColor: theme.primary }]}>
+        <View style={styles.headerRow}>
+          <View style={styles.headerTextCol}>
+            <Text style={[styles.greeting, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+              আমল
+            </Text>
+            <Text style={[styles.dateLine, { color: theme.primaryForeground, opacity: 0.88, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+              আসসালামু আলাইকুম • {bdHijri.formattedBn} • {formatBengaliDate(todayIso)} ({prefs.city === 'Dhaka' ? 'ঢাকা' : prefs.city})
+            </Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="রিমাইন্ডার ও নোটিফিকেশন"
+            onPress={() => router.push('/reminders')}
+            style={[styles.iconBtn, { backgroundColor: theme.secondary }]}
+          >
+            <Bell size={20} color={theme.primaryForeground} />
+          </Pressable>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="রিমাইন্ডার ও নোটিফিকেশন"
-          onPress={() => router.push('/reminders')}
-          style={[styles.iconBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
-        >
-          <Bell size={19} color={theme.primary} />
-        </Pressable>
-      </View>
 
-      {/* One Dominant Visual Element: Prayer Information Widget */}
-      <Pressable
-        onPress={() => router.push('/tools/prayer-times')}
-        style={({ pressed }) => [
-          styles.prayerWidget,
-          {
-            backgroundColor: theme.surface,
-            borderColor: theme.border,
-            opacity: pressed ? 0.92 : 1,
-          },
-        ]}
-      >
-        <View style={styles.prayerTopRow}>
+        <View style={[styles.heroDivider, { backgroundColor: theme.secondary }]} />
+
+        <Pressable
+          onPress={() => router.push('/tools/prayer-times')}
+          accessibilityRole="button"
+          accessibilityLabel="নামাজের বিস্তারিত সময়সূচি দেখুন"
+          style={({ pressed }) => [styles.heroPrayerRow, { opacity: pressed ? 0.88 : 1 }]}
+        >
           <View style={styles.prayerCol}>
-            <Text style={[styles.prayerEyebrow, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+            <Text style={[styles.prayerEyebrow, { color: theme.primaryForeground, opacity: 0.85, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
               এখনকার ওয়াক্ত
             </Text>
-            <Text style={[styles.prayerMainTitle, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+            <Text style={[styles.prayerMainTitle, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
               {prayer.currentPrayerNameBn}
             </Text>
-            <Text style={[styles.prayerWindowText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+            <Text style={[styles.prayerWindowText, { color: theme.primaryForeground, opacity: 0.9, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
               {prayer.windowEndRemainingBn}
             </Text>
           </View>
-          <View style={[styles.timerPill, { backgroundColor: theme.surfaceSubtle }]}>
-            <Text style={[styles.timerText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+          <View style={styles.heroRightCol}>
+            <Text style={[styles.timerText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
               {prayer.countdownDigitalBn}
             </Text>
+            <Text style={[styles.nextPrayerMini, { color: theme.primaryForeground, opacity: 0.88, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+              পরবর্তী: {prayer.nextPrayerNameBn} • {formatTimeBn(prayer.nextPrayerTime, prefs.timezone)}
+            </Text>
           </View>
-        </View>
+        </Pressable>
+      </View>
 
-        <View style={[styles.hairline, { backgroundColor: theme.border }]} />
-
-        <View style={styles.prayerBottomRow}>
-          <Text style={[styles.nextPrayerText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-            পরবর্তী নামাজ শুরু: {prayer.nextPrayerNameBn} — {formatTimeBn(prayer.nextPrayerTime, prefs.timezone)}
-          </Text>
-          <ChevronRight size={16} color={theme.textMuted} />
-        </View>
-      </Pressable>
-
-      {/* Global Dua Search Trigger */}
-      <Pressable
-        onPress={() => router.push('/duas/search')}
-        accessibilityRole="search"
-        style={({ pressed }) => [
-          styles.searchBar,
-          {
-            backgroundColor: pressed ? theme.surfaceSubtle : theme.surface,
-            borderColor: theme.border,
-          },
-        ]}
-      >
-        <Search size={18} color={theme.textSecondary} />
-        <Text numberOfLines={1} style={[styles.searchPlaceholder, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-          দোয়া বা পরিস্থিতি খুঁজুন...
-        </Text>
-      </Pressable>
-
-      {/* Maximum 4 Useful Shortcuts (No tab duplication) */}
-      <View style={styles.quickGrid}>
-        <QuickTile
-          icon={<Clock size={19} color={theme.primary} />}
-          label="নামাজ"
+      {/* Main Content Flow */}
+      <View style={styles.bodyContent}>
+        {/* Five Daily Prayers At-a-Glance Strip (GMT+6) */}
+        <Pressable
           onPress={() => router.push('/tools/prayer-times')}
-        />
-        <QuickTile
-          icon={<Compass size={19} color={theme.primary} />}
-          label="কিবলা"
-          onPress={() => router.push('/tools/qibla')}
-        />
-        <QuickTile
-          icon={<Sparkles size={19} color={theme.primary} />}
-          label="তাসবিহ"
-          onPress={() => router.push('/tasbih')}
-        />
-        <QuickTile
-          icon={<Heart size={19} color={theme.primary} />}
-          label="প্রিয় দোয়া"
-          onPress={() => router.push('/favorites')}
-        />
-      </View>
+          accessibilityRole="button"
+          accessibilityLabel="পাঁচ ওয়াক্তের নামাজের সময়সূচি"
+          style={[styles.fivePrayerStrip, { backgroundColor: theme.surface, borderColor: theme.border }]}
+        >
+          {fiveSlots.map((slot) => {
+            const isActive = prayer.currentPrayerNameBn === slot.name;
+            return (
+              <View
+                key={slot.name}
+                style={[
+                  styles.prayerSlot,
+                  isActive ? { backgroundColor: theme.surfaceSubtle } : null,
+                ]}
+              >
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.slotName,
+                    {
+                      color: isActive ? theme.primary : theme.textSecondary,
+                      fontFamily: isActive ? FONT_FAMILIES.bengaliBold : FONT_FAMILIES.bengaliMedium,
+                    },
+                  ]}
+                >
+                  {slot.name}
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.slotTime,
+                    {
+                      color: isActive ? theme.primary : theme.textPrimary,
+                      fontFamily: isActive ? FONT_FAMILIES.bengaliBold : FONT_FAMILIES.bengaliSemiBold,
+                    },
+                  ]}
+                >
+                  {formatCompactTimeBn(slot.time, prefs.timezone)}
+                </Text>
+              </View>
+            );
+          })}
+        </Pressable>
 
-      {calendarNotice ? (
-        <NoticeBanner variant="info" message={calendarNotice} onDismiss={dismissCalendarNotice} />
-      ) : null}
-
-      {/* Favorite Duas Preview */}
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-            প্রিয় দোয়া
+        {/* Global Dua Search Trigger */}
+        <Pressable
+          onPress={() => router.push('/duas/search')}
+          accessibilityRole="search"
+          style={({ pressed }) => [
+            styles.searchBar,
+            {
+              backgroundColor: pressed ? theme.surfaceSubtle : theme.surface,
+              borderColor: theme.border,
+            },
+          ]}
+        >
+          <Search size={18} color={theme.textSecondary} />
+          <Text numberOfLines={1} style={[styles.searchPlaceholder, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+            দোয়া বা পরিস্থিতি খুঁজুন...
           </Text>
-          <Pressable onPress={() => router.push('/favorites')} style={styles.seeAllBtn}>
-            <Text style={[styles.seeAllText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-              সব দেখুন
-            </Text>
-            <ChevronRight size={15} color={theme.primary} />
-          </Pressable>
-        </View>
-        {favoriteDuas.length === 0 ? (
-          <Pressable
-            onPress={() => router.push('/(tabs)/duas')}
-            style={[styles.compactEmptyRow, { backgroundColor: theme.surface, borderColor: theme.border }]}
-          >
-            <Text style={[styles.compactEmptyText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-              প্রিয় দোয়া এখনো যোগ করা হয়নি — দোয়া লাইব্রেরি থেকে সংরক্ষণ করুন।
-            </Text>
-            <ChevronRight size={16} color={theme.textMuted} />
-          </Pressable>
-        ) : (
-          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            {favoriteDuas.slice(0, 3).map(({ dua }, idx) => (
-              <DuaListItem
-                key={dua.id}
-                dua={dua}
-                onPress={() => router.push(`/duas/${dua.id}`)}
-                showDivider={idx < Math.min(favoriteDuas.length, 3) - 1}
-              />
-            ))}
-          </View>
-        )}
-      </View>
+        </Pressable>
 
-      {/* Next Planned Fast OR Next Upcoming Fast Opportunity */}
-      {(nextSavedPlan && nextSavedRule) || nextFastFallback ? (
+        {/* Maximum 4 Useful Shortcuts (No tab duplication) */}
+        <View style={styles.quickGrid}>
+          <QuickTile
+            icon={<Clock size={19} color={theme.primary} />}
+            label="নামাজ"
+            onPress={() => router.push('/tools/prayer-times')}
+          />
+          <QuickTile
+            icon={<Compass size={19} color={theme.primary} />}
+            label="কিবলা"
+            onPress={() => router.push('/tools/qibla')}
+          />
+          <QuickTile
+            icon={<Sparkles size={19} color={theme.primary} />}
+            label="তাসবিহ"
+            onPress={() => router.push('/tasbih')}
+          />
+          <QuickTile
+            icon={<Heart size={19} color={theme.primary} />}
+            label="প্রিয় দোয়া"
+            onPress={() => router.push('/favorites')}
+          />
+        </View>
+
+        {calendarNotice ? (
+          <NoticeBanner variant="info" message={calendarNotice} onDismiss={dismissCalendarNotice} />
+        ) : null}
+
+        {/* Next Planned Fast OR Next Upcoming Fast Opportunity */}
+        {(nextSavedPlan && nextSavedRule) || nextFastFallback ? (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                {nextSavedPlan ? 'আমার পরবর্তী রোজা' : 'আসন্ন নফল রোজা'}
+              </Text>
+              <Pressable onPress={() => router.push('/(tabs)/fasting')} style={styles.seeAllBtn}>
+                <Text style={[styles.seeAllText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                  ক্যালেন্ডার
+                </Text>
+                <ChevronRight size={15} color={theme.primary} />
+              </Pressable>
+            </View>
+
+            {nextSavedPlan && nextSavedRule ? (
+              <Pressable
+                onPress={() => router.push(`/fasting/plan/${nextSavedPlan.id}`)}
+                style={[styles.fastRowCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
+              >
+                <View style={styles.fastMetaCol}>
+                  <Text style={[styles.fastTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                    {nextSavedRule.titleBn}
+                  </Text>
+                  <Text style={[styles.fastSub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                    {formatBengaliDate(nextSavedPlan.targetDate)} • {getBengaliWeekday(nextSavedPlan.targetDate)}
+                  </Text>
+                </View>
+                <View style={[styles.badgePill, { backgroundColor: theme.surfaceSubtle }]}>
+                  <Text style={[styles.badgePillText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                    {formatCountdownBn(diffDaysIso(todayIso, nextSavedPlan.targetDate))}
+                  </Text>
+                </View>
+              </Pressable>
+            ) : nextFastFallback ? (
+              <Pressable
+                onPress={() => router.push(`/fasting/${nextFastFallback.rule.id}`)}
+                style={[styles.fastRowCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
+              >
+                <View style={styles.fastMetaCol}>
+                  <Text style={[styles.fastTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                    {nextFastFallback.rule.titleBn}
+                  </Text>
+                  <Text style={[styles.fastSub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                    {nextFastFallback.occurrence.hijriDateLabel} • {formatBengaliDate(nextFastFallback.occurrence.localGregorianDate)}
+                  </Text>
+                </View>
+                <View style={[styles.badgePill, { backgroundColor: theme.surfaceSubtle }]}>
+                  <Text style={[styles.badgePillText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                    {formatCountdownBn(nextFastFallback.daysRemaining)}
+                  </Text>
+                </View>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
+
+        {/* Favorite Duas Preview (Plain Divider List — varies visual weight) */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-              {nextSavedPlan ? 'আমার পরবর্তী রোজা' : 'আসন্ন নফল রোজা'}
+              প্রিয় দোয়া
             </Text>
-            <Pressable onPress={() => router.push('/(tabs)/fasting')} style={styles.seeAllBtn}>
+            <Pressable onPress={() => router.push('/favorites')} style={styles.seeAllBtn}>
               <Text style={[styles.seeAllText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                ক্যালেন্ডার
+                সব দেখুন
               </Text>
               <ChevronRight size={15} color={theme.primary} />
             </Pressable>
           </View>
-
-          {nextSavedPlan && nextSavedRule ? (
+          {favoriteDuas.length === 0 ? (
             <Pressable
-              onPress={() => router.push(`/fasting/plan/${nextSavedPlan.id}`)}
-              style={[styles.fastRowCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
+              onPress={() => router.push('/(tabs)/duas')}
+              style={[styles.compactEmptyRow, { borderColor: theme.border }]}
             >
-              <View style={styles.fastMetaCol}>
-                <Text style={[styles.fastTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                  {nextSavedRule.titleBn}
-                </Text>
-                <Text style={[styles.fastSub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                  {formatBengaliDate(nextSavedPlan.targetDate)} • {getBengaliWeekday(nextSavedPlan.targetDate)}
-                </Text>
-              </View>
-              <View style={[styles.badgePill, { backgroundColor: theme.surfaceSubtle }]}>
-                <Text style={[styles.badgePillText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                  {formatCountdownBn(diffDaysIso(todayIso, nextSavedPlan.targetDate))}
-                </Text>
-              </View>
+              <Text style={[styles.compactEmptyText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                প্রিয় দোয়া এখনো যোগ করা হয়নি — দোয়া লাইব্রেরি থেকে সংরক্ষণ করুন।
+              </Text>
+              <ChevronRight size={16} color={theme.textMuted} />
             </Pressable>
-          ) : nextFastFallback ? (
-            <Pressable
-              onPress={() => router.push(`/fasting/${nextFastFallback.rule.id}`)}
-              style={[styles.fastRowCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
-            >
-              <View style={styles.fastMetaCol}>
-                <Text style={[styles.fastTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                  {nextFastFallback.rule.titleBn}
-                </Text>
-                <Text style={[styles.fastSub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                  {nextFastFallback.occurrence.hijriDateLabel} • {formatBengaliDate(nextFastFallback.occurrence.localGregorianDate)}
-                </Text>
-              </View>
-              <View style={[styles.badgePill, { backgroundColor: theme.surfaceSubtle }]}>
-                <Text style={[styles.badgePillText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                  {formatCountdownBn(nextFastFallback.daysRemaining)}
-                </Text>
-              </View>
-            </Pressable>
-          ) : null}
+          ) : (
+            <View style={[styles.plainList, { borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+              {favoriteDuas.slice(0, 3).map(({ dua }, idx) => (
+                <DuaListItem
+                  key={dua.id}
+                  dua={dua}
+                  onPress={() => router.push(`/duas/${dua.id}`)}
+                  showDivider={idx < Math.min(favoriteDuas.length, 3) - 1}
+                />
+              ))}
+            </View>
+          )}
         </View>
-      ) : null}
 
-      {/* Personalized Recommendations */}
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-            আপনার জন্য নির্বাচিত দোয়া
-          </Text>
-          <Pressable onPress={() => router.push('/settings/personalization')} style={styles.seeAllBtn}>
-            <Text style={[styles.seeAllText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-              আগ্রহ
+        {/* Personalized Recommendations */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+              আপনার জন্য নির্বাচিত দোয়া
             </Text>
-            <ChevronRight size={15} color={theme.primary} />
-          </Pressable>
-        </View>
-        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          {recommendedDuas.map((dua, idx) => (
-            <DuaListItem
-              key={dua.id}
-              dua={dua}
-              onPress={() => router.push(`/duas/${dua.id}`)}
-              showDivider={idx < recommendedDuas.length - 1}
-            />
-          ))}
+            <Pressable onPress={() => router.push('/settings/personalization')} style={styles.seeAllBtn}>
+              <Text style={[styles.seeAllText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                আগ্রহ
+              </Text>
+              <ChevronRight size={15} color={theme.primary} />
+            </Pressable>
+          </View>
+          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            {recommendedDuas.map((dua, idx) => (
+              <DuaListItem
+                key={dua.id}
+                dua={dua}
+                onPress={() => router.push(`/duas/${dua.id}`)}
+                showDivider={idx < recommendedDuas.length - 1}
+              />
+            ))}
+          </View>
         </View>
       </View>
     </ScrollView>
@@ -381,7 +427,13 @@ function QuickTile({
 
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden' },
-  scroll: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.lg, paddingBottom: 32, gap: SPACING.lg },
+  outerScroll: { paddingBottom: SPACING.xxxl },
+  heroBand: {
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.lg,
+    gap: SPACING.md,
+  },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -390,45 +442,51 @@ const styles = StyleSheet.create({
   },
   headerTextCol: { flex: 1, gap: 2 },
   greeting: { fontSize: 22, lineHeight: 30 },
-  dateLine: { fontSize: 13, lineHeight: 20 },
+  dateLine: { fontSize: 12, lineHeight: 19 },
   iconBtn: {
-    width: MIN_TOUCH_TARGET - 4,
-    height: MIN_TOUCH_TARGET - 4,
-    borderRadius: 22,
-    borderWidth: 1,
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
+    borderRadius: RADII.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  prayerWidget: {
-    borderWidth: 1,
-    borderRadius: RADII.lg,
-    padding: SPACING.lg,
-    gap: SPACING.md,
-  },
-  prayerTopRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: SPACING.sm,
-  },
-  prayerCol: { flex: 1, gap: 2 },
-  prayerEyebrow: { fontSize: 12, lineHeight: 18 },
-  prayerMainTitle: { fontSize: 20, lineHeight: 28 },
-  prayerWindowText: { fontSize: 13, lineHeight: 20, marginTop: 2 },
-  timerPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: RADII.sm,
-  },
-  timerText: { fontSize: 13, lineHeight: 20 },
-  hairline: { height: 1 },
-  prayerBottomRow: {
+  heroDivider: { height: 1, opacity: 0.45 },
+  heroPrayerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    gap: SPACING.md,
   },
-  nextPrayerText: { fontSize: 13, lineHeight: 20, flex: 1 },
+  prayerCol: { flex: 1, gap: 2 },
+  prayerEyebrow: { fontSize: 12, lineHeight: 18 },
+  prayerMainTitle: { fontSize: 22, lineHeight: 30 },
+  prayerWindowText: { fontSize: 12, lineHeight: 18 },
+  heroRightCol: { alignItems: 'flex-end', gap: 2 },
+  timerText: { fontSize: 20, lineHeight: 28, fontVariant: ['tabular-nums'] },
+  nextPrayerMini: { fontSize: 12, lineHeight: 18 },
+  bodyContent: {
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
+    gap: SPACING.lg,
+  },
+  fivePrayerStrip: {
+    flexDirection: 'row',
+    borderWidth: 1,
+    borderRadius: RADII.md,
+    padding: SPACING.xs,
+    gap: SPACING.xs,
+  },
+  prayerSlot: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: 2,
+    borderRadius: RADII.sm,
+    gap: 2,
+  },
+  slotName: { fontSize: 12, lineHeight: 17 },
+  slotTime: { fontSize: 12, lineHeight: 17, fontVariant: ['tabular-nums'] },
   searchBar: {
     minHeight: MIN_TOUCH_TARGET,
     borderWidth: 1,
@@ -436,25 +494,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: SPACING.sm,
   },
   searchPlaceholder: { fontSize: 14, lineHeight: 21, flex: 1 },
-  quickGrid: { flexDirection: 'row', gap: 10 },
+  quickGrid: { flexDirection: 'row', gap: SPACING.sm },
   quickTile: {
     flex: 1,
-    minHeight: 74,
+    minHeight: 76,
     borderWidth: 1,
     borderRadius: RADII.md,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    paddingHorizontal: 4,
+    gap: SPACING.xs,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.xs,
   },
   quickIconBg: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: RADII.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -462,19 +520,27 @@ const styles = StyleSheet.create({
   section: { gap: SPACING.sm },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sectionTitle: { fontSize: 17, lineHeight: 25 },
-  seeAllBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 4 },
+  seeAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    minHeight: MIN_TOUCH_TARGET - 8,
+    paddingVertical: SPACING.xs,
+  },
   seeAllText: { fontSize: 13, lineHeight: 20 },
   compactEmptyRow: {
-    borderWidth: 1,
-    borderRadius: RADII.md,
-    paddingHorizontal: SPACING.lg,
+    borderBottomWidth: 1,
     paddingVertical: SPACING.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    gap: SPACING.sm,
   },
   compactEmptyText: { fontSize: 13, lineHeight: 20, flex: 1 },
+  plainList: {
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+  },
   listPanel: {
     borderWidth: 1,
     borderRadius: RADII.md,
@@ -488,11 +554,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
+    gap: SPACING.sm,
   },
   fastMetaCol: { flex: 1, gap: 2 },
   fastTitle: { fontSize: 15, lineHeight: 22 },
   fastSub: { fontSize: 12, lineHeight: 19 },
-  badgePill: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADII.sm },
+  badgePill: { paddingHorizontal: SPACING.sm, paddingVertical: SPACING.xs, borderRadius: RADII.sm },
   badgePillText: { fontSize: 12, lineHeight: 18 },
 });

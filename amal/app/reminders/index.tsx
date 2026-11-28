@@ -29,7 +29,7 @@ export default function RemindersHubScreen() {
             style={styles.headerBtn}
             accessibilityLabel="নতুন রিমাইন্ডার"
           >
-            <Plus size={20} color={theme.primary} />
+            <Plus size={20} color={theme.primaryForeground} />
           </Pressable>
         }
       />
