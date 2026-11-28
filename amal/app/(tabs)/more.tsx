@@ -3,21 +3,24 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   Bell,
-  BookOpen,
-  Calendar,
   ChevronRight,
   Clock,
-  Compass,
   Database,
   Download,
   Flag,
-  HeartHandshake,
-  MoonStar,
   Palette,
   ShieldCheck,
   Sliders,
-  Star,
 } from 'lucide-react-native';
+import {
+  CrescentMoonStarIcon,
+  DuaHandsIcon,
+  KaabaIcon,
+  LanternFanoosIcon,
+  MosqueIcon,
+  QuranRehalIcon,
+  RubElHizbIcon,
+} from '../../src/components/IslamicIcons';
 import { getCityDisplayBn } from '../../src/content/locations';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
@@ -46,37 +49,37 @@ export default function MoreScreen() {
       label: 'কিবলার দিক',
       sub: 'জ্যোতির্বৈজ্ঞানিক কিবলা কোণ ও কম্পাস',
       route: '/tools/qibla',
-      icon: <Compass size={18} color={theme.primary} />,
+      icon: <KaabaIcon size={18} color={theme.primary} />,
     },
     {
       label: 'আসমাউল হুসনা (৯৯ নাম)',
       sub: 'আল্লাহর সুন্দর নাম, অর্থ ও নামের আলোকে দোয়া',
       route: '/tools/asmaul-husna',
-      icon: <Star size={18} color={theme.primary} />,
+      icon: <RubElHizbIcon size={18} color={theme.primary} />,
     },
     {
       label: 'নামাজভিত্তিক দোয়া ও আমল',
       sub: 'পাঁচ ওয়াক্ত, তাহাজ্জুদ, বিতর, ইস্তিখারা ও জুমা',
       route: '/guides/salah-guide',
-      icon: <BookOpen size={18} color={theme.primary} />,
+      icon: <MosqueIcon size={18} color={theme.primary} />,
     },
     {
       label: 'হিজরি মাসভিত্তিক আমল',
       sub: '১২ মাসের প্রমাণিত আমল ও শরয়ী নির্দেশনা',
       route: '/guides/hijri-months',
-      icon: <Calendar size={18} color={theme.primary} />,
+      icon: <CrescentMoonStarIcon size={18} color={theme.primary} />,
     },
     {
       label: 'দোয়ার আদব ও শর্ত',
       sub: 'দোয়া কবুলের সুন্নাহভিত্তিক আদব',
       route: '/guides/dua-etiquette',
-      icon: <HeartHandshake size={18} color={theme.primary} />,
+      icon: <DuaHandsIcon size={18} color={theme.primary} />,
     },
     {
       label: 'দোয়া কবুলের বিশেষ সময়',
       sub: 'সহীহ হাদীসে বর্ণিত মুহূর্তসমূহ',
       route: '/guides/special-times',
-      icon: <MoonStar size={18} color={theme.primary} />,
+      icon: <LanternFanoosIcon size={18} color={theme.primary} />,
     },
     {
       label: 'সুন্নাহসম্মত রুকইয়াহ গাইড',
@@ -118,7 +121,7 @@ export default function MoreScreen() {
       label: 'উৎস ও কনটেন্ট নীতিমালা',
       sub: 'দলীল যাচাইকরণ প্রক্রিয়া ও সূত্রসমূহ',
       route: '/settings/about',
-      icon: <BookOpen size={18} color={theme.primary} />,
+      icon: <QuranRehalIcon size={18} color={theme.primary} />,
     },
     {
       label: 'তথ্য ও গোপনীয়তা',

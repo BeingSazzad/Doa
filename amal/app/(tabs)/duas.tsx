@@ -15,6 +15,7 @@ import {
   ShieldCheck,
 } from 'lucide-react-native';
 import { EditorialBanner } from '../../src/components/EditorialBanner';
+import { QuranRehalIcon } from '../../src/components/IslamicIcons';
 import { CURATED_COLLECTIONS, LIFESTYLE_PROFILES } from '../../src/content';
 import { getCategoriesWithCounts } from '../../src/repositories/AmalRepository';
 import { useAppStore } from '../../src/stores/useAppStore';
@@ -102,7 +103,7 @@ export default function DuaCategoriesScreen() {
         >
           <Search size={19} color={theme.textSecondary} />
           <Text style={[styles.searchPlaceholder, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-            বাংলা, আরবি বা ইংরেজিতে দোয়া খুঁজুন...
+            যেকোনো দোয়া, আমল বা বিষয় খুঁজুন...
           </Text>
         </Pressable>
 
@@ -148,7 +149,7 @@ export default function DuaCategoriesScreen() {
                 },
               ]}
             >
-              আমার সংগ্রহ ({toBengaliDigits(CURATED_COLLECTIONS.length + LIFESTYLE_PROFILES.length)})
+              বিশেষ সংকলন ({toBengaliDigits(CURATED_COLLECTIONS.length + LIFESTYLE_PROFILES.length)})
             </Text>
           </Pressable>
         </View>
@@ -161,7 +162,7 @@ export default function DuaCategoriesScreen() {
                 onPress={() => router.push('/duas/quranic')}
                 style={[styles.shortcutBtn, { backgroundColor: theme.surfaceSubtle }]}
               >
-                <BookMarked size={18} color={theme.primary} />
+                <QuranRehalIcon size={18} color={theme.primary} />
                 <Text
                   numberOfLines={1}
                   style={[styles.shortcutText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
@@ -245,7 +246,7 @@ export default function DuaCategoriesScreen() {
               />
             </View>
             <Text style={[styles.collectionHeading, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-              বিশেষ দোয়ার সংগ্রহ ({toBengaliDigits(CURATED_COLLECTIONS.length)})
+              বিষয়ভিত্তিক সংকলন ({toBengaliDigits(CURATED_COLLECTIONS.length)})
             </Text>
             <View style={[styles.openList, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               {CURATED_COLLECTIONS.map((prof, idx) => (

@@ -157,4 +157,19 @@ describe('End-to-End Store Integration Flows', () => {
       .updateFastingPlanDatesAndReminders(plans[0].id, d2, plans[0].reminderSettings);
     expect(dupRes.ok).toBe(false);
   });
+
+  test('Flow G: moveFavoriteToIndex reorders saved favorites cleanly', async () => {
+    const store = useAppStore.getState();
+    await store.toggleFavorite('dua-rabbana-atina');
+    await store.toggleFavorite('dua-yunus');
+    await store.toggleFavorite('dua-sayyidul-istighfar');
+
+    await useAppStore.getState().moveFavoriteToIndex('dua-sayyidul-istighfar', 0);
+    const orderedIds = [...useAppStore.getState().snapshot!.favorites]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((f) => f.duaId);
+    expect(orderedIds[0]).toBe('dua-sayyidul-istighfar');
+    expect(orderedIds[1]).toBe('dua-rabbana-atina');
+    expect(orderedIds[2]).toBe('dua-yunus');
+  });
 });

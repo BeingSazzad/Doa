@@ -1,16 +1,18 @@
 import React from 'react';
 import {
-  BookOpen,
   Briefcase,
-  Clock,
   HeartHandshake,
   HeartPulse,
   Home,
-  RefreshCcw,
   ShieldCheck,
-  Star,
   Users,
 } from 'lucide-react-native';
+import {
+  DuaHandsIcon,
+  MosqueIcon,
+  QuranRehalIcon,
+  RubElHizbIcon,
+} from '../components/IslamicIcons';
 
 export interface CategoryBadgeStyle {
   bgLight: string;
@@ -35,7 +37,7 @@ export function renderCategoryIcon(iconName: string, color: string, size = 19): 
     case 'Home':
       return <Home size={size} color={color} />;
     case 'Clock':
-      return <Clock size={size} color={color} />;
+      return <MosqueIcon size={size} color={color} />;
     case 'HeartPulse':
       return <HeartPulse size={size} color={color} />;
     case 'HeartHandshake':
@@ -43,16 +45,16 @@ export function renderCategoryIcon(iconName: string, color: string, size = 19): 
     case 'Briefcase':
       return <Briefcase size={size} color={color} />;
     case 'BookOpen':
-      return <BookOpen size={size} color={color} />;
+      return <QuranRehalIcon size={size} color={color} />;
     case 'Users':
       return <Users size={size} color={color} />;
     case 'ShieldCheck':
       return <ShieldCheck size={size} color={color} />;
     case 'Sparkles':
-      return <RefreshCcw size={size} color={color} />;
+      return <DuaHandsIcon size={size} color={color} />;
     case 'Star':
-      return <Star size={size} color={color} />;
+      return <RubElHizbIcon size={size} color={color} />;
     default:
-      return <BookOpen size={size} color={color} />;
+      return <QuranRehalIcon size={size} color={color} />;
   }
 }

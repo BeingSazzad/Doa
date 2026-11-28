@@ -1,13 +1,15 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
-  BookMarked,
-  BookOpen,
   ChevronRight,
-  Compass,
   HandHeart,
-  Repeat,
 } from 'lucide-react-native';
+import {
+  DuaHandsIcon,
+  LanternFanoosIcon,
+  QuranRehalIcon,
+  TasbihBeadsIcon,
+} from './IslamicIcons';
 import type { Dua, IslamicContentType } from '../types/domain';
 import { FONT_FAMILIES, RADII, SPACING } from '../theme/tokens';
 import { useTheme } from '../theme/useTheme';
@@ -22,15 +24,15 @@ interface DuaListItemProps {
 function renderContentTypeIcon(contentType: IslamicContentType | undefined, color: string) {
   switch (contentType) {
     case 'quran_amal':
-      return <BookOpen size={17} color={color} />;
+      return <QuranRehalIcon size={17} color={color} />;
     case 'dhikr':
-      return <Repeat size={17} color={color} />;
+      return <TasbihBeadsIcon size={17} color={color} />;
     case 'social_deed':
       return <HandHeart size={17} color={color} />;
     case 'action':
-      return <Compass size={17} color={color} />;
+      return <LanternFanoosIcon size={17} color={color} />;
     default:
-      return <BookMarked size={17} color={color} />;
+      return <DuaHandsIcon size={17} color={color} />;
   }
 }
 

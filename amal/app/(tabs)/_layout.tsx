@@ -2,9 +2,15 @@ import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { BookOpen, Calendar, CheckSquare, Home, MoreHorizontal } from 'lucide-react-native';
+import { MoreHorizontal } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AudioMiniPlayer } from '../../src/components/AudioMiniPlayer';
+import {
+  CrescentMoonStarIcon,
+  MosqueIcon,
+  QuranRehalIcon,
+  TasbihBeadsIcon,
+} from '../../src/components/IslamicIcons';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 
@@ -13,10 +19,10 @@ const TAB_ITEMS: {
   label: string;
   renderIcon: (color: string) => React.ReactNode;
 }[] = [
-  { name: 'index', label: 'হোম', renderIcon: (c) => <Home size={20} color={c} /> },
-  { name: 'duas', label: 'দোয়া', renderIcon: (c) => <BookOpen size={20} color={c} /> },
-  { name: 'fasting', label: 'রোজা', renderIcon: (c) => <Calendar size={20} color={c} /> },
-  { name: 'amal', label: 'আমার আমল', renderIcon: (c) => <CheckSquare size={20} color={c} /> },
+  { name: 'index', label: 'হোম', renderIcon: (c) => <MosqueIcon size={20} color={c} /> },
+  { name: 'duas', label: 'দোয়া', renderIcon: (c) => <QuranRehalIcon size={20} color={c} /> },
+  { name: 'fasting', label: 'রোজা', renderIcon: (c) => <CrescentMoonStarIcon size={20} color={c} /> },
+  { name: 'amal', label: 'আমার আমল', renderIcon: (c) => <TasbihBeadsIcon size={20} color={c} /> },
   { name: 'more', label: 'আরও', renderIcon: (c) => <MoreHorizontal size={20} color={c} /> },
 ];
 

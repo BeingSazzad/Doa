@@ -59,7 +59,7 @@ export default function DuaSearchScreen() {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="বাংলা, Banglish, আরবি বা পরিস্থিতি লিখুন..."
+            placeholder="যেকোনো দোয়া, আমল বা মনের অবস্থা খুঁজুন..."
             placeholderTextColor={theme.textMuted}
             autoFocus
             style={[

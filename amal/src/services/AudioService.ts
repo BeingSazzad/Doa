@@ -19,6 +19,11 @@ class GlobalAudioController {
   private webAudio: HTMLAudioElement | null = null;
   private currentAssetId: string | null = null;
   private playbackRate = 1.0;
+  private playlistUris: string[] = [];
+  private playlistIndex = 0;
+  private activeTitleBn = '';
+  private activeReciterBn = '';
+  private activeCallbacks: ActiveAudioCallbacks | null = null;
 
   async playAsset(
     asset: AudioAsset,
@@ -29,20 +34,74 @@ class GlobalAudioController {
     // Always stop previous track first (single active playback guarantee)
     await this.stopAndRelease();
 
-    const sourceUri = downloaded?.localUri ?? asset.remoteUrl;
-    if (!sourceUri) {
+    const localUris = downloaded?.localUri
+      ? downloaded.localUri.split('|').filter(Boolean)
+      : [];
+    const remoteList =
+      asset.remoteUrls && asset.remoteUrls.length > 0
+        ? asset.remoteUrls
+        : asset.remoteUrl
+          ? [asset.remoteUrl]
+          : [];
+    const sourceUris = localUris.length > 0 ? localUris : remoteList;
+
+    if (sourceUris.length === 0) {
       callbacks.onError('এই দোয়ার যাচাইকৃত অডিও রেকর্ডিং এখনো যুক্ত হয়নি।');
       return;
     }
 
     this.currentAssetId = asset.id;
+    this.playlistUris = sourceUris;
+    this.playlistIndex = 0;
+    this.activeTitleBn = titleBn;
+    this.activeReciterBn = asset.reciterNameBn;
+    this.activeCallbacks = callbacks;
+
+    await this.startSegment(0);
+  }
+
+  /**
+   * Plays a lightweight standalone remote clip (e.g., Asmaul Husna name)
+   * while cleanly stopping any active Dua or previous clip.
+   */
+  async playStandaloneUri(
+    clipId: string,
+    uri: string,
+    titleBn: string,
+    reciterNameBn: string,
+    callbacks: ActiveAudioCallbacks
+  ): Promise<void> {
+    await this.stopAndRelease();
+    this.currentAssetId = clipId;
+    this.playlistUris = [uri];
+    this.playlistIndex = 0;
+    this.activeTitleBn = titleBn;
+    this.activeReciterBn = reciterNameBn;
+    this.activeCallbacks = callbacks;
+    await this.startSegment(0);
+  }
+
+  private async startSegment(index: number): Promise<void> {
+    const callbacks = this.activeCallbacks;
+    const assetId = this.currentAssetId;
+    const sourceUri = this.playlistUris[index];
+    if (!callbacks || !assetId || !sourceUri) return;
+
+    this.playlistIndex = index;
 
     if (Platform.OS === 'web' && typeof Audio !== 'undefined') {
+      if (this.webAudio) {
+        this.webAudio.pause();
+        this.webAudio.src = '';
+        this.webAudio = null;
+      }
+
       const audio = new Audio(sourceUri);
       audio.playbackRate = this.playbackRate;
       this.webAudio = audio;
 
       audio.addEventListener('timeupdate', () => {
+        if (this.currentAssetId !== assetId || this.playlistIndex !== index) return;
         callbacks.onStatusUpdate({
           isLoaded: true,
           isPlaying: !audio.paused,
@@ -54,6 +113,11 @@ class GlobalAudioController {
       });
 
       audio.addEventListener('ended', () => {
+        if (this.currentAssetId !== assetId || this.playlistIndex !== index) return;
+        if (index + 1 < this.playlistUris.length) {
+          void this.startSegment(index + 1);
+          return;
+        }
         callbacks.onStatusUpdate({
           isLoaded: true,
           isPlaying: false,
@@ -65,6 +129,7 @@ class GlobalAudioController {
       });
 
       audio.addEventListener('error', () => {
+        if (this.currentAssetId !== assetId || this.playlistIndex !== index) return;
         callbacks.onError('অডিও লোড করা যায়নি। ইন্টারনেট সংযোগ বা অফলাইন ডাউনলোড পরীক্ষা করুন।');
       });
 
@@ -97,6 +162,7 @@ class GlobalAudioController {
     }
 
     try {
+      this.releaseNativePlayer();
       const ExpoAudio = await import('expo-audio');
       await ExpoAudio.setAudioModeAsync({
         playsInSilentMode: true,
@@ -107,13 +173,18 @@ class GlobalAudioController {
       const player = ExpoAudio.createAudioPlayer({ uri: sourceUri }, { updateInterval: 250 });
       player.playbackRate = this.playbackRate;
       player.setActiveForLockScreen(true, {
-        title: titleBn,
-        artist: asset.reciterNameBn,
+        title: this.activeTitleBn,
+        artist: this.activeReciterBn,
         albumTitle: 'Amal (আমল)',
       });
 
       this.nativePlayer = player;
       this.nativeSub = player.addListener('playbackStatusUpdate', (status) => {
+        if (this.currentAssetId !== assetId || this.playlistIndex !== index) return;
+        if (status.didJustFinish && index + 1 < this.playlistUris.length) {
+          void this.startSegment(index + 1);
+          return;
+        }
         callbacks.onStatusUpdate({
           isLoaded: status.isLoaded,
           isPlaying: status.playing,
@@ -130,6 +201,23 @@ class GlobalAudioController {
     }
   }
 
+  private releaseNativePlayer(): void {
+    if (this.nativeSub) {
+      this.nativeSub.remove();
+      this.nativeSub = null;
+    }
+    if (this.nativePlayer) {
+      try {
+        this.nativePlayer.clearLockScreenControls();
+        this.nativePlayer.pause();
+        this.nativePlayer.remove();
+      } catch {
+        // Ignore cleanup errors
+      }
+      this.nativePlayer = null;
+    }
+  }
+
   pause(): void {
     if (this.webAudio) {
       this.webAudio.pause();
@@ -140,6 +228,10 @@ class GlobalAudioController {
   }
 
   resume(): void {
+    if (this.playlistUris.length > 1 && this.playlistIndex > 0 && !this.webAudio && !this.nativePlayer) {
+      void this.startSegment(0);
+      return;
+    }
     if (this.webAudio) {
       void this.webAudio.play();
     }
@@ -149,6 +241,10 @@ class GlobalAudioController {
   }
 
   async seekToMs(ms: number): Promise<void> {
+    if (ms === 0 && this.playlistUris.length > 1 && this.playlistIndex > 0) {
+      await this.startSegment(0);
+      return;
+    }
     const seconds = Math.max(0, ms / 1000);
     if (this.webAudio) {
       this.webAudio.currentTime = seconds;
@@ -170,25 +266,15 @@ class GlobalAudioController {
 
   async stopAndRelease(): Promise<void> {
     this.currentAssetId = null;
+    this.playlistUris = [];
+    this.playlistIndex = 0;
+    this.activeCallbacks = null;
     if (this.webAudio) {
       this.webAudio.pause();
       this.webAudio.src = '';
       this.webAudio = null;
     }
-    if (this.nativeSub) {
-      this.nativeSub.remove();
-      this.nativeSub = null;
-    }
-    if (this.nativePlayer) {
-      try {
-        this.nativePlayer.clearLockScreenControls();
-        this.nativePlayer.pause();
-        this.nativePlayer.remove();
-      } catch {
-        // Ignore cleanup errors
-      }
-      this.nativePlayer = null;
-    }
+    this.releaseNativePlayer();
   }
 
   getActiveAssetId(): string | null {
@@ -202,7 +288,13 @@ export async function downloadAudioOffline(asset: AudioAsset): Promise<AudioDown
   if (Platform.OS === 'web') {
     throw new Error('ওয়েব প্রিভিউতে অফলাইন ফাইল ডাউনলোড সমর্থিত নয়; নেটিভ অ্যান্ড্রয়েড অ্যাপে এটি কাজ করে।');
   }
-  if (!asset.remoteUrl) {
+  const urls =
+    asset.remoteUrls && asset.remoteUrls.length > 0
+      ? asset.remoteUrls
+      : asset.remoteUrl
+        ? [asset.remoteUrl]
+        : [];
+  if (urls.length === 0) {
     throw new Error('ডাউনলোডের জন্য কোনো যাচাইকৃত অডিও লিংক নেই।');
   }
 
@@ -211,16 +303,23 @@ export async function downloadAudioOffline(asset: AudioAsset): Promise<AudioDown
   if (!audioDir.exists) {
     audioDir.create({ intermediates: true });
   }
-  const destFile = new File(audioDir, `${asset.id}.mp3`);
-  const downloaded = await File.downloadFileAsync(asset.remoteUrl, destFile, {
-    idempotent: true,
-  });
+  const localPaths: string[] = [];
+  let totalBytes = 0;
+  for (let i = 0; i < urls.length; i++) {
+    const suffix = urls.length > 1 ? `-${i + 1}` : '';
+    const destFile = new File(audioDir, `${asset.id}${suffix}.mp3`);
+    const downloaded = await File.downloadFileAsync(urls[i], destFile, {
+      idempotent: true,
+    });
+    localPaths.push(downloaded.uri);
+    totalBytes += downloaded.size ?? 0;
+  }
 
   return {
     id: `dl-${asset.id}`,
     audioId: asset.id,
-    localUri: downloaded.uri,
-    fileSizeBytes: downloaded.size ?? 0,
+    localUri: localPaths.join('|'),
+    fileSizeBytes: totalBytes,
     downloadedAt: new Date().toISOString(),
   };
 }
@@ -229,9 +328,11 @@ export async function removeOfflineAudioFile(localUri: string): Promise<void> {
   if (Platform.OS === 'web') return;
   try {
     const { File } = await import('expo-file-system');
-    const file = new File(localUri);
-    if (file.exists) {
-      file.delete();
+    for (const part of localUri.split('|').filter(Boolean)) {
+      const file = new File(part);
+      if (file.exists) {
+        file.delete();
+      }
     }
   } catch {
     // Ignore missing file errors

@@ -9,22 +9,6 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
-import {
-  AnekBangla_400Regular,
-  AnekBangla_500Medium,
-  AnekBangla_600SemiBold,
-  AnekBangla_700Bold,
-} from '@expo-google-fonts/anek-bangla';
-import {
-  NotoNaskhArabic_400Regular,
-  NotoNaskhArabic_500Medium,
-  NotoNaskhArabic_700Bold,
-} from '@expo-google-fonts/noto-naskh-arabic';
-import {
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-} from '@expo-google-fonts/inter';
 import { AudioMiniPlayer } from '../src/components/AudioMiniPlayer';
 import { MobileViewportFrame } from '../src/components/MobileViewportFrame';
 import { useAppStore } from '../src/stores/useAppStore';
@@ -109,17 +93,17 @@ export default function RootLayout() {
   const [bootError, setBootError] = useState<string | null>(null);
   const locationPromptedRef = useRef(false);
 
-  const [fontsLoaded] = useFonts({
-    AnekBangla_400Regular,
-    AnekBangla_500Medium,
-    AnekBangla_600SemiBold,
-    AnekBangla_700Bold,
-    NotoNaskhArabic_400Regular,
-    NotoNaskhArabic_500Medium,
-    NotoNaskhArabic_700Bold,
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
+  const [fontsLoaded, fontError] = useFonts({
+    AnekBangla_400Regular: require('@expo-google-fonts/anek-bangla/400Regular/AnekBangla_400Regular.ttf'),
+    AnekBangla_500Medium: require('@expo-google-fonts/anek-bangla/500Medium/AnekBangla_500Medium.ttf'),
+    AnekBangla_600SemiBold: require('@expo-google-fonts/anek-bangla/600SemiBold/AnekBangla_600SemiBold.ttf'),
+    AnekBangla_700Bold: require('@expo-google-fonts/anek-bangla/700Bold/AnekBangla_700Bold.ttf'),
+    NotoNaskhArabic_400Regular: require('@expo-google-fonts/noto-naskh-arabic/400Regular/NotoNaskhArabic_400Regular.ttf'),
+    NotoNaskhArabic_500Medium: require('@expo-google-fonts/noto-naskh-arabic/500Medium/NotoNaskhArabic_500Medium.ttf'),
+    NotoNaskhArabic_700Bold: require('@expo-google-fonts/noto-naskh-arabic/700Bold/NotoNaskhArabic_700Bold.ttf'),
+    Inter_400Regular: require('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf'),
+    Inter_500Medium: require('@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf'),
+    Inter_600SemiBold: require('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf'),
   });
 
   const runBootstrap = useCallback(() => {
@@ -147,13 +131,17 @@ export default function RootLayout() {
     if (Platform.OS === 'web') return;
     let sub: { remove: () => void } | null = null;
     void (async () => {
-      const Notifications = await import('expo-notifications');
-      sub = Notifications.addNotificationResponseReceivedListener((response) => {
-        const route = response.notification.request.content.data?.route;
-        if (typeof route === 'string' && route.startsWith('/')) {
-          router.push(route as never);
-        }
-      });
+      try {
+        const Notifications = await import('expo-notifications');
+        sub = Notifications.addNotificationResponseReceivedListener((response) => {
+          const route = response.notification.request.content.data?.route;
+          if (typeof route === 'string' && route.startsWith('/')) {
+            router.push(route as never);
+          }
+        });
+      } catch {
+        // Ignore unavailable notification runtime on unsupported environments
+      }
     })();
     return () => {
       sub?.remove();
@@ -190,7 +178,7 @@ export default function RootLayout() {
                   </Text>
                 </Pressable>
               </View>
-            ) : !initialized || !fontsLoaded ? (
+            ) : !initialized || (!fontsLoaded && !fontError) ? (
               <View style={[styles.loader, { backgroundColor: theme.background }]}>
                 <ActivityIndicator size="large" color={theme.primary} />
                 <Text

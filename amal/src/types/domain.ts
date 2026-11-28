@@ -107,6 +107,7 @@ export interface AudioAsset {
   duaId: string;
   reciterNameBn: string;
   remoteUrl: string | null;
+  remoteUrls?: string[];
   bundledAssetKey: string | null;
   durationMs: number;
   licenseNote: string;

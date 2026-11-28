@@ -13,15 +13,17 @@ import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import {
   Bell,
-  BookOpen,
-  CheckCircle2,
   ChevronRight,
-  Compass,
   MapPin,
   Search,
-  Star,
 } from 'lucide-react-native';
 import { DuaListItem } from '../../src/components/DuaListItem';
+import {
+  KaabaIcon,
+  LanternFanoosIcon,
+  MosqueIcon,
+  RubElHizbIcon,
+} from '../../src/components/IslamicIcons';
 import { FadeSlideIn, PressableScale } from '../../src/components/motion';
 import { NoticeBanner } from '../../src/components/NoticeBanner';
 import { getCityDisplayBn } from '../../src/content/locations';
@@ -63,7 +65,7 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
-    const id = setInterval(() => setNowTick(new Date()), 1000);
+    const id = setInterval(() => setNowTick(new Date()), 30000);
     return () => clearInterval(id);
   }, []);
 
@@ -218,34 +220,10 @@ export default function HomeScreen() {
 
         <View style={styles.heroDivider} />
 
-        <Pressable
+        <LivePrayerHeroRow
+          prefs={prefs}
           onPress={() => router.push('/tools/prayer-times')}
-          accessibilityRole="button"
-          accessibilityLabel="নামাজের বিস্তারিত সময়সূচি দেখুন"
-          style={({ pressed }) => [styles.heroPrayerRow, { opacity: pressed ? 0.88 : 1 }]}
-        >
-          <View style={styles.prayerCol}>
-            <Text style={[styles.prayerEyebrow, { color: '#FFFFFF', opacity: 0.88, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-              {prayer.isForbiddenNow ? 'নিষিদ্ধ / মাকরূহ সময়' : 'এখনকার ওয়াক্ত'}
-            </Text>
-            <Text style={[styles.prayerMainTitle, { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliBold }]}>
-              {prayer.currentPrayerNameBn}
-            </Text>
-            <Text style={[styles.prayerWindowText, { color: '#FFFFFF', opacity: 0.94, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-              {prayer.isForbiddenNow && prayer.forbiddenNoticeBn
-                ? prayer.forbiddenNoticeBn
-                : `শেষ হবে ${formatTimeBn(prayer.currentWindowEndTime, prefs.timezone)}`}
-            </Text>
-          </View>
-          <View style={styles.heroRightCol}>
-            <Text style={[styles.timerText, { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliBold }]}>
-              {prayer.countdownDigitalBn}
-            </Text>
-            <Text style={[styles.nextPrayerMini, { color: '#FFFFFF', opacity: 0.92, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-              পরবর্তী: {prayer.nextPrayerNameBn} • {formatTimeBn(prayer.nextPrayerTime, prefs.timezone)}
-            </Text>
-          </View>
-        </Pressable>
+        />
       </View>
 
       {/* Main Content Flow */}
@@ -330,32 +308,39 @@ export default function HomeScreen() {
         >
           <Search size={19} color={theme.textSecondary} />
           <Text numberOfLines={1} style={[styles.searchPlaceholder, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-            দোয়া বা পরিস্থিতি খুঁজুন...
+            দোয়া, আমল বা বিষয় খুঁজুন...
           </Text>
         </Pressable>
 
-        {/* Maximum 4 Useful Shortcuts (No tab or hero duplication) */}
-        <View style={styles.quickGrid}>
-          <QuickTile
-            icon={<BookOpen size={19} color={theme.primary} />}
-            label="নামাজ আমল"
-            onPress={() => router.push('/guides/salah-guide')}
-          />
-          <QuickTile
-            icon={<Compass size={19} color={theme.primary} />}
-            label="কিবলা"
-            onPress={() => router.push('/tools/qibla')}
-          />
-          <QuickTile
-            icon={<Star size={19} color={theme.primary} />}
-            label="৯৯ নাম"
-            onPress={() => router.push('/tools/asmaul-husna' as never)}
-          />
-          <QuickTile
-            icon={<CheckCircle2 size={19} color={theme.primary} />}
-            label="বিশেষ আমল"
-            onPress={() => router.push('/amal/virtuous')}
-          />
+        {/* Quick Tools Surface Card (Anchors 4 shortcuts visually with clear hierarchy) */}
+        <View
+          style={[
+            styles.quickCard,
+            { backgroundColor: theme.surface, borderColor: theme.border },
+          ]}
+        >
+          <View style={styles.quickGrid}>
+            <QuickTile
+              icon={<MosqueIcon size={19} color={theme.primary} />}
+              label="নামাজ আমল"
+              onPress={() => router.push('/guides/salah-guide')}
+            />
+            <QuickTile
+              icon={<KaabaIcon size={19} color={theme.primary} />}
+              label="কিবলা"
+              onPress={() => router.push('/tools/qibla')}
+            />
+            <QuickTile
+              icon={<RubElHizbIcon size={19} color={theme.primary} />}
+              label="৯৯ নাম"
+              onPress={() => router.push('/tools/asmaul-husna' as never)}
+            />
+            <QuickTile
+              icon={<LanternFanoosIcon size={19} color={theme.primary} />}
+              label="বিশেষ আমল"
+              onPress={() => router.push('/amal/virtuous')}
+            />
+          </View>
         </View>
 
         {calendarNotice ? (
@@ -515,6 +500,56 @@ export default function HomeScreen() {
   );
 }
 
+const LivePrayerHeroRow = React.memo(function LivePrayerHeroRow({
+  prefs,
+  onPress,
+}: {
+  prefs: NonNullable<ReturnType<typeof useAppStore.getState>['snapshot']>['userPreferences'];
+  onPress: () => void;
+}) {
+  const [tick, setTick] = useState(() => new Date());
+
+  useEffect(() => {
+    const id = setInterval(() => setTick(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const livePrayer = calculatePrayerTimesForLocation(prefs, tick);
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel="নামাজের বিস্তারিত সময়সূচি দেখুন"
+      style={({ pressed }) => [styles.heroPrayerRow, { opacity: pressed ? 0.88 : 1 }]}
+    >
+      <View style={styles.prayerCol}>
+        {livePrayer.isForbiddenNow ? (
+          <Text style={[styles.prayerEyebrow, { color: '#FFFFFF', opacity: 0.88, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+            নিষিদ্ধ / মাকরূহ সময়
+          </Text>
+        ) : null}
+        <Text style={[styles.prayerMainTitle, { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliBold }]}>
+          {livePrayer.currentPrayerNameBn}
+        </Text>
+        <Text style={[styles.prayerWindowText, { color: '#FFFFFF', opacity: 0.94, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+          {livePrayer.isForbiddenNow && livePrayer.forbiddenNoticeBn
+            ? livePrayer.forbiddenNoticeBn
+            : `শেষ হবে ${formatTimeBn(livePrayer.currentWindowEndTime, prefs.timezone)}`}
+        </Text>
+      </View>
+      <View style={styles.heroRightCol}>
+        <Text style={[styles.timerText, { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliBold }]}>
+          {livePrayer.countdownDigitalBn}
+        </Text>
+        <Text style={[styles.nextPrayerMini, { color: '#FFFFFF', opacity: 0.92, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+          পরবর্তী: {livePrayer.nextPrayerNameBn} • {formatTimeBn(livePrayer.nextPrayerTime, prefs.timezone)}
+        </Text>
+      </View>
+    </Pressable>
+  );
+});
+
 function QuickTile({
   icon,
   label,
@@ -541,12 +576,12 @@ function QuickTile({
       <View
         style={[
           styles.quickIconBg,
-          { backgroundColor: theme.surface, borderColor: theme.border },
+          { backgroundColor: theme.surfaceSubtle },
         ]}
       >
         {icon}
       </View>
-      <Text style={[styles.quickLabel, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+      <Text numberOfLines={1} style={[styles.quickLabel, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
         {label}
       </Text>
     </PressableScale>
@@ -655,23 +690,28 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   searchPlaceholder: { fontSize: 14, lineHeight: 20, flex: 1 },
-  quickGrid: { flexDirection: 'row', gap: SPACING.xs },
+  quickCard: {
+    borderWidth: 1,
+    borderRadius: RADII.lg,
+    paddingHorizontal: SPACING.xs,
+    paddingVertical: SPACING.sm + 2,
+  },
+  quickGrid: { flexDirection: 'row', gap: 2 },
   quickTile: {
-    minHeight: 76,
+    minHeight: 72,
     alignItems: 'center',
     justifyContent: 'center',
     gap: SPACING.xs + 2,
     paddingVertical: SPACING.xs,
   },
   quickIconBg: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 1,
+    width: 44,
+    height: 44,
+    borderRadius: RADII.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  quickLabel: { fontSize: 13, lineHeight: 18, textAlign: 'center' },
+  quickLabel: { fontSize: 12, lineHeight: 17, textAlign: 'center' },
   section: { gap: SPACING.sm },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sectionTitle: { fontSize: 16, lineHeight: 23 },

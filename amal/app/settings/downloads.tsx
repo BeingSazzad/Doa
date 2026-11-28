@@ -43,7 +43,7 @@ export default function OfflineDownloadsScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         <NoticeBanner
           variant="info"
-          message="সকল দোয়ার আরবি টেক্সট, বাংলা উচ্চারণ, অর্থ, দলীল ও রোজার নিয়ম আগে থেকেই অফলাইনে সংরক্ষিত থাকে। কেবল কুরআনিক তেলাওয়াতের অডিও এখান থেকে অফলাইনের জন্য ডাউনলোড করা যায়।"
+          message="সকল দোয়ার আরবি টেক্সট, বাংলা উচ্চারণ, অর্থ, দলীল ও রোজার নিয়ম আগে থেকেই অফলাইনে সংরক্ষিত থাকে। এখান থেকে যাচাইকৃত কুরআনিক ও মাসনুন দোয়ার অডিও অফলাইনের জন্য সংরক্ষণ করতে পারবেন।"
         />
         {Platform.OS === 'web' ? (
           <NoticeBanner

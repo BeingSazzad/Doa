@@ -15,32 +15,36 @@ let handlerConfigured = false;
 
 export async function ensureNotificationSetup(): Promise<void> {
   if (Platform.OS === 'web' || process.env.NODE_ENV === 'test') return;
-  const Notifications = await import('expo-notifications');
+  try {
+    const Notifications = await import('expo-notifications');
 
-  if (!handlerConfigured) {
-    Notifications.setNotificationHandler({
-      handleNotification: async () => ({
-        shouldShowBanner: true,
-        shouldShowList: true,
-        shouldPlaySound: true,
-        shouldSetBadge: false,
-      }),
-    });
-    handlerConfigured = true;
-  }
+    if (!handlerConfigured) {
+      Notifications.setNotificationHandler({
+        handleNotification: async () => ({
+          shouldShowBanner: true,
+          shouldShowList: true,
+          shouldPlaySound: true,
+          shouldSetBadge: false,
+        }),
+      });
+      handlerConfigured = true;
+    }
 
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('fasting-reminders', {
-      name: 'রোজার রিমাইন্ডার',
-      importance: Notifications.AndroidImportance.HIGH,
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#174C3C',
-    });
-    await Notifications.setNotificationChannelAsync('amal-reminders', {
-      name: 'দৈনিক আমল ও দোয়া',
-      importance: Notifications.AndroidImportance.DEFAULT,
-      lightColor: '#174C3C',
-    });
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('fasting-reminders', {
+        name: 'রোজার রিমাইন্ডার',
+        importance: Notifications.AndroidImportance.HIGH,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: '#174C3C',
+      });
+      await Notifications.setNotificationChannelAsync('amal-reminders', {
+        name: 'দৈনিক আমল ও দোয়া',
+        importance: Notifications.AndroidImportance.DEFAULT,
+        lightColor: '#174C3C',
+      });
+    }
+  } catch {
+    // Graceful no-op if native notification channels fail
   }
 }
 
@@ -48,22 +52,30 @@ export async function getNotificationPermissionState(): Promise<NotificationPerm
   if (Platform.OS === 'web') return 'unsupported';
   if (process.env.NODE_ENV === 'test') return 'granted';
 
-  const Notifications = await import('expo-notifications');
-  const perms = await Notifications.getPermissionsAsync();
-  if (perms.granted) return 'granted';
-  if (perms.canAskAgain === false) return 'denied';
-  return perms.status === 'denied' ? 'denied' : 'undetermined';
+  try {
+    const Notifications = await import('expo-notifications');
+    const perms = await Notifications.getPermissionsAsync();
+    if (perms.granted) return 'granted';
+    if (perms.canAskAgain === false) return 'denied';
+    return perms.status === 'denied' ? 'denied' : 'undetermined';
+  } catch {
+    return 'unsupported';
+  }
 }
 
 export async function requestNotificationPermission(): Promise<NotificationPermissionState> {
   if (Platform.OS === 'web') return 'unsupported';
   if (process.env.NODE_ENV === 'test') return 'granted';
 
-  await ensureNotificationSetup();
-  const Notifications = await import('expo-notifications');
-  const result = await Notifications.requestPermissionsAsync();
-  if (result.granted) return 'granted';
-  return 'denied';
+  try {
+    await ensureNotificationSetup();
+    const Notifications = await import('expo-notifications');
+    const result = await Notifications.requestPermissionsAsync();
+    if (result.granted) return 'granted';
+    return 'denied';
+  } catch {
+    return 'denied';
+  }
 }
 
 function isoToTargetNoonDate(isoDate: string): Date | null {

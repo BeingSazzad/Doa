@@ -204,7 +204,13 @@ export default function DuaDetailsScreen() {
                       <Play size={17} color={theme.primaryForeground} />
                     )}
                     <Text numberOfLines={1} style={[styles.audioBtnText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                      {isThisPlaying ? 'তেলাওয়াত থামান' : 'তেলাওয়াত শুনুন'}
+                      {isThisPlaying
+                        ? dua.isQuranic
+                          ? 'তেলাওয়াত থামান'
+                          : 'অডিও থামান'
+                        : dua.isQuranic
+                          ? 'তেলাওয়াত শুনুন'
+                          : 'অডিও শুনুন'}
                     </Text>
                   </PressableScale>
                 ) : null}

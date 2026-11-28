@@ -61,6 +61,7 @@ interface AppStoreState {
   toggleFavorite: (duaId: string) => Promise<boolean>;
   togglePinToHome: (duaId: string) => Promise<void>;
   reorderFavorite: (duaId: string, direction: 'up' | 'down') => Promise<void>;
+  moveFavoriteToIndex: (duaId: string, toIndex: number) => Promise<void>;
   moveFavoriteToCollection: (duaId: string, collectionId: string | null) => Promise<void>;
   createCollection: (nameBn: string, descriptionBn?: string) => Promise<string>;
   renameCollection: (collectionId: string, nameBn: string) => Promise<void>;
@@ -294,6 +295,23 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       const temp = sorted[idx];
       sorted[idx] = sorted[swapIdx];
       sorted[swapIdx] = temp;
+      sorted.forEach((item, index) => {
+        item.sortOrder = index + 1;
+      });
+      draft.favorites = sorted;
+    });
+    set({ snapshot: cloneSnap(updated) });
+  },
+
+  moveFavoriteToIndex: async (duaId, toIndex) => {
+    const updated = await amalDb.mutate((draft) => {
+      const sorted = [...draft.favorites].sort((a, b) => a.sortOrder - b.sortOrder);
+      const fromIndex = sorted.findIndex((f) => f.duaId === duaId);
+      if (fromIndex < 0) return;
+      const clampedTo = Math.max(0, Math.min(sorted.length - 1, toIndex));
+      if (fromIndex === clampedTo) return;
+      const [moved] = sorted.splice(fromIndex, 1);
+      sorted.splice(clampedTo, 0, moved);
       sorted.forEach((item, index) => {
         item.sortOrder = index + 1;
       });

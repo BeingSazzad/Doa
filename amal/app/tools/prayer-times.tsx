@@ -58,7 +58,7 @@ export default function PrayerTimesScreen() {
   const [selectedIso, setSelectedIso] = useState<string | null>(null);
 
   useEffect(() => {
-    const id = setInterval(() => setNowTick(new Date()), 1000);
+    const id = setInterval(() => setNowTick(new Date()), 15000);
     return () => clearInterval(id);
   }, []);
 
@@ -83,13 +83,12 @@ export default function PrayerTimesScreen() {
   });
 
   const rows = [
-    { name: 'ফজর (সেহরির শেষ)', time: prayer.fajr },
-    { name: 'সূর্যোদয় (ফজর শেষ)', time: prayer.sunrise },
-    { name: 'যোহর', time: prayer.dhuhr },
-    { name: `আসর (শেষ ${formatTimeBn(prayer.asrPreferredEnd, prefs.timezone)})`, time: prayer.asr },
-    { name: 'মাগরিব (ইফতার)', time: prayer.maghrib },
-    { name: `ইশা (উত্তম সময় ${formatTimeBn(prayer.middleOfNight, prefs.timezone)} পর্যন্ত)`, time: prayer.isha },
-    { name: 'তাহাজ্জুদ (শেষ রাত)', time: prayer.lastThirdOfNight },
+    { name: 'ফজর (সেহরির শেষ)', start: prayer.fajr, end: prayer.sunrise },
+    { name: 'যোহর', start: prayer.dhuhr, end: prayer.asr },
+    { name: 'আসর (উত্তম সময়)', start: prayer.asr, end: prayer.asrPreferredEnd },
+    { name: 'মাগরিব (ইফতার)', start: prayer.maghrib, end: prayer.isha },
+    { name: 'ইশা (উত্তম সময়)', start: prayer.isha, end: prayer.middleOfNight },
+    { name: 'তাহাজ্জুদ (শেষ রাত)', start: prayer.lastThirdOfNight, end: prayer.fajr },
   ];
 
   const reminder20m = prefs.notificationPreferences.prayerEndReminder20m ?? true;
@@ -237,8 +236,24 @@ export default function PrayerTimesScreen() {
           </View>
         ) : null}
 
-        {/* Daily Schedule List */}
+        {/* Daily Schedule Start & End Table */}
         <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View
+            style={[
+              styles.tableHeader,
+              { backgroundColor: theme.surfaceSubtle, borderBottomColor: theme.border },
+            ]}
+          >
+            <Text style={[styles.tableHeaderName, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+              ওয়াক্ত
+            </Text>
+            <Text style={[styles.tableHeaderCol, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+              শুরু
+            </Text>
+            <Text style={[styles.tableHeaderCol, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+              শেষ
+            </Text>
+          </View>
           {rows.map((r, idx) => (
             <View
               key={r.name}
@@ -253,8 +268,11 @@ export default function PrayerTimesScreen() {
               <Text style={[styles.rowName, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
                 {r.name}
               </Text>
-              <Text style={[styles.rowTime, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                {formatTimeBn(r.time, prefs.timezone)}
+              <Text style={[styles.rowTimeCol, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                {formatTimeBn(r.start, prefs.timezone)}
+              </Text>
+              <Text style={[styles.rowTimeCol, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                {formatTimeBn(r.end, prefs.timezone)}
               </Text>
             </View>
           ))}
@@ -516,16 +534,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
   },
   guideLinkText: { fontSize: 14, lineHeight: 20 },
+  tableHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm + 2,
+    borderBottomWidth: 1,
+    gap: 8,
+  },
+  tableHeaderName: { flex: 1, fontSize: 12, lineHeight: 17 },
+  tableHeaderCol: { width: 82, fontSize: 12, lineHeight: 17, textAlign: 'right' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: SPACING.lg,
+    paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.md,
-    gap: 10,
+    gap: 8,
   },
-  rowName: { fontSize: 14, lineHeight: 22, flex: 1 },
-  rowTime: { fontSize: 14, lineHeight: 22 },
+  rowName: { fontSize: 13, lineHeight: 20, flex: 1 },
+  rowTime: { fontSize: 13, lineHeight: 20 },
+  rowTimeCol: {
+    width: 82,
+    fontSize: 13,
+    lineHeight: 20,
+    textAlign: 'right',
+    fontVariant: ['tabular-nums'],
+  },
   card: { borderWidth: 1, borderRadius: RADII.md, padding: SPACING.lg, gap: SPACING.sm },
   toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   toggleCol: { flex: 1, gap: 4 },

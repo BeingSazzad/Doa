@@ -45,7 +45,10 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
   errorMessage: null,
 
   playDua: async (dua, asset, downloaded) => {
-    if (!asset || !asset.isVerifiedRecording || (!asset.remoteUrl && !downloaded?.localUri)) {
+    const hasSources = Boolean(
+      asset?.remoteUrl || (asset?.remoteUrls && asset.remoteUrls.length > 0) || downloaded?.localUri
+    );
+    if (!asset || !asset.isVerifiedRecording || !hasSources) {
       await audioController.stopAndRelease();
       set({
         currentDuaId: dua.id,

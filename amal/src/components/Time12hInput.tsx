@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { formatHhmm12Bn } from '../services/PrayerTimeService';
 import { FONT_FAMILIES, RADII, SPACING, WEB_NO_OUTLINE } from '../theme/tokens';
@@ -11,12 +11,22 @@ interface Time12hInputProps {
   label?: string;
 }
 
-const PRESET_TIMES: { hhmm: string; label: string }[] = [
-  { hhmm: '05:30', label: 'ভোর ৫:৩০' },
-  { hhmm: '06:30', label: 'সকাল ৬:৩০' },
-  { hhmm: '17:00', label: 'বিকাল ৫:০০' },
-  { hhmm: '21:30', label: 'রাত ৯:৩০' },
-];
+const BN_TO_EN: Record<string, string> = {
+  '০': '0',
+  '১': '1',
+  '২': '2',
+  '৩': '3',
+  '৪': '4',
+  '৫': '5',
+  '৬': '6',
+  '৭': '7',
+  '৮': '8',
+  '৯': '9',
+};
+
+function toAsciiDigits(raw: string): string {
+  return raw.replace(/[০-৯]/g, (d) => BN_TO_EN[d] ?? d).replace(/[^0-9]/g, '');
+}
 
 function parseHhmm24(value: string): { hour12: number; minute: number; period: 'am' | 'pm'; valid: boolean } {
   const match = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
@@ -43,38 +53,40 @@ function toHhmm24(hour12: number, minute: number, period: 'am' | 'pm'): string {
   return `${String(h24).padStart(2, '0')}:${String(clampedM).padStart(2, '0')}`;
 }
 
-export function Time12hInput({ value, onChange, label = 'দৈনিক সময় (১২ ঘণ্টা)' }: Time12hInputProps) {
+export function Time12hInput({ value, onChange, label = 'সময় নির্ধারণ' }: Time12hInputProps) {
   const theme = useTheme();
   const parsed = parseHhmm24(value);
 
-  const [hourText, setHourText] = React.useState(String(parsed.hour12));
-  const [minuteText, setMinuteText] = React.useState(String(parsed.minute).padStart(2, '0'));
-  const [period, setPeriod] = React.useState<'am' | 'pm'>(parsed.period);
+  const [draft, setDraft] = useState<{
+    baseValue: string;
+    h: string;
+    m: string;
+    p: 'am' | 'pm';
+  }>(() => ({
+    baseValue: value,
+    h: String(parsed.hour12),
+    m: String(parsed.minute).padStart(2, '0'),
+    p: parsed.period,
+  }));
+
+  const isExternalSync = draft.baseValue !== value && parsed.valid;
+  const hourText = isExternalSync ? String(parsed.hour12) : draft.h;
+  const minuteText = isExternalSync ? String(parsed.minute).padStart(2, '0') : draft.m;
+  const period = isExternalSync ? parsed.period : draft.p;
 
   const commit = (nextH: string, nextM: string, nextPeriod: 'am' | 'pm') => {
-    const cleanH = nextH.replace(/[^0-9]/g, '').slice(0, 2);
-    const cleanM = nextM.replace(/[^0-9]/g, '').slice(0, 2);
-    setHourText(cleanH);
-    setMinuteText(cleanM);
-    setPeriod(nextPeriod);
+    const cleanH = toAsciiDigits(nextH).slice(0, 2);
+    const cleanM = toAsciiDigits(nextM).slice(0, 2);
 
     const hNum = Number(cleanH);
     const mNum = Number(cleanM);
-    if (cleanH.length > 0 && cleanM.length > 0 && hNum >= 1 && hNum <= 12 && mNum >= 0 && mNum <= 59) {
-      onChange(toHhmm24(hNum, mNum, nextPeriod));
-    } else {
-      onChange('');
-    }
-  };
+    const nextHhmm =
+      cleanH.length > 0 && cleanM.length > 0 && hNum >= 1 && hNum <= 12 && mNum >= 0 && mNum <= 59
+        ? toHhmm24(hNum, mNum, nextPeriod)
+        : '';
 
-  const applyPreset = (hhmm: string) => {
-    const next = parseHhmm24(hhmm);
-    if (next.valid) {
-      setHourText(String(next.hour12));
-      setMinuteText(String(next.minute).padStart(2, '0'));
-      setPeriod(next.period);
-    }
-    onChange(hhmm);
+    setDraft({ baseValue: nextHhmm, h: cleanH, m: cleanM, p: nextPeriod });
+    onChange(nextHhmm);
   };
 
   return (
@@ -86,7 +98,7 @@ export function Time12hInput({ value, onChange, label = 'দৈনিক সম�
       <View style={styles.inputsRow}>
         <View style={styles.numFieldWrap}>
           <Text style={[styles.fieldHint, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-            ঘণ্টা (১–১২)
+            ঘণ্টা
           </Text>
           <TextInput
             value={hourText}
@@ -113,7 +125,7 @@ export function Time12hInput({ value, onChange, label = 'দৈনিক সম�
 
         <View style={styles.numFieldWrap}>
           <Text style={[styles.fieldHint, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-            মিনিট (০০–৫৯)
+            মিনিট
           </Text>
           <TextInput
             value={minuteText}
@@ -139,8 +151,8 @@ export function Time12hInput({ value, onChange, label = 'দৈনিক সম�
 
       <View style={styles.periodRow}>
         {[
-          { id: 'am' as const, label: 'ভোর / সকাল' },
-          { id: 'pm' as const, label: 'দুপুর / বিকাল / রাত' },
+          { id: 'am' as const, label: 'AM (সকাল)' },
+          { id: 'pm' as const, label: 'PM (দুপুর–রাত)' },
         ].map((item) => {
           const active = period === item.id;
           return (
@@ -167,39 +179,6 @@ export function Time12hInput({ value, onChange, label = 'দৈনিক সম�
                 ]}
               >
                 {item.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      <View style={styles.presetsRow}>
-        {PRESET_TIMES.map((preset) => {
-          const active = value === preset.hhmm;
-          return (
-            <Pressable
-              key={preset.hhmm}
-              onPress={() => applyPreset(preset.hhmm)}
-              accessibilityRole="button"
-              style={[
-                styles.presetChip,
-                {
-                  backgroundColor: active ? theme.surfaceSubtle : theme.background,
-                  borderColor: active ? theme.primary : theme.border,
-                },
-              ]}
-            >
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.presetChipText,
-                  {
-                    color: active ? theme.primary : theme.textSecondary,
-                    fontFamily: active ? FONT_FAMILIES.bengaliBold : FONT_FAMILIES.bengaliMedium,
-                  },
-                ]}
-              >
-                {preset.label}
               </Text>
             </Pressable>
           );
@@ -268,21 +247,6 @@ const styles = StyleSheet.create({
   periodBtnText: {
     fontSize: 13,
     lineHeight: 19,
-  },
-  presetsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: SPACING.xs + 2,
-  },
-  presetChip: {
-    borderWidth: 1,
-    borderRadius: RADII.full,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: 6,
-  },
-  presetChipText: {
-    fontSize: 12,
-    lineHeight: 18,
   },
   previewText: {
     fontSize: 13,

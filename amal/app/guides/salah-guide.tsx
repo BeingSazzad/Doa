@@ -3,7 +3,6 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react-native';
 import { EditorialBanner } from '../../src/components/EditorialBanner';
-import { NoticeBanner } from '../../src/components/NoticeBanner';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { SALAH_GUIDES } from '../../src/content';
 import { getVisibleDuas } from '../../src/repositories/AmalRepository';
@@ -31,13 +30,6 @@ export default function SalahGuideScreen() {
             eyebrow="নামাজ ও সুন্নাহ"
             title="ওয়াক্ত ও নফল নামাজের আমল"
             subtitle="প্রতি ওয়াক্তের প্রমাণিত জিকির, তাহাজ্জুদ, বিতর, ইস্তিখারা ও জুমা"
-          />
-        </View>
-
-        <View style={styles.padded}>
-          <NoticeBanner
-            variant="info"
-            message="প্রতিটি নামাজের জন্য আলাদা ওজিফা বানানো যাবে না। যে আমলের জন্য নির্দিষ্ট নামাজের দলিল রয়েছে, শুধু সেটিকেই সেই নামাজের বিশেষ আমল হিসেবে দেখানো হয়েছে।"
           />
         </View>
 

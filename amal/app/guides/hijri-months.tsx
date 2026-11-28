@@ -3,7 +3,6 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react-native';
 import { EditorialBanner } from '../../src/components/EditorialBanner';
-import { NoticeBanner } from '../../src/components/NoticeBanner';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { HIJRI_MONTH_GUIDES } from '../../src/content';
 import { getVisibleDuas } from '../../src/repositories/AmalRepository';
@@ -31,14 +30,7 @@ export default function HijriMonthsGuideScreen() {
             image={require('../../assets/images/banner-quran-lantern.jpg')}
             eyebrow="চান্দ্র বর্ষপঞ্জি"
             title="হিজরি ১২ মাসের আমল গাইড"
-            subtitle="কোন মাসে কী প্রমাণিত আমল রয়েছে এবং প্রচলিত ভিত্তিহীন ধারণা থেকে সতর্কতা"
-          />
-        </View>
-
-        <View style={styles.padded}>
-          <NoticeBanner
-            variant="info"
-            message="প্রতিটি মাসের জন্য আলাদা বিশেষ দোয়া বা ওজিফা আছে—এমন ধারণা দেওয়া যাবে না। নির্ভরযোগ্য দলিল না থাকলে সাধারণ প্রমাণিত আমলই অনুসরণীয়।"
+            subtitle="হিজরি প্রতিটি মাসের প্রমাণিত আমল, রোজা ও সহীহ নির্দেশনা"
           />
         </View>
 

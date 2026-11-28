@@ -65,7 +65,7 @@ export default function FullAudioPlayerScreen() {
         <View style={styles.padded}>
           <EmptyState
             title="কোনো অডিও চালু নেই"
-            description="যেকোনো কুরআনিক দোয়ার পাশে থাকা প্লে বাটনে চাপ দিলে এখান থেকে পূর্ণ প্লেয়ার নিয়ন্ত্রণ করতে পারবেন।"
+            description="যেকোনো দোয়া বা কুরআনিক আয়াতের প্লে বাটনে চাপ দিলে এখান থেকে পূর্ণ প্লেয়ার নিয়ন্ত্রণ করতে পারবেন।"
             actionLabel="কুরআনিক দোয়া দেখুন"
             onAction={() => router.replace('/duas/quranic')}
           />
