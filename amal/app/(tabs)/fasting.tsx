@@ -356,7 +356,7 @@ export default function FastingScreen() {
                             {rule?.titleBn ?? 'নফল রোজা'}
                           </Text>
                           <Text style={[styles.fastMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                            {hijri.formattedBn} • {formatBengaliDate(plan.targetDate)} ({getBengaliWeekday(plan.targetDate)})
+                            {formatBengaliDate(plan.targetDate)} ({getBengaliWeekday(plan.targetDate)}) • {hijri.formattedBn}
                           </Text>
                           <Text style={[styles.fastMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
                             {formatCountdownBn(daysLeft)} •{' '}

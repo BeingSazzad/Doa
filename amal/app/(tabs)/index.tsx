@@ -187,7 +187,7 @@ export default function HomeScreen() {
               আসসালামু আলাইকুম
             </Text>
             <Text style={[styles.dateLine, { color: '#FFFFFF', opacity: 0.88, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-              {bdHijri.formattedBn} • {formatBengaliDate(todayIso)}
+              {formatBengaliDate(todayIso)} • {bdHijri.formattedBn}
             </Text>
             <Pressable
               onPress={() => router.push('/settings/personalization')}
@@ -664,9 +664,9 @@ const styles = StyleSheet.create({
   prayerEyebrow: { fontSize: 12, lineHeight: 17 },
   prayerMainTitle: { fontSize: 24, lineHeight: 31 },
   prayerWindowText: { fontSize: 13, lineHeight: 19 },
-  heroRightCol: { alignItems: 'flex-end', flexShrink: 1, maxWidth: '58%', gap: 2 },
+  heroRightCol: { alignItems: 'flex-end', flexShrink: 1, maxWidth: '64%', gap: 2 },
   timerText: { fontSize: 21, lineHeight: 27, fontVariant: ['tabular-nums'] },
-  nextPrayerMini: { fontSize: 12.5, lineHeight: 18 },
+  nextPrayerMini: { fontSize: 12, lineHeight: 17 },
   bodyContent: {
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.md,
