@@ -68,9 +68,6 @@ export default function SalahGuideScreen() {
                     <Text style={[styles.rowTitle, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                       {item.salahNameBn}
                     </Text>
-                    <Text style={[styles.rowSub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                      {item.summaryBn}
-                    </Text>
                   </View>
                   {expanded ? (
                     <ChevronUp size={18} color={theme.textMuted} />
@@ -135,6 +132,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   rowHeader: {
+    minHeight: 54,
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     flexDirection: 'row',
@@ -142,9 +140,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: SPACING.sm,
   },
-  rowTextCol: { flex: 1, gap: 2 },
+  rowTextCol: { flex: 1 },
   rowTitle: { fontSize: 16, lineHeight: 23 },
-  rowSub: { fontSize: 13, lineHeight: 19 },
   expandedBox: {
     borderTopWidth: 1,
     padding: SPACING.lg,
