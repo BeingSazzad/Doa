@@ -9,6 +9,13 @@ import {
 import type { UserPreferences } from '../types/domain';
 import { DEFAULT_TIMEZONE, getDatePartsInTimeZone, toBengaliDigits } from '../utils/bengali';
 
+export interface ForbiddenPrayerWindow {
+  titleBn: string;
+  start: Date;
+  end: Date;
+  noteBn: string;
+}
+
 export interface PrayerTimesSnapshot {
   fajr: Date;
   sunrise: Date;
@@ -20,6 +27,7 @@ export interface PrayerTimesSnapshot {
   iftar: Date;
   lastThirdOfNight: Date;
   middleOfNight: Date;
+  forbiddenTimes: ForbiddenPrayerWindow[];
   currentPrayerNameBn: string;
   currentWindowEndTime: Date;
   windowEndRemainingBn: string;
@@ -124,6 +132,28 @@ export function calculatePrayerTimesForLocation(
       ? `${toBengaliDigits(sHrs)} ঘণ্টা ${toBengaliDigits(sMins)} মিনিট বাকি`
       : `${toBengaliDigits(sMins)} মিনিট বাকি`;
 
+  const addMinutes = (date: Date, mins: number) => new Date(date.getTime() + mins * 60000);
+  const forbiddenTimes: ForbiddenPrayerWindow[] = [
+    {
+      titleBn: 'সূর্যোদয়ের সময়',
+      start: times.sunrise,
+      end: addMinutes(times.sunrise, 15),
+      noteBn: 'সূর্য ওঠার পর প্রায় ১৫ মিনিট পুরোপুরি ওপরে না ওঠা পর্যন্ত।',
+    },
+    {
+      titleBn: 'দ্বিপ্রহরের যাওয়াল',
+      start: addMinutes(times.dhuhr, -10),
+      end: times.dhuhr,
+      noteBn: 'সূর্য ঠিক মাথার ওপর অবস্থান করা থেকে পশ্চিমে হেলে না পড়া পর্যন্ত।',
+    },
+    {
+      titleBn: 'সূর্যাস্তের পূর্ব মুহূর্ত',
+      start: addMinutes(times.maghrib, -15),
+      end: times.maghrib,
+      noteBn: 'সূর্য হলুদ হয়ে অস্ত যাওয়া শুরু করলে (নফল নামাজ নিষিদ্ধ)।',
+    },
+  ];
+
   return {
     fajr: times.fajr,
     sunrise: times.sunrise,
@@ -135,6 +165,7 @@ export function calculatePrayerTimesForLocation(
     iftar: times.maghrib,
     lastThirdOfNight: sunnah.lastThirdOfTheNight,
     middleOfNight: sunnah.middleOfTheNight,
+    forbiddenTimes,
     currentPrayerNameBn,
     currentWindowEndTime: nextWindowBoundary.time,
     windowEndRemainingBn,

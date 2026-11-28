@@ -101,6 +101,42 @@ export default function PrayerTimesScreen() {
           ))}
         </View>
 
+        {/* Three Forbidden Prayer Times (Sahih Muslim 831) */}
+        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={[styles.forbiddenHeader, { borderBottomColor: theme.border }]}>
+            <Text style={[styles.cardTitle, { color: theme.error, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+              নামাজের নিষিদ্ধ ৩টি সময় (মাকরূহ ওয়াক্ত)
+            </Text>
+            <Text style={[styles.methodNote, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+              সহীহ মুসলিম ৮৩১ অনুযায়ী এই ৩ সময়ে নফল নামাজ আদায় নিষিদ্ধ।
+            </Text>
+          </View>
+          {prayer.forbiddenTimes.map((fw, idx) => (
+            <View
+              key={fw.titleBn}
+              style={[
+                styles.forbiddenRow,
+                {
+                  borderBottomColor: theme.border,
+                  borderBottomWidth: idx < prayer.forbiddenTimes.length - 1 ? 1 : 0,
+                },
+              ]}
+            >
+              <View style={styles.forbiddenTop}>
+                <Text style={[styles.rowName, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                  {fw.titleBn}
+                </Text>
+                <Text style={[styles.rowTime, { color: theme.error, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                  {formatTimeBn(fw.start, prefs.timezone)} – {formatTimeBn(fw.end, prefs.timezone)}
+                </Text>
+              </View>
+              <Text style={[styles.methodNote, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                {fw.noteBn}
+              </Text>
+            </View>
+          ))}
+        </View>
+
         {/* Prayer Reminder Settings (Kept contextually inside Prayer Settings, NOT cluttering Home) */}
         <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <View style={styles.toggleRow}>
@@ -239,6 +275,23 @@ const styles = StyleSheet.create({
   divider: { height: 1, marginVertical: 4 },
   nextSub: { fontSize: 13, lineHeight: 21 },
   listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
+  forbiddenHeader: {
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    borderBottomWidth: 1,
+    gap: 2,
+  },
+  forbiddenRow: {
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    gap: 4,
+  },
+  forbiddenTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
   guideLinkBtn: {
     minHeight: MIN_TOUCH_TARGET,
     borderWidth: 1,

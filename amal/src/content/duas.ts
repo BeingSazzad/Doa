@@ -381,6 +381,8 @@ export const DUAS: Dua[] = [
     searchKeywords: ['sleep', 'night', 'ঘুমানো', 'ঘুম', 'রাত'],
     categoryIds: ['cat-daily', 'cat-protection'],
     interestIds: ['int-peace', 'int-iman'],
+    deedTags: ['before_sleep', 'daily'],
+    relatedContentIds: ['dua-sleep-aslamtu', 'amal-sleep-tasbih-fatima', 'amal-sleep-baqarah-last-two', 'dua-after-waking'],
     contextBn: 'বিছানায় শোয়ার সময় নবী ﷺ এই দোয়া পড়তেন।',
     prescribedTimingBn: 'ঘুমানোর আগে',
     prescribedCount: 1,

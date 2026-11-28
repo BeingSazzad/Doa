@@ -26,7 +26,7 @@ import {
   getAudioAssetForDua,
   getDuaById,
   getEvidencesForIds,
-  getVisibleDuas,
+  getRelatedDuas,
 } from '../../src/repositories/AmalRepository';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { useAudioStore } from '../../src/stores/useAudioStore';
@@ -99,18 +99,7 @@ export default function DuaDetailsScreen() {
       : `${primaryEv.sourceName}${primaryEv.hadithNumber ? `, হাদীস: ${toBengaliDigits(primaryEv.hadithNumber)}` : ''}`
     : '';
 
-  const allVisible = getVisibleDuas(snapshot, contentMode);
-  const explicitRelated = (dua.relatedContentIds ?? [])
-    .map((rid) => allVisible.find((d) => d.id === rid))
-    .filter((d): d is NonNullable<typeof d> => Boolean(d))
-    .filter((d) => d.id !== dua.id);
-  const fallbackRelated = allVisible.filter(
-    (d) =>
-      d.id !== dua.id &&
-      !explicitRelated.some((e) => e.id === d.id) &&
-      d.categoryIds.some((c) => dua.categoryIds.includes(c))
-  );
-  const relatedDuas = [...explicitRelated, ...fallbackRelated].slice(0, 3);
+  const relatedDuas = getRelatedDuas(snapshot, dua, contentMode, 4);
 
   const hasEstablishedSchedule = Boolean(dua.prescribedTimingBn || dua.prescribedCount);
   const hasVirtuesOrGuide = Boolean(
@@ -303,20 +292,24 @@ export default function DuaDetailsScreen() {
               </>
             )}
 
-            {/* Quick Action Strip */}
-            <View style={styles.actionsRow}>
+            {/* Quick Action Strip (clean borderless icon+label row matching design system) */}
+            <View style={[styles.actionsRow, { borderColor: theme.border }]}>
               <Pressable
                 onPress={() => void toggleFavorite(dua.id)}
-                style={[
-                  styles.actionBtn,
-                  {
-                    backgroundColor: isFav ? theme.surfaceSubtle : theme.surface,
-                    borderColor: isFav ? theme.primary : theme.border,
-                  },
-                ]}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.actionBtn, { opacity: pressed ? 0.65 : 1 }]}
               >
-                <Bookmark size={16} color={theme.primary} fill={isFav ? theme.primary : 'none'} />
-                <Text style={[styles.actionBtnText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                <Bookmark size={18} color={theme.primary} fill={isFav ? theme.primary : 'none'} />
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.actionBtnText,
+                    {
+                      color: isFav ? theme.primary : theme.textPrimary,
+                      fontFamily: isFav ? FONT_FAMILIES.bengaliBold : FONT_FAMILIES.bengaliMedium,
+                    },
+                  ]}
+                >
                   {isFav ? 'সংরক্ষিত' : 'সংরক্ষণ'}
                 </Text>
               </Pressable>
@@ -324,35 +317,53 @@ export default function DuaDetailsScreen() {
               {isRecitation ? (
                 <Pressable
                   onPress={() => void handleCopy()}
-                  style={[styles.actionBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
+                  accessibilityRole="button"
+                  style={({ pressed }) => [styles.actionBtn, { opacity: pressed ? 0.65 : 1 }]}
                 >
                   {copiedNotice ? (
-                    <Check size={16} color={theme.success} />
+                    <Check size={18} color={theme.success} />
                   ) : (
-                    <Copy size={16} color={theme.primary} />
+                    <Copy size={18} color={theme.primary} />
                   )}
-                  <Text style={[styles.actionBtnText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.actionBtnText,
+                      {
+                        color: copiedNotice ? theme.success : theme.textPrimary,
+                        fontFamily: FONT_FAMILIES.bengaliMedium,
+                      },
+                    ]}
+                  >
                     {copiedNotice ? 'কপি হয়েছে' : 'কপি'}
                   </Text>
                 </Pressable>
-              ) : (
-                <Pressable
-                  onPress={() => router.push({ pathname: '/amal/edit', params: { duaId: dua.id } })}
-                  style={[styles.actionBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
+              ) : null}
+
+              <Pressable
+                onPress={() => router.push({ pathname: '/amal/edit', params: { duaId: dua.id } })}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.actionBtn, { opacity: pressed ? 0.65 : 1 }]}
+              >
+                <PlusCircle size={18} color={theme.primary} />
+                <Text
+                  numberOfLines={1}
+                  style={[styles.actionBtnText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}
                 >
-                  <PlusCircle size={16} color={theme.primary} />
-                  <Text style={[styles.actionBtnText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                    আমলে যোগ
-                  </Text>
-                </Pressable>
-              )}
+                  আমলে যোগ
+                </Text>
+              </Pressable>
 
               <Pressable
                 onPress={() => void handleShare()}
-                style={[styles.actionBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.actionBtn, { opacity: pressed ? 0.65 : 1 }]}
               >
-                <Share2 size={16} color={theme.primary} />
-                <Text style={[styles.actionBtnText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                <Share2 size={18} color={theme.primary} />
+                <Text
+                  numberOfLines={1}
+                  style={[styles.actionBtnText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}
+                >
                   শেয়ার
                 </Text>
               </Pressable>
@@ -613,19 +624,24 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     gap: 4,
   },
-  actionsRow: { flexDirection: 'row', gap: SPACING.sm },
-  actionBtn: {
-    flex: 1,
-    minHeight: MIN_TOUCH_TARGET - 4,
-    borderWidth: 1,
-    borderRadius: RADII.md,
+  actionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingHorizontal: 8,
+    justifyContent: 'space-around',
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    paddingVertical: SPACING.sm + 2,
+    marginTop: SPACING.xs,
   },
-  actionBtnText: { fontSize: 13, lineHeight: 19 },
+  actionBtn: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingHorizontal: 4,
+  },
+  actionBtnText: { fontSize: 12, lineHeight: 18 },
   reportBtn: {
     minHeight: MIN_TOUCH_TARGET - 4,
     borderWidth: 1,

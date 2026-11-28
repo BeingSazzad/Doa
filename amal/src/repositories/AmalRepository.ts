@@ -270,8 +270,46 @@ export function getContextualDeedsForTime(
     byId.get('amal-dhikr-heavy-scale'),
     byId.get('amal-after-salah-istighfar-salam'),
   ].filter((d): d is Dua => Boolean(d));
-  if (dayDeeds.length > 0) {
-    return { headingBn: 'আজকের ফজিলতপূর্ণ আমল', deeds: dayDeeds };
-  }
-  return null;
+  return {
+    headingBn: 'আজকের ফজিলতপূর্ণ আমল',
+    deeds: dayDeeds,
+  };
+}
+
+/**
+ * Ranks and returns up to `limit` semantically related duas/deeds by explicit links,
+ * shared deed tags, shared interests, and shared categories.
+ */
+export function getRelatedDuas(
+  snapshot: DatabaseSnapshot,
+  dua: Dua,
+  mode: ContentVisibilityMode = 'verified_demo',
+  limit = 4
+): Dua[] {
+  const explicitSet = new Set(dua.relatedContentIds ?? []);
+  const tagSet = new Set(dua.deedTags ?? []);
+  const interestSet = new Set(dua.interestIds);
+  const categorySet = new Set(dua.categoryIds);
+
+  const scored = getVisibleDuas(snapshot, mode)
+    .filter((candidate) => candidate.id !== dua.id)
+    .map((candidate) => {
+      let score = 0;
+      if (explicitSet.has(candidate.id)) score += 100;
+      if (candidate.relatedContentIds?.includes(dua.id)) score += 60;
+      for (const tag of candidate.deedTags ?? []) {
+        if (tagSet.has(tag)) score += 20;
+      }
+      for (const intId of candidate.interestIds) {
+        if (interestSet.has(intId)) score += 10;
+      }
+      for (const catId of candidate.categoryIds) {
+        if (categorySet.has(catId)) score += 5;
+      }
+      return { candidate, score };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  return scored.slice(0, limit).map((item) => item.candidate);
 }

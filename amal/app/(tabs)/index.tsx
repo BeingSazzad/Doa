@@ -233,7 +233,7 @@ export default function HomeScreen() {
               {prayer.currentPrayerNameBn}
             </Text>
             <Text style={[styles.prayerWindowText, { color: '#FFFFFF', opacity: 0.94, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-              {prayer.windowEndRemainingBn}
+              শেষ হবে {formatTimeBn(prayer.currentWindowEndTime, prefs.timezone)}
             </Text>
           </View>
           <View style={styles.heroRightCol}>

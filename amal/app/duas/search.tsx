@@ -7,7 +7,6 @@ import { EmptyState } from '../../src/components/EmptyState';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { searchDuasRanked } from '../../src/repositories/AmalRepository';
 import { useAppStore } from '../../src/stores/useAppStore';
-import type { IslamicContentType } from '../../src/types/domain';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING, WEB_NO_OUTLINE } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 import { toBengaliDigits } from '../../src/utils/bengali';
@@ -23,14 +22,6 @@ const FILTERS: { key: FilterChipKey; label: string }[] = [
   { key: 'audio', label: 'অডিওসহ' },
   { key: 'daily_amal', label: 'দৈনিক আমল' },
 ];
-
-const TYPE_LABELS_BN: Record<IslamicContentType, string> = {
-  dua: 'দোয়া',
-  dhikr: 'জিকির',
-  action: 'আমল',
-  quran_amal: 'কুরআনের আমল',
-  social_deed: 'মানবিক আমল',
-};
 
 export default function DuaSearchScreen() {
   const router = useRouter();
@@ -137,15 +128,10 @@ export default function DuaSearchScreen() {
           />
         ) : (
           <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            {results.map(({ dua, matchKind }, idx) => (
+            {results.map(({ dua }, idx) => (
               <DuaListItem
                 key={dua.id}
                 dua={dua}
-                badgeLabel={
-                  query.trim().length > 0
-                    ? `${TYPE_LABELS_BN[dua.contentType ?? 'dua']} • ${matchKind === 'sunnah_direct' ? 'সুন্নাহ' : 'প্রাসঙ্গিক'}`
-                    : TYPE_LABELS_BN[dua.contentType ?? 'dua']
-                }
                 onPress={() => router.push(`/duas/${dua.id}`)}
                 showDivider={idx < results.length - 1}
               />
