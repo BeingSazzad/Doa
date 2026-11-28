@@ -91,7 +91,7 @@ export default function FavoritesScreen() {
             style={styles.headerBtn}
             accessibilityLabel="নতুন সংগ্রহ তৈরি করুন"
           >
-            <FolderPlus size={20} color={theme.primary} />
+            <FolderPlus size={20} color="#FFFFFF" />
           </Pressable>
         }
       />

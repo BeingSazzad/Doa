@@ -37,7 +37,7 @@ const DETAIL_TABS: Array<{ key: DetailTab; label: string }> = [
   { key: 'dua', label: 'দোয়া' },
   { key: 'meaning', label: 'অর্থ' },
   { key: 'pronunciation', label: 'উচ্চারণ' },
-  { key: 'evidence', label: 'তথ্য ও সূত্র' },
+  { key: 'evidence', label: 'সূত্র' },
 ];
 
 export default function DuaDetailsScreen() {

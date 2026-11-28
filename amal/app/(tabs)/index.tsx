@@ -199,7 +199,7 @@ export default function HomeScreen() {
           <View key={key} style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                জনপ্রিয় ও আপনার জন্য দোয়া
+                জনপ্রিয় দোয়া
               </Text>
               <Pressable onPress={() => router.push('/(tabs)/duas')} style={styles.seeAllBtn}>
                 <Text style={[styles.sectionAction, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
@@ -527,7 +527,7 @@ export default function HomeScreen() {
               আসসালামু আলাইকুম
             </Text>
             <Text style={[styles.heroSub, { fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-              আজকের দিনটিও হোক আল্লাহর সন্তুষ্টির জন্য
+              আজকের দিনটি হোক কল্যাণের
             </Text>
           </View>
           <Pressable
@@ -579,7 +579,7 @@ export default function HomeScreen() {
             <View style={styles.prayerToggleLeft}>
               <Bell size={16} color={theme.primary} />
               <Text style={[styles.prayerToggleText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                নামাজ ও আমলের আগে মনে করিয়ে দিন
+                নামাজের রিমাইন্ডার
               </Text>
             </View>
             <Switch
@@ -656,10 +656,11 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { paddingBottom: 32 },
   heroContainer: {
-    height: 184,
+    height: 132,
     position: 'relative',
     justifyContent: 'flex-start',
     paddingTop: 18,
+    paddingBottom: 16,
     paddingHorizontal: SPACING.lg,
   },
   heroTopBar: {
@@ -707,8 +708,8 @@ const styles = StyleSheet.create({
   },
   bodyPad: {
     paddingHorizontal: SPACING.lg,
-    gap: SPACING.lg,
-    marginTop: -44,
+    paddingTop: SPACING.md,
+    gap: SPACING.md,
   },
   prayerCard: {
     borderWidth: 1,

@@ -21,6 +21,7 @@ export default function OnboardingInterestsScreen() {
       <ScreenHeader
         title="আপনার প্রয়োজন ও আগ্রহ"
         subtitle="ধাপ ২ / ৪"
+        variant="surface"
         rightAction={
           <Pressable
             onPress={() => router.push('/onboarding/location')}
