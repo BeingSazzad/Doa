@@ -24,9 +24,13 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
 
   return (
-    <Tabs
-      screenOptions={{ headerShown: false }}
-      tabBar={({ state, emitter, navigateToTab }) => (
+    <View style={[styles.tabsContainer, { backgroundColor: theme.background }]}>
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          sceneStyle: { flex: 1, overflow: 'hidden', backgroundColor: theme.background },
+        }}
+        tabBar={({ state, emitter, navigateToTab }) => (
         <View
           style={[
             styles.tabWrapper,
@@ -90,12 +94,19 @@ export default function TabsLayout() {
       <Tabs.Screen name="amal" />
       <Tabs.Screen name="more" />
     </Tabs>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  tabsContainer: {
+    flex: 1,
+    overflow: 'hidden',
+  },
   tabWrapper: {
     borderTopWidth: 1,
+    position: 'relative',
+    zIndex: 20,
   },
   tabRow: {
     flexDirection: 'row',

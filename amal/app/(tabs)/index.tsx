@@ -3,12 +3,12 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import { useRouter } from 'expo-router';
 import {
   Bell,
-  BookOpen,
   Calendar,
   CheckCircle2,
   ChevronRight,
   Circle,
   Clock,
+  Compass,
   Heart,
   Moon,
   Sparkles,
@@ -108,8 +108,11 @@ export default function HomeScreen() {
         Boolean(x.dua)
       );
 
-    const recommendedDuas = getPersonalizedDuas(snapshot, contentMode).slice(0, 4);
+    const favoriteIdSet = new Set(snapshot.favorites.map((f) => f.duaId));
     const dailySpotlightDua = visibleDuas[new Date().getDate() % Math.max(1, visibleDuas.length)] ?? visibleDuas[0];
+    const recommendedDuas = getPersonalizedDuas(snapshot, contentMode)
+      .filter((d) => !favoriteIdSet.has(d.id) && d.id !== dailySpotlightDua?.id)
+      .slice(0, 4);
 
     const activeRoutines = snapshot.dailyRoutines.filter((r) => r.isActive).slice(0, 4);
     const completionMap = new Map(
@@ -177,19 +180,19 @@ export default function HomeScreen() {
               onPress={() => router.push('/tools/prayer-times')}
             />
             <QuickTile
-              icon={<Moon size={22} color="#0E533A" />}
-              label="রোজা"
-              onPress={() => router.push('/(tabs)/fasting')}
-            />
-            <QuickTile
-              icon={<BookOpen size={22} color="#0E533A" />}
-              label="দোয়া"
-              onPress={() => router.push('/(tabs)/duas')}
+              icon={<Compass size={22} color="#0E533A" />}
+              label="কিবলা"
+              onPress={() => router.push('/tools/qibla')}
             />
             <QuickTile
               icon={<Sparkles size={22} color="#0E533A" />}
-              label="জিকির"
+              label="তাসবিহ"
               onPress={() => router.push('/tasbih')}
+            />
+            <QuickTile
+              icon={<Heart size={22} color="#0E533A" />}
+              label="প্রিয় দোয়া"
+              onPress={() => router.push('/favorites')}
             />
           </View>
         );
@@ -361,6 +364,7 @@ export default function HomeScreen() {
       }
 
       case 'favorite_duas':
+        if (favoriteDuas.length === 0) return null;
         return (
           <View key={key} style={styles.section}>
             <View style={styles.sectionHeader}>
@@ -374,80 +378,22 @@ export default function HomeScreen() {
                 <ChevronRight size={15} color={theme.primary} />
               </Pressable>
             </View>
-
-            {favoriteDuas.length === 0 ? (
-              <Pressable
-                onPress={() => router.push('/(tabs)/duas')}
-                style={[styles.emptyCompact, { backgroundColor: theme.surface, borderColor: theme.border }]}
-              >
-                <Heart size={18} color={theme.textSecondary} />
-                <Text style={[styles.emptyCompactText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                  প্রিয় দোয়া এখনো যুক্ত হয়নি। দোয়া বিভাগ থেকে পছন্দের দোয়া সংরক্ষণ করুন।
-                </Text>
-              </Pressable>
-            ) : (
-              <View style={styles.cardStack}>
-                {favoriteDuas.slice(0, 3).map(({ dua }, idx) => (
-                  <DuaListItem
-                    key={dua.id}
-                    dua={dua}
-                    cardMode
-                    badgeIndex={idx + 4}
-                    onPress={() => router.push(`/duas/${dua.id}`)}
-                  />
-                ))}
-              </View>
-            )}
-          </View>
-        );
-
-      case 'upcoming_fasts':
-        if (upcomingPreview.length === 0) return null;
-        return (
-          <View key={key} style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                আসন্ন নফল রোজা
-              </Text>
-              <Pressable onPress={() => router.push('/(tabs)/fasting')} style={styles.seeAllBtn}>
-                <Text style={[styles.sectionAction, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                  সব দেখুন
-                </Text>
-                <ChevronRight size={15} color={theme.primary} />
-              </Pressable>
-            </View>
-            <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              {upcomingPreview.map((item, idx) => (
-                <Pressable
-                  key={item.occurrence.id}
-                  onPress={() => router.push(`/fasting/${item.rule.id}`)}
-                  style={[
-                    styles.upcomingRow,
-                    {
-                      borderBottomColor: theme.border,
-                      borderBottomWidth: idx < upcomingPreview.length - 1 ? 1 : 0,
-                    },
-                  ]}
-                >
-                  <View style={[styles.miniCircle, { backgroundColor: theme.surfaceSubtle }]}>
-                    <Calendar size={16} color={theme.primary} />
-                  </View>
-                  <View style={styles.upcomingText}>
-                    <Text style={[styles.upcomingTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                      {item.rule.titleBn}
-                    </Text>
-                    <Text style={[styles.upcomingSub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                      {item.occurrence.hijriDateLabel} • {formatBengaliDate(item.occurrence.localGregorianDate)}
-                    </Text>
-                  </View>
-                  <Text style={[styles.upcomingDays, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                    {formatCountdownBn(item.daysRemaining)}
-                  </Text>
-                </Pressable>
+            <View style={styles.cardStack}>
+              {favoriteDuas.slice(0, 3).map(({ dua }, idx) => (
+                <DuaListItem
+                  key={dua.id}
+                  dua={dua}
+                  cardMode
+                  badgeIndex={idx + 4}
+                  onPress={() => router.push(`/duas/${dua.id}`)}
+                />
               ))}
             </View>
           </View>
         );
+
+      case 'upcoming_fasts':
+        return null;
 
       case 'todays_amal':
         return (
@@ -653,7 +599,7 @@ function QuickTile({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
+  root: { flex: 1, overflow: 'hidden' },
   scroll: { paddingBottom: 32 },
   heroContainer: {
     height: 132,

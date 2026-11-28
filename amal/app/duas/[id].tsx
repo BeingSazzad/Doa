@@ -211,7 +211,7 @@ export default function DuaDetailsScreen() {
               <View style={styles.extraMeaningBox}>
                 <View style={[styles.divider, { backgroundColor: theme.border }]} />
                 <Text style={[styles.subFieldTitle, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                  প্রেক্ষাপট ও উদ্দেশ্য
+                  প্রেক্ষাপট ও শানে নুযূল
                 </Text>
                 <Text style={[styles.cardBodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
                   {dua.contextBn}
@@ -255,8 +255,8 @@ export default function DuaDetailsScreen() {
           </Pressable>
         )}
 
-        {/* When to recite Warm Cream Callout Card */}
-        {(activeTab === 'dua' || activeTab === 'evidence') && (
+        {/* Authentic Prescribed Timing & Count ONLY — NEVER mix contextBn/Shaan-e-Nuzul here */}
+        {activeTab === 'dua' && (
           <View
             style={[
               styles.creamCard,
@@ -273,15 +273,15 @@ export default function DuaDetailsScreen() {
               </Text>
             </View>
             <Text style={[styles.cardBodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-              {dua.prescribedTimingBn ? `${dua.prescribedTimingBn} — ` : ''}
-              {dua.contextBn}
+              {dua.prescribedTimingBn
+                ? `সময়: ${dua.prescribedTimingBn}`
+                : 'সময়: নির্দিষ্ট কোনো সময় নির্ধারিত নয় — প্রয়োজনে যেকোনো সময় পড়া যায়।'}
             </Text>
-            {dua.prescribedCount ? (
-              <Text style={[styles.countChip, { color: '#8E6216', fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                প্রমাণিত সংখ্যা: {toBengaliDigits(dua.prescribedCount)} বার
-                {dua.prescribedCountNoteBn ? ` (${dua.prescribedCountNoteBn})` : ''}
-              </Text>
-            ) : null}
+            <Text style={[styles.countChip, { color: '#8E6216', fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+              {dua.prescribedCount
+                ? `সংখ্যা: ${toBengaliDigits(dua.prescribedCount)} বার${dua.prescribedCountNoteBn ? ` — ${dua.prescribedCountNoteBn}` : ''}`
+                : 'সংখ্যা: হাদীসে কোনো নির্দিষ্ট সংখ্যা নির্ধারিত নয়।'}
+            </Text>
           </View>
         )}
 

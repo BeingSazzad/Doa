@@ -126,7 +126,7 @@ export default function DuaCategoriesScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
+  root: { flex: 1, overflow: 'hidden' },
   emeraldHeader: {
     backgroundColor: '#0E533A',
     minHeight: 58,

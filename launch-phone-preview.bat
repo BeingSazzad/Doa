@@ -1,8 +1,8 @@
 @echo off
 title Amal Mobile Preview Popup
 echo Launching Amal (আমল) Mobile Phone Popup...
-start "" "chrome.exe" --app="http://localhost:8081" --window-size=430,920 --window-position=120,60
+start "" "chrome.exe" --new-window --app="http://localhost:8081/(tabs)" --window-size=420,860 --window-position=120,50
 if errorlevel 1 (
-    start "" "msedge.exe" --app="http://localhost:8081" --window-size=430,920 --window-position=120,60
+    start "" "msedge.exe" --new-window --app="http://localhost:8081/(tabs)" --window-size=420,860 --window-position=120,50
 )
 echo Done! Phone window should now be open.
