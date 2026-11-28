@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
   },
-  textCol: { flex: 1, gap: 2 },
+  textCol: { flex: 1, minWidth: 0, gap: 2 },
   title: { fontSize: 14, lineHeight: 22 },
   sub: { fontSize: 12, lineHeight: 19 },
   actionBtn: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center' },

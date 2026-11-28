@@ -16,6 +16,7 @@ import { ArabicVerseBlock } from '../../src/components/ArabicVerseBlock';
 import { DuaListItem } from '../../src/components/DuaListItem';
 import { EmptyState } from '../../src/components/EmptyState';
 import { EvidencePanel } from '../../src/components/EvidencePanel';
+import { NoticeBanner } from '../../src/components/NoticeBanner';
 import { FadeSlideIn, PressableScale } from '../../src/components/motion';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { DURATION } from '../../src/theme/motion';
@@ -50,7 +51,7 @@ export default function DuaDetailsScreen() {
   const snapshot = useAppStore((s) => s.snapshot);
   const contentMode = useAppStore((s) => s.contentMode);
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
-  const { currentDuaId, isPlaying, playDua } = useAudioStore();
+  const { currentDuaId, isPlaying, errorMessage: audioErrorMessage, playDua } = useAudioStore();
 
   const [tabState, setTabState] = useState<{ duaId?: string; tab: DetailTab }>({
     duaId: id,
@@ -213,6 +214,10 @@ export default function DuaDetailsScreen() {
                           : 'অডিও শুনুন'}
                     </Text>
                   </PressableScale>
+                ) : null}
+
+                {audioAsset && currentDuaId === dua.id && audioErrorMessage ? (
+                  <NoticeBanner variant="error" message={audioErrorMessage} />
                 ) : null}
 
                 {dua.pronunciationBn ? (

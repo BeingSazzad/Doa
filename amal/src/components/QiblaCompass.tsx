@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Polygon, Rect } from 'react-native-svg';
 import { useReducedMotion } from './motion';
-import { DURATION, EASE, USE_NATIVE_DRIVER } from '../theme/motion';
+import { USE_NATIVE_DRIVER } from '../theme/motion';
 import { FONT_FAMILIES } from '../theme/tokens';
 import { useTheme } from '../theme/useTheme';
 import { shortestAngleDelta } from '../utils/qiblaGeometry';
@@ -62,14 +62,14 @@ export function QiblaCompass({
     Animated.parallel([
       Animated.timing(roseAnim, {
         toValue: nextRose,
-        duration: DURATION.quick,
-        easing: EASE.standard,
+        duration: 55,
+        easing: Easing.linear,
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
       Animated.timing(needleAnim, {
         toValue: nextNeedle,
-        duration: DURATION.quick,
-        easing: EASE.standard,
+        duration: 55,
+        easing: Easing.linear,
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
     ]).start();

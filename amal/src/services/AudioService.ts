@@ -43,7 +43,25 @@ class GlobalAudioController {
         : asset.remoteUrl
           ? [asset.remoteUrl]
           : [];
-    const sourceUris = localUris.length > 0 ? localUris : remoteList;
+    let sourceUris = remoteList;
+    if (localUris.length > 0) {
+      if (Platform.OS === 'web') {
+        sourceUris = localUris;
+      } else {
+        try {
+          const { File } = await import('expo-file-system');
+          const allExist = localUris.every((uri) => {
+            const f = new File(uri);
+            return f.exists && (f.size ?? 0) > 256;
+          });
+          if (allExist) {
+            sourceUris = localUris;
+          }
+        } catch {
+          // Fall back cleanly to remote stream when local cache cannot be read
+        }
+      }
+    }
 
     if (sourceUris.length === 0) {
       callbacks.onError('এই দোয়ার যাচাইকৃত অডিও রেকর্ডিং এখনো যুক্ত হয়নি।');
@@ -164,23 +182,47 @@ class GlobalAudioController {
     try {
       this.releaseNativePlayer();
       const ExpoAudio = await import('expo-audio');
-      await ExpoAudio.setAudioModeAsync({
-        playsInSilentMode: true,
-        shouldPlayInBackground: true,
-        interruptionMode: 'doNotMix',
-      });
+      try {
+        await ExpoAudio.setAudioModeAsync({
+          playsInSilentMode: true,
+          shouldPlayInBackground: true,
+          shouldRouteThroughEarpiece: false,
+          interruptionMode: 'doNotMix',
+        });
+      } catch {
+        // Continue with OS default audio mode if background focus change is rejected
+      }
 
       const player = ExpoAudio.createAudioPlayer({ uri: sourceUri }, { updateInterval: 250 });
-      player.playbackRate = this.playbackRate;
-      player.setActiveForLockScreen(true, {
-        title: this.activeTitleBn,
-        artist: this.activeReciterBn,
-        albumTitle: 'Amal (আমল)',
-      });
+      if (this.playbackRate !== 1.0) {
+        try {
+          player.setPlaybackRate(this.playbackRate);
+        } catch {
+          // Ignore unsupported rate override before initial load
+        }
+      }
+      try {
+        player.setActiveForLockScreen(true, {
+          title: this.activeTitleBn,
+          artist: this.activeReciterBn,
+          albumTitle: 'Amal (আমল)',
+        });
+      } catch {
+        // Lock screen controls require Android notification permissions; never block playback
+      }
 
       this.nativePlayer = player;
       this.nativeSub = player.addListener('playbackStatusUpdate', (status) => {
         if (this.currentAssetId !== assetId || this.playlistIndex !== index) return;
+        if (status.error) {
+          const isRemote = sourceUri.startsWith('http');
+          callbacks.onError(
+            isRemote
+              ? 'অডিও লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।'
+              : 'সংরক্ষিত অডিও ফাইল চালু করা যায়নি। ডাউনলোড মুছে আবার চেষ্টা করুন।'
+          );
+          return;
+        }
         if (status.didJustFinish && index + 1 < this.playlistUris.length) {
           void this.startSegment(index + 1);
           return;
@@ -197,7 +239,12 @@ class GlobalAudioController {
 
       player.play();
     } catch {
-      callbacks.onError('অডিও প্লেয়ার চালু করতে সমস্যা হয়েছে। অফলাইনে থাকলে আগে ডাউনলোড করুন।');
+      const isRemote = sourceUri.startsWith('http');
+      callbacks.onError(
+        isRemote
+          ? 'অডিও চালু করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'
+          : 'সংরক্ষিত অডিও ফাইল চালু করা যায়নি।'
+      );
     }
   }
 
@@ -301,7 +348,7 @@ export async function downloadAudioOffline(asset: AudioAsset): Promise<AudioDown
   const { Directory, File, Paths } = await import('expo-file-system');
   const audioDir = new Directory(Paths.document, 'amal-audio');
   if (!audioDir.exists) {
-    audioDir.create({ intermediates: true });
+    audioDir.create({ intermediates: true, idempotent: true });
   }
   const localPaths: string[] = [];
   let totalBytes = 0;
@@ -311,8 +358,17 @@ export async function downloadAudioOffline(asset: AudioAsset): Promise<AudioDown
     const downloaded = await File.downloadFileAsync(urls[i], destFile, {
       idempotent: true,
     });
+    const bytes = downloaded.size ?? 0;
+    if (!downloaded.exists || bytes <= 256) {
+      try {
+        if (downloaded.exists) downloaded.delete();
+      } catch {
+        // Ignore cleanup failure
+      }
+      throw new Error('অডিও ফাইল ডাউনলোড সম্পন্ন হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
+    }
     localPaths.push(downloaded.uri);
-    totalBytes += downloaded.size ?? 0;
+    totalBytes += bytes;
   }
 
   return {

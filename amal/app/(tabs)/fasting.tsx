@@ -254,15 +254,18 @@ export default function FastingScreen() {
                           <MoonStar size={17} color={theme.primary} />
                         </View>
                         <View style={styles.fastBody}>
-                          <Text style={[styles.fastTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                          <Text
+                            numberOfLines={1}
+                            style={[styles.fastTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
+                          >
                             {item.rule.titleBn}
                           </Text>
-                          <Text style={[styles.fastMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                            {item.occurrence.hijriDateLabel} • {item.occurrence.dateStatus === 'confirmed' ? 'নিশ্চিত' : 'আনুমানিক'}
-                          </Text>
-                          <Text style={[styles.fastMeta, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                          <Text
+                            numberOfLines={1}
+                            style={[styles.fastMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}
+                          >
                             {formatBengaliDate(item.occurrence.localGregorianDate)} ({getBengaliWeekday(item.occurrence.localGregorianDate)}) •{' '}
-                            <Text style={{ color: theme.primary }}>
+                            <Text style={{ color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }}>
                               {formatCountdownBn(item.daysRemaining)}
                             </Text>
                           </Text>
@@ -614,15 +617,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
   },
-  fastBodyWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
+  fastBodyWrap: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
   fastIconBox: {
     width: 36,
     height: 36,
     borderRadius: RADII.md,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
-  fastBody: { flex: 1, gap: 2 },
+  fastBody: { flex: 1, minWidth: 0, gap: 2 },
   fastTitle: { fontSize: 15, lineHeight: 22 },
   fastMeta: { fontSize: 13, lineHeight: 18 },
   planBtn: {
@@ -632,6 +636,7 @@ const styles = StyleSheet.create({
     borderRadius: RADII.full,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   planCard: { padding: SPACING.lg, gap: SPACING.sm },
   planTop: { flexDirection: 'row', justifyContent: 'space-between' },

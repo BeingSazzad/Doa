@@ -30,6 +30,7 @@ export default function QiblaDirectionScreen() {
 
   const headingSmoothRef = useRef<number | null>(null);
   const latestAccelRef = useRef<Vector3D | null>(null);
+  const declinationOffsetRef = useRef(0);
   const wasAlignedRef = useRef(false);
 
   useEffect(() => {
@@ -41,60 +42,81 @@ export default function QiblaDirectionScreen() {
     let magSub: { remove: () => void } | null = null;
 
     void (async () => {
-      // 1. If OS location permission is already granted, use Location fused True-North heading
+      // Optional lightweight true-north declination sample (never throttles main compass dial)
       try {
         const Location = await import('expo-location');
         const perm = await Location.getForegroundPermissionsAsync();
         if (!cancelled && perm.status === 'granted') {
           headingSub = await Location.watchHeadingAsync((data) => {
             if (cancelled) return;
-            const rawHeading = data.trueHeading >= 0 ? data.trueHeading : data.magHeading;
-            if (typeof rawHeading !== 'number' || Number.isNaN(rawHeading)) return;
-            const smoothed = smoothHeadingDegrees(headingSmoothRef.current, rawHeading);
+            if (
+              typeof data.trueHeading === 'number' &&
+              data.trueHeading >= 0 &&
+              typeof data.magHeading === 'number' &&
+              data.magHeading >= 0
+            ) {
+              declinationOffsetRef.current = shortestAngleDelta(data.magHeading, data.trueHeading);
+            }
+          });
+        }
+      } catch {
+        // Declination stays 0 if location heading unavailable
+      }
+
+      // High-frequency 30Hz 3D tilt-compensated compass fusion via Accelerometer + Magnetometer
+      try {
+        const { Accelerometer, Magnetometer } = await import('expo-sensors');
+        const magAvail = await Magnetometer.isAvailableAsync();
+        if (!cancelled && magAvail) {
+          const accelAvail = await Accelerometer.isAvailableAsync().catch(() => false);
+          if (accelAvail) {
+            Accelerometer.setUpdateInterval(33);
+            accelSub = Accelerometer.addListener((acc) => {
+              if (!cancelled) {
+                latestAccelRef.current = { x: acc.x, y: acc.y, z: acc.z };
+              }
+            });
+          }
+
+          Magnetometer.setUpdateInterval(33);
+          magSub = Magnetometer.addListener((mag) => {
+            if (cancelled) return;
+            const acc = latestAccelRef.current;
+            let angle: number | null = null;
+
+            if (acc) {
+              angle = computeTiltCompensatedHeading(acc, mag, Platform.OS === 'ios');
+            }
+            if (angle === null) {
+              angle = Math.atan2(-mag.x, mag.y) * (180 / Math.PI);
+            }
+
+            const correctedAngle = angle + declinationOffsetRef.current;
+            const smoothed = smoothHeadingDegrees(headingSmoothRef.current, correctedAngle, 0.48);
             headingSmoothRef.current = smoothed;
-            setHeadingDeg(Math.round(smoothed));
+            setHeadingDeg(smoothed);
           });
           return;
         }
       } catch {
-        // Fall through to permission-free hardware sensor fusion
+        // Fall through to OS heading callback if raw sensors are unavailable
       }
 
-      // 2. Permission-free 3D tilt-compensated compass fusion via Accelerometer + Magnetometer
       try {
-        const { Accelerometer, Magnetometer } = await import('expo-sensors');
-        const magAvail = await Magnetometer.isAvailableAsync();
-        if (cancelled || !magAvail) return;
-
-        const accelAvail = await Accelerometer.isAvailableAsync().catch(() => false);
-        if (accelAvail) {
-          Accelerometer.setUpdateInterval(120);
-          accelSub = Accelerometer.addListener((acc) => {
-            if (!cancelled) {
-              latestAccelRef.current = { x: acc.x, y: acc.y, z: acc.z };
-            }
+        const Location = await import('expo-location');
+        const perm = await Location.getForegroundPermissionsAsync();
+        if (!cancelled && perm.status === 'granted' && !headingSub) {
+          headingSub = await Location.watchHeadingAsync((data) => {
+            if (cancelled) return;
+            const rawHeading = data.trueHeading >= 0 ? data.trueHeading : data.magHeading;
+            if (typeof rawHeading !== 'number' || Number.isNaN(rawHeading)) return;
+            const smoothed = smoothHeadingDegrees(headingSmoothRef.current, rawHeading, 0.55);
+            headingSmoothRef.current = smoothed;
+            setHeadingDeg(smoothed);
           });
         }
-
-        Magnetometer.setUpdateInterval(120);
-        magSub = Magnetometer.addListener((mag) => {
-          if (cancelled) return;
-          const acc = latestAccelRef.current;
-          let angle: number | null = null;
-
-          if (acc) {
-            angle = computeTiltCompensatedHeading(acc, mag, Platform.OS === 'ios');
-          }
-          if (angle === null) {
-            angle = Math.atan2(-mag.x, mag.y) * (180 / Math.PI);
-          }
-
-          const smoothed = smoothHeadingDegrees(headingSmoothRef.current, angle);
-          headingSmoothRef.current = smoothed;
-          setHeadingDeg(Math.round(smoothed));
-        });
       } catch {
-        // Sensors unavailable on unsupported hardware
+        // Compass unavailable on this hardware
       }
     })();
 
@@ -226,7 +248,7 @@ export default function QiblaDirectionScreen() {
                   ]}
                 >
                   {headingDeg !== null
-                    ? `${formatTurnInstructionBn(deltaFromAhead)} • ${toBengaliDigits(headingDeg)}°`
+                    ? `${formatTurnInstructionBn(deltaFromAhead)} • ${toBengaliDigits(Math.round(headingDeg))}°`
                     : `${directionBn} দিক • উত্তর থেকে ${toBengaliDigits(qiblaDeg)}°`}
                 </Text>
               </View>

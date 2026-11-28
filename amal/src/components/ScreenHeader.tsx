@@ -41,11 +41,17 @@ export function ScreenHeader({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="পিছনে যান"
+            hitSlop={8}
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
-            android_ripple={{ color: isBrand ? 'rgba(255, 255, 255, 0.2)' : theme.surfaceSubtle, borderless: true }}
-            style={styles.backBtn}
+            android_ripple={{ color: isBrand ? 'rgba(255, 255, 255, 0.24)' : theme.border, borderless: true }}
+            style={[
+              styles.backBtn,
+              {
+                backgroundColor: isBrand ? 'rgba(255, 255, 255, 0.14)' : theme.surfaceSubtle,
+              },
+            ]}
           >
-            <ArrowLeft size={21} color={fg} />
+            <ArrowLeft size={20} color={fg} />
           </Pressable>
         ) : null}
         <View style={styles.titleBlock}>
@@ -81,27 +87,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SPACING.md,
+    paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.sm + 3,
     paddingBottom: SPACING.sm + 2,
     borderBottomWidth: 1,
-    minHeight: 58,
+    minHeight: 60,
+    gap: SPACING.sm,
   },
   leftRow: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-    gap: 6,
+    minWidth: 0,
+    gap: SPACING.md,
   },
   backBtn: {
-    width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
-    borderRadius: 24,
+    width: MIN_TOUCH_TARGET - 4,
+    height: MIN_TOUCH_TARGET - 4,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   titleBlock: {
     flex: 1,
+    minWidth: 0,
   },
   title: {
     fontSize: 18,
@@ -115,5 +125,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    flexShrink: 0,
   },
 });

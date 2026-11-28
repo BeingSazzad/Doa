@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACING.sm,
   },
-  brandTextCol: { flex: 1, gap: 2 },
+  brandTextCol: { flex: 1, minWidth: 0, gap: 2 },
   scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 32 },
   title: { fontSize: 20, lineHeight: 28 },
   sub: { fontSize: 12, lineHeight: 18 },
@@ -341,6 +341,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
+    flexShrink: 0,
   },
   addBtnText: { fontSize: 13 },
   bentoGrid: {
@@ -349,7 +350,8 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   bentoContainer: {
-    width: '48.5%',
+    width: '48%',
+    flexGrow: 1,
   },
   bentoCard: {
     minHeight: 90,
@@ -390,8 +392,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
   },
-  routineMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH_TARGET },
-  routineText: { flex: 1, gap: 2 },
+  routineMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH_TARGET },
+  routineText: { flex: 1, minWidth: 0, gap: 2 },
   routineTitle: { fontSize: 15, lineHeight: 22 },
   routineMeta: { fontSize: 13, lineHeight: 18 },
   routineActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
