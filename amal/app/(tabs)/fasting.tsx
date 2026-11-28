@@ -1,9 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Calendar as CalendarIcon, CheckCircle2, Clock, MoonStar, Plus, XCircle } from 'lucide-react-native';
+import { CheckCircle2, Clock, MoonStar, Plus, XCircle } from 'lucide-react-native';
 import { EmptyState } from '../../src/components/EmptyState';
-import { NoticeBanner } from '../../src/components/NoticeBanner';
 import {
   getVisibleFastingRules,
   getVisibleIslamicEvents,
@@ -16,7 +15,6 @@ import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 import {
-  addDaysIso,
   diffDaysIso,
   formatBengaliDate,
   formatCountdownBn,
@@ -35,10 +33,8 @@ export default function FastingScreen() {
   const theme = useTheme();
   const snapshot = useAppStore((s) => s.snapshot);
   const contentMode = useAppStore((s) => s.contentMode);
-  const lastCalendarUpdatedAt = useAppStore((s) => s.lastCalendarUpdatedAt);
   const updatePreferences = useAppStore((s) => s.updatePreferences);
   const updateFastingPlanStatus = useAppStore((s) => s.updateFastingPlanStatus);
-  const applyCalendarOverride = useAppStore((s) => s.applyCalendarOverride);
 
   const initialTab = (params.tab as FastingTab) || 'upcoming';
   const [activeTab, setActiveTab] = useState<FastingTab>(
@@ -131,21 +127,6 @@ export default function FastingScreen() {
     bdHijriToday,
     savedKeySet,
   } = data;
-
-  const handleApplySampleConfirmation = async () => {
-    // Allow user/admin verification test of Bangladesh moon-sighting calendar correction
-    const currentHijri = bdHijriToday;
-    const estimatedStart = addDaysIso(todayIso, -(currentHijri.day - 1));
-    await applyCalendarOverride({
-      country: prefs.country,
-      hijriYear: currentHijri.year,
-      hijriMonth: currentHijri.month,
-      gregorianStartDate: estimatedStart,
-      monthLength: 30,
-      dateStatus: 'confirmed',
-      dateSource: 'স্থানীয় যাচাইকৃত চাঁদ দেখা নিশ্চিতকরণ',
-    });
-  };
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
@@ -412,27 +393,26 @@ export default function FastingScreen() {
           <>
             <View style={[styles.calendarSummary, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               <View style={styles.calHeaderRow}>
-                <CalendarIcon size={18} color={theme.primary} />
-                <Text style={[styles.calTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                  বাংলাদেশ হিজরি ক্যালেন্ডার
+                <Text style={[styles.calLabel, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                  হিজরি তারিখ ({prefs.country === 'BD' ? 'বাংলাদেশ' : 'সৌদি / আন্তর্জাতিক'})
+                </Text>
+                <Text style={[styles.calBadge, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                  {bdHijriToday.dateStatus === 'confirmed' ? 'নিশ্চিত' : 'আনুমানিক'}
                 </Text>
               </View>
               <Text style={[styles.calMain, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                 {bdHijriToday.formattedBn}
               </Text>
               <Text style={[styles.calMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                গ্রেগরিয়ান: {formatBengaliDate(todayIso)} • {getBengaliWeekday(todayIso)}
-              </Text>
-              <Text style={[styles.calMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                উৎস ও অবস্থা: {bdHijriToday.dateSource} ({bdHijriToday.dateStatus === 'confirmed' ? 'নিশ্চিত' : 'আনুমানিক'}) • আপডেট: {lastCalendarUpdatedAt.slice(0, 10)}
+                {formatBengaliDate(todayIso)} • {getBengaliWeekday(todayIso)}
               </Text>
 
-              {/* Global vs Regional Moon-Sighting Selector */}
-              <View style={styles.tabBar}>
+              {/* Clean Segmented Pill Toggle */}
+              <View style={[styles.regionTrack, { backgroundColor: theme.surfaceSubtle }]}>
                 {(
                   [
-                    { key: 'BD', label: 'বাংলাদেশ (স্থানীয় চাঁদ)' },
-                    { key: 'GLOBAL', label: 'আন্তর্জাতিক / সৌদি হিজরি' },
+                    { key: 'BD', label: 'বাংলাদেশ (স্থানীয়)' },
+                    { key: 'GLOBAL', label: 'সৌদি / আন্তর্জাতিক' },
                   ] as const
                 ).map((reg) => {
                   const active = (prefs.country === 'BD' ? 'BD' : 'GLOBAL') === reg.key;
@@ -440,18 +420,19 @@ export default function FastingScreen() {
                     <Pressable
                       key={reg.key}
                       onPress={() => void updatePreferences({ country: reg.key })}
+                      accessibilityRole="button"
                       style={[
-                        styles.segBtn,
+                        styles.regionPill,
                         {
-                          backgroundColor: active ? theme.surfaceSubtle : theme.background,
-                          borderColor: active ? theme.primary : theme.border,
+                          backgroundColor: active ? theme.surface : 'transparent',
+                          borderColor: active ? theme.border : 'transparent',
                         },
                       ]}
                     >
                       <Text
                         numberOfLines={1}
                         style={[
-                          styles.segText,
+                          styles.regionPillText,
                           {
                             color: active ? theme.primary : theme.textSecondary,
                             fontFamily: active ? FONT_FAMILIES.bengaliBold : FONT_FAMILIES.bengaliMedium,
@@ -464,19 +445,43 @@ export default function FastingScreen() {
                   );
                 })}
               </View>
+            </View>
 
-              <Pressable
-                onPress={() => void handleApplySampleConfirmation()}
-                style={[styles.confirmBtn, { borderColor: theme.primary }]}
-              >
-                <Text numberOfLines={1} style={[styles.confirmBtnText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                  তারিখ নিশ্চিত করুন
-                </Text>
-              </Pressable>
+            <View style={styles.sectionBlock}>
+              <Text style={[styles.sectionHeading, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                ইসলামি মাস ও গুরুত্বপূর্ণ দিবসসমূহ
+              </Text>
+              <Text style={[styles.sectionNote, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                দিবসগুলো ঐতিহাসিক পরিচিতির জন্য; দলীল ছাড়া বিশেষ ইবাদত বা রোজা নির্ধারিত নয়।
+              </Text>
+            </View>
+
+            <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+              {events.map((ev, idx) => (
+                <Pressable
+                  key={ev.id}
+                  onPress={() => router.push(`/fasting/event/${ev.id}`)}
+                  style={[
+                    styles.eventRow,
+                    {
+                      borderBottomColor: theme.border,
+                      borderBottomWidth: idx < events.length - 1 ? 1 : 0,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.eventTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                    {ev.titleBn}
+                  </Text>
+                  <Text style={[styles.eventSub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                    {toBengaliDigits(ev.hijriDay)} {HIJRI_MONTHS_BN[ev.hijriMonth - 1]} •{' '}
+                    {ev.isHistoricallyCertain ? 'প্রসিদ্ধ তারিখ' : 'ঐতিহাসিক মতভেদ রয়েছে'}
+                  </Text>
+                </Pressable>
+              ))}
             </View>
 
             <Text style={[styles.sectionHeading, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-              সকল সুন্নাহ ও নফল রোজার নিয়ম (বিশ্বব্যাপী)
+              সকল সুন্নাহ ও নফল রোজার নিয়ম
             </Text>
             <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               {rules.map((r, idx) => (
@@ -501,47 +506,14 @@ export default function FastingScreen() {
               ))}
             </View>
 
-            <NoticeBanner
-              variant="info"
-              message="ইসলামি দিবসসমূহ কেবল ঐতিহাসিক ও তথ্যমূলক পরিচিতির জন্য; প্রমাণিত দলীল ছাড়া কোনো দিবসে বিশেষ ইবাদত বা রোজা নির্ধারিত ধরা হয়নি।"
-            />
-
-            <Text style={[styles.sectionHeading, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-              ইসলামি মাস ও গুরুত্বপূর্ণ দিবসসমূহ
-            </Text>
-
-            <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              {events.map((ev, idx) => (
-                <Pressable
-                  key={ev.id}
-                  onPress={() => router.push(`/fasting/event/${ev.id}`)}
-                  style={[
-                    styles.eventRow,
-                    {
-                      borderBottomColor: theme.border,
-                      borderBottomWidth: idx < events.length - 1 ? 1 : 0,
-                    },
-                  ]}
-                >
-                  <Text style={[styles.eventTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                    {ev.titleBn}
-                  </Text>
-                  <Text style={[styles.eventSub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                    {toBengaliDigits(ev.hijriDay)} {HIJRI_MONTHS_BN[ev.hijriMonth - 1]} •{' '}
-                    {ev.isHistoricallyCertain ? 'প্রসিদ্ধ তারিখ' : 'তারিখ নিয়ে ঐতিহাসিক মতভেদ রয়েছে'}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
             <Pressable
               onPress={() => router.push('/guides/hijri-months' as never)}
               accessibilityRole="button"
-              style={[styles.confirmBtn, { backgroundColor: theme.surface, borderColor: theme.border, marginTop: 0 }]}
+              style={[styles.guideFooterBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
             >
               <Text
                 numberOfLines={1}
-                style={[styles.confirmBtnText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
+                style={[styles.guideFooterText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
               >
                 হিজরি ১২ মাসের আমল গাইড দেখুন
               </Text>
@@ -688,21 +660,40 @@ const styles = StyleSheet.create({
   },
   statusActionText: { fontSize: 12, lineHeight: 19 },
   calendarSummary: { borderWidth: 1, borderRadius: RADII.md, padding: SPACING.lg, gap: 6 },
-  calHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  calTitle: { fontSize: 16, lineHeight: 25 },
-  calMain: { fontSize: 19, lineHeight: 30, marginTop: 2 },
-  calMeta: { fontSize: 13, lineHeight: 21 },
-  confirmBtn: {
-    marginTop: 8,
-    minHeight: MIN_TOUCH_TARGET - 4,
-    borderWidth: 1,
+  calHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  calLabel: { fontSize: 12, lineHeight: 18 },
+  calBadge: { fontSize: 12, lineHeight: 18 },
+  calMain: { fontSize: 20, lineHeight: 28 },
+  calMeta: { fontSize: 13, lineHeight: 19 },
+  regionTrack: {
+    flexDirection: 'row',
     borderRadius: RADII.sm,
+    padding: 3,
+    gap: 4,
+    marginTop: SPACING.xs,
+  },
+  regionPill: {
+    flex: 1,
+    minHeight: 38,
+    borderWidth: 1,
+    borderRadius: RADII.sm - 2,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: 8,
   },
-  confirmBtnText: { fontSize: 12, lineHeight: 19, textAlign: 'center' },
-  sectionHeading: { fontSize: 15, lineHeight: 24, marginTop: 4 },
+  regionPillText: { fontSize: 12, lineHeight: 18 },
+  sectionBlock: { gap: 2, marginTop: 4 },
+  sectionHeading: { fontSize: 15, lineHeight: 23, marginTop: 4 },
+  sectionNote: { fontSize: 12, lineHeight: 18 },
+  guideFooterBtn: {
+    minHeight: MIN_TOUCH_TARGET - 2,
+    borderWidth: 1,
+    borderRadius: RADII.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: SPACING.md,
+  },
+  guideFooterText: { fontSize: 13, lineHeight: 19 },
   eventRow: { padding: SPACING.lg, gap: 3 },
   eventTitle: { fontSize: 15, lineHeight: 24 },
   eventSub: { fontSize: 12, lineHeight: 20 },
