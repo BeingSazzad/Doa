@@ -38,8 +38,11 @@ export default function PrayerTimesScreen() {
   const rows = [
     { name: 'সেহরির শেষ ও ফজর শুরু', time: prayer.fajr },
     { name: 'সূর্যোদয় (ফজর শেষ)', time: prayer.sunrise },
+    { name: 'ইশরাক ও চাশত শুরু (নিষিদ্ধ শেষ)', time: prayer.ishraqStart },
+    { name: 'যাওয়াল শুরু (চাশত শেষ)', time: prayer.zawalStart },
     { name: 'যোহর শুরু', time: prayer.dhuhr },
     { name: 'আসর শুরু', time: prayer.asr },
+    { name: 'আসরের মাকরূহ-পূর্ব শেষ সময়', time: prayer.asrPreferredEnd },
     { name: 'মাগরিব শুরু ও ইফতার', time: prayer.maghrib },
     { name: 'ইশা শুরু', time: prayer.isha },
     { name: 'রাতের শেষ তৃতীয়াংশ (তাহাজ্জুদ)', time: prayer.lastThirdOfNight },
@@ -65,13 +68,18 @@ export default function PrayerTimesScreen() {
 
       <ScrollView contentContainerStyle={styles.scroll}>
         {/* Current Window End vs Next Prayer Start */}
-        <View style={[styles.nextBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.nextLabel, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-            এখনকার ওয়াক্ত: {prayer.currentPrayerNameBn}
+        <View style={[styles.nextBox, { backgroundColor: theme.surface, borderColor: prayer.isForbiddenNow ? theme.error : theme.border }]}>
+          <Text style={[styles.nextLabel, { color: prayer.isForbiddenNow ? theme.error : theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+            {prayer.isForbiddenNow ? 'নিষিদ্ধ সময়:' : 'এখনকার ওয়াক্ত:'} {prayer.currentPrayerNameBn}
           </Text>
-          <Text style={[styles.nextTitle, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+          <Text style={[styles.nextTitle, { color: prayer.isForbiddenNow ? theme.error : theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
             {prayer.windowEndRemainingBn}
           </Text>
+          {prayer.forbiddenNoticeBn ? (
+            <Text style={[styles.methodNote, { color: theme.error, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+              {prayer.forbiddenNoticeBn}
+            </Text>
+          ) : null}
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <Text style={[styles.nextSub, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
             পরবর্তী নামাজ শুরু: {prayer.nextPrayerNameBn} — {formatTimeBn(prayer.nextPrayerTime, prefs.timezone)} ({prayer.countdownLabelBn})

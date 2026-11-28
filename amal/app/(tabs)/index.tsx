@@ -227,13 +227,15 @@ export default function HomeScreen() {
         >
           <View style={styles.prayerCol}>
             <Text style={[styles.prayerEyebrow, { color: '#FFFFFF', opacity: 0.88, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-              এখনকার ওয়াক্ত
+              {prayer.isForbiddenNow ? 'নিষিদ্ধ / মাকরূহ সময়' : 'এখনকার ওয়াক্ত'}
             </Text>
             <Text style={[styles.prayerMainTitle, { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliBold }]}>
               {prayer.currentPrayerNameBn}
             </Text>
             <Text style={[styles.prayerWindowText, { color: '#FFFFFF', opacity: 0.94, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-              শেষ হবে {formatTimeBn(prayer.currentWindowEndTime, prefs.timezone)}
+              {prayer.isForbiddenNow && prayer.forbiddenNoticeBn
+                ? prayer.forbiddenNoticeBn
+                : `শেষ হবে ${formatTimeBn(prayer.currentWindowEndTime, prefs.timezone)}`}
             </Text>
           </View>
           <View style={styles.heroRightCol}>

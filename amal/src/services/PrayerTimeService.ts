@@ -25,9 +25,14 @@ export interface PrayerTimesSnapshot {
   isha: Date;
   suhoorEnd: Date;
   iftar: Date;
+  ishraqStart: Date;
+  zawalStart: Date;
+  asrPreferredEnd: Date;
   lastThirdOfNight: Date;
   middleOfNight: Date;
   forbiddenTimes: ForbiddenPrayerWindow[];
+  isForbiddenNow: boolean;
+  forbiddenNoticeBn: string | null;
   currentPrayerNameBn: string;
   currentWindowEndTime: Date;
   windowEndRemainingBn: string;
@@ -76,6 +81,13 @@ export function calculatePrayerTimesForLocation(
   const times = new PrayerTimes(coordinates, targetDay, params);
   const sunnah = new SunnahTimes(times);
 
+  const addMinutes = (date: Date, mins: number) => new Date(date.getTime() + mins * 60000);
+  const ishraqStart = addMinutes(times.sunrise, 15);
+  const zawalStart = addMinutes(times.dhuhr, -10);
+  const asrPreferredEnd = addMinutes(times.maghrib, -15);
+
+  const tomorrowTimes = new PrayerTimes(coordinates, tomorrow, params);
+
   const schedule: { nameBn: string; time: Date; isPrayer: boolean }[] = [
     { nameBn: 'ফজর', time: times.fajr, isPrayer: true },
     { nameBn: 'সূর্যোদয়', time: times.sunrise, isPrayer: false },
@@ -85,14 +97,6 @@ export function calculatePrayerTimesForLocation(
     { nameBn: 'ইশা', time: times.isha, isPrayer: true },
   ];
 
-  const tomorrowTimes = new PrayerTimes(coordinates, tomorrow, params);
-
-  const nextIndex = schedule.findIndex((item) => item.time.getTime() > now.getTime());
-  const nextWindowBoundary =
-    nextIndex >= 0
-      ? schedule[nextIndex]
-      : { nameBn: 'ফজর', time: tomorrowTimes.fajr, isPrayer: true };
-
   const nextPrayerEntry =
     schedule.find((item) => item.isPrayer && item.time.getTime() > now.getTime()) ?? {
       nameBn: 'ফজর (আগামীকাল)',
@@ -100,31 +104,71 @@ export function calculatePrayerTimesForLocation(
       isPrayer: true,
     };
 
+  const nowMs = now.getTime();
   let currentPrayerNameBn = 'ইশা';
-  let isActivePrayerWindow = true;
-  if (nextIndex === 0) {
+  let currentWindowEndTime = tomorrowTimes.fajr;
+  let isForbiddenNow = false;
+  let forbiddenNoticeBn: string | null = null;
+  let windowEndRemainingBn = '';
+
+  const formatDurationLabel = (diffSecs: number) => {
+    const h = Math.floor(diffSecs / 3600);
+    const m = Math.floor((diffSecs % 3600) / 60);
+    return `${h > 0 ? `${toBengaliDigits(h)} ঘণ্টা ` : ''}${toBengaliDigits(m)} মিনিট বাকি`;
+  };
+
+  if (nowMs < times.fajr.getTime()) {
     currentPrayerNameBn = 'শেষ রাত (তাহাজ্জুদ)';
-  } else if (nextIndex === 1) {
+    currentWindowEndTime = times.fajr;
+  } else if (nowMs < times.sunrise.getTime()) {
     currentPrayerNameBn = 'ফজর';
-  } else if (nextIndex === 2) {
-    currentPrayerNameBn = 'সূর্যোদয় পরবর্তী সময় (সালাতুত দুহা)';
-    isActivePrayerWindow = false;
-  } else if (nextIndex > 2) {
-    currentPrayerNameBn = schedule[nextIndex - 1].nameBn;
+    currentWindowEndTime = times.sunrise;
+  } else if (nowMs < ishraqStart.getTime()) {
+    currentPrayerNameBn = 'নিষিদ্ধ সময় (সূর্যোদয়)';
+    currentWindowEndTime = ishraqStart;
+    isForbiddenNow = true;
+    forbiddenNoticeBn = 'সূর্য পুরোপুরি ওঠা পর্যন্ত নামাজ নিষিদ্ধ (সহীহ মুসলিম ৮৩১)।';
+  } else if (nowMs < zawalStart.getTime()) {
+    currentPrayerNameBn = 'চাশত (সালাতুত দুহা)';
+    currentWindowEndTime = zawalStart;
+  } else if (nowMs < times.dhuhr.getTime()) {
+    currentPrayerNameBn = 'নিষিদ্ধ সময় (যাওয়াল)';
+    currentWindowEndTime = times.dhuhr;
+    isForbiddenNow = true;
+    forbiddenNoticeBn = 'দ্বিপ্রহরের যাওয়াল চলাকালে নামাজ নিষিদ্ধ (সহীহ মুসলিম ৮৩১)।';
+  } else if (nowMs < times.asr.getTime()) {
+    currentPrayerNameBn = 'যোহর';
+    currentWindowEndTime = times.asr;
+  } else if (nowMs < asrPreferredEnd.getTime()) {
+    currentPrayerNameBn = 'আসর';
+    currentWindowEndTime = asrPreferredEnd;
+  } else if (nowMs < times.maghrib.getTime()) {
+    currentPrayerNameBn = 'সূর্যাস্তের নিষিদ্ধ সময়';
+    currentWindowEndTime = times.maghrib;
+    isForbiddenNow = true;
+    forbiddenNoticeBn = 'নফল নামাজ নিষিদ্ধ; আজকের আসর বাকি থাকলে ফরজ আদায় করুন।';
+  } else if (nowMs < times.isha.getTime()) {
+    currentPrayerNameBn = 'মাগরিব';
+    currentWindowEndTime = times.isha;
+  } else {
+    currentPrayerNameBn = 'ইশা';
+    currentWindowEndTime = tomorrowTimes.fajr;
   }
 
-  const endDiffSecs = Math.max(0, Math.floor((nextWindowBoundary.time.getTime() - now.getTime()) / 1000));
+  const endDiffSecs = Math.max(0, Math.floor((currentWindowEndTime.getTime() - nowMs) / 1000));
   const hrs = Math.floor(endDiffSecs / 3600);
   const mins = Math.floor((endDiffSecs % 3600) / 60);
   const secs = endDiffSecs % 60;
 
   const pad2 = (n: number) => toBengaliDigits(String(n).padStart(2, '0'));
   const countdownDigitalBn = `${pad2(hrs)} : ${pad2(mins)} : ${pad2(secs)}`;
-  const windowEndRemainingBn = isActivePrayerWindow
-    ? `${currentPrayerNameBn} ওয়াক্ত শেষ হতে ${hrs > 0 ? `${toBengaliDigits(hrs)} ঘণ্টা ` : ''}${toBengaliDigits(mins)} মিনিট বাকি`
-    : `যোহর শুরু হতে ${hrs > 0 ? `${toBengaliDigits(hrs)} ঘণ্টা ` : ''}${toBengaliDigits(mins)} মিনিট বাকি`;
+  windowEndRemainingBn = isForbiddenNow
+    ? `${currentPrayerNameBn} শেষ হতে ${formatDurationLabel(endDiffSecs)}`
+    : nowMs >= ishraqStart.getTime() && nowMs < zawalStart.getTime()
+      ? `যাওয়াল শুরুর আগে দুহার সময় ${formatDurationLabel(endDiffSecs)}`
+      : `${currentPrayerNameBn} ওয়াক্তের বৈধ সময় শেষ হতে ${formatDurationLabel(endDiffSecs)}`;
 
-  const startDiffMins = Math.max(0, Math.round((nextPrayerEntry.time.getTime() - now.getTime()) / 60000));
+  const startDiffMins = Math.max(0, Math.round((nextPrayerEntry.time.getTime() - nowMs) / 60000));
   const sHrs = Math.floor(startDiffMins / 60);
   const sMins = startDiffMins % 60;
   const countdownLabelBn =
@@ -132,23 +176,22 @@ export function calculatePrayerTimesForLocation(
       ? `${toBengaliDigits(sHrs)} ঘণ্টা ${toBengaliDigits(sMins)} মিনিট বাকি`
       : `${toBengaliDigits(sMins)} মিনিট বাকি`;
 
-  const addMinutes = (date: Date, mins: number) => new Date(date.getTime() + mins * 60000);
   const forbiddenTimes: ForbiddenPrayerWindow[] = [
     {
       titleBn: 'সূর্যোদয়ের সময়',
       start: times.sunrise,
-      end: addMinutes(times.sunrise, 15),
+      end: ishraqStart,
       noteBn: 'সূর্য ওঠার পর প্রায় ১৫ মিনিট পুরোপুরি ওপরে না ওঠা পর্যন্ত।',
     },
     {
       titleBn: 'দ্বিপ্রহরের যাওয়াল',
-      start: addMinutes(times.dhuhr, -10),
+      start: zawalStart,
       end: times.dhuhr,
       noteBn: 'সূর্য ঠিক মাথার ওপর অবস্থান করা থেকে পশ্চিমে হেলে না পড়া পর্যন্ত।',
     },
     {
       titleBn: 'সূর্যাস্তের পূর্ব মুহূর্ত',
-      start: addMinutes(times.maghrib, -15),
+      start: asrPreferredEnd,
       end: times.maghrib,
       noteBn: 'সূর্য হলুদ হয়ে অস্ত যাওয়া শুরু করলে (নফল নামাজ নিষিদ্ধ)।',
     },
@@ -163,11 +206,16 @@ export function calculatePrayerTimesForLocation(
     isha: times.isha,
     suhoorEnd: times.fajr,
     iftar: times.maghrib,
+    ishraqStart,
+    zawalStart,
+    asrPreferredEnd,
     lastThirdOfNight: sunnah.lastThirdOfTheNight,
     middleOfNight: sunnah.middleOfTheNight,
     forbiddenTimes,
+    isForbiddenNow,
+    forbiddenNoticeBn,
     currentPrayerNameBn,
-    currentWindowEndTime: nextWindowBoundary.time,
+    currentWindowEndTime,
     windowEndRemainingBn,
     nextPrayerNameBn: nextPrayerEntry.nameBn,
     nextPrayerTime: nextPrayerEntry.time,

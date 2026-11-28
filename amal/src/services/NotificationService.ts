@@ -295,7 +295,7 @@ function buildStaticReminderRecords(
       const windows: { nameBn: string; endTime: Date }[] = [
         { nameBn: 'ফজর', endTime: dayTimes.sunrise },
         { nameBn: 'যোহর', endTime: dayTimes.asr },
-        { nameBn: 'আসর', endTime: dayTimes.maghrib },
+        { nameBn: 'আসর', endTime: dayTimes.asrPreferredEnd },
         { nameBn: 'মাগরিব', endTime: dayTimes.isha },
       ];
       for (const w of windows) {
@@ -465,7 +465,7 @@ export async function syncAllNotificationsWithOS(
       const windows: { nameBn: string; endTime: Date }[] = [
         { nameBn: 'ফজর', endTime: dayTimes.sunrise },
         { nameBn: 'যোহর', endTime: dayTimes.asr },
-        { nameBn: 'আসর', endTime: dayTimes.maghrib },
+        { nameBn: 'আসর', endTime: dayTimes.asrPreferredEnd },
         { nameBn: 'মাগরিব', endTime: dayTimes.isha },
       ];
       for (const w of windows) {
