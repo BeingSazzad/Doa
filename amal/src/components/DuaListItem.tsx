@@ -6,7 +6,7 @@ import {
   ChevronRight,
   Compass,
   HandHeart,
-  Sparkles,
+  Repeat,
 } from 'lucide-react-native';
 import type { Dua, IslamicContentType } from '../types/domain';
 import { FONT_FAMILIES, RADII, SPACING } from '../theme/tokens';
@@ -24,7 +24,7 @@ function renderContentTypeIcon(contentType: IslamicContentType | undefined, colo
     case 'quran_amal':
       return <BookOpen size={17} color={color} />;
     case 'dhikr':
-      return <Sparkles size={17} color={color} />;
+      return <Repeat size={17} color={color} />;
     case 'social_deed':
       return <HandHeart size={17} color={color} />;
     case 'action':

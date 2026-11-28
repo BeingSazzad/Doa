@@ -12,10 +12,10 @@ import {
   Download,
   Flag,
   HeartHandshake,
+  MoonStar,
   Palette,
   ShieldCheck,
   Sliders,
-  Sparkles,
   Star,
 } from 'lucide-react-native';
 import { getCityDisplayBn } from '../../src/content/locations';
@@ -76,7 +76,7 @@ export default function MoreScreen() {
       label: 'দোয়া কবুলের বিশেষ সময়',
       sub: 'সহীহ হাদীসে বর্ণিত মুহূর্তসমূহ',
       route: '/guides/special-times',
-      icon: <Sparkles size={18} color={theme.primary} />,
+      icon: <MoonStar size={18} color={theme.primary} />,
     },
     {
       label: 'সুন্নাহসম্মত রুকইয়াহ গাইড',

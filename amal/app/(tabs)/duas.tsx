@@ -13,7 +13,6 @@ import {
   Home,
   Search,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react-native';
 import { EditorialBanner } from '../../src/components/EditorialBanner';
 import { CURATED_COLLECTIONS, LIFESTYLE_PROFILES } from '../../src/content';
@@ -43,7 +42,7 @@ function renderProfileIcon(id: string, color: string) {
     case 'life-elderly':
       return <ShieldCheck size={18} color={color} />;
     default:
-      return <Sparkles size={18} color={color} />;
+      return <BookMarked size={18} color={color} />;
   }
 }
 

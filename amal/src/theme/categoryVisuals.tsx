@@ -6,8 +6,8 @@ import {
   HeartHandshake,
   HeartPulse,
   Home,
+  RefreshCcw,
   ShieldCheck,
-  Sparkles,
   Star,
   Users,
 } from 'lucide-react-native';
@@ -49,7 +49,7 @@ export function renderCategoryIcon(iconName: string, color: string, size = 19): 
     case 'ShieldCheck':
       return <ShieldCheck size={size} color={color} />;
     case 'Sparkles':
-      return <Sparkles size={size} color={color} />;
+      return <RefreshCcw size={size} color={color} />;
     case 'Star':
       return <Star size={size} color={color} />;
     default:

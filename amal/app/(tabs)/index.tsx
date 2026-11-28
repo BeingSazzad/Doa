@@ -14,12 +14,12 @@ import * as Haptics from 'expo-haptics';
 import {
   Bell,
   BookOpen,
+  CheckCircle2,
   ChevronRight,
   Compass,
-  HeartHandshake,
   MapPin,
   Search,
-  Sparkles,
+  Star,
 } from 'lucide-react-native';
 import { DuaListItem } from '../../src/components/DuaListItem';
 import { FadeSlideIn, PressableScale } from '../../src/components/motion';
@@ -337,7 +337,7 @@ export default function HomeScreen() {
         {/* Maximum 4 Useful Shortcuts (No tab or hero duplication) */}
         <View style={styles.quickGrid}>
           <QuickTile
-            icon={<HeartHandshake size={19} color={theme.primary} />}
+            icon={<BookOpen size={19} color={theme.primary} />}
             label="নামাজ আমল"
             onPress={() => router.push('/guides/salah-guide')}
           />
@@ -347,12 +347,12 @@ export default function HomeScreen() {
             onPress={() => router.push('/tools/qibla')}
           />
           <QuickTile
-            icon={<Sparkles size={19} color={theme.primary} />}
+            icon={<Star size={19} color={theme.primary} />}
             label="৯৯ নাম"
             onPress={() => router.push('/tools/asmaul-husna' as never)}
           />
           <QuickTile
-            icon={<BookOpen size={19} color={theme.primary} />}
+            icon={<CheckCircle2 size={19} color={theme.primary} />}
             label="বিশেষ আমল"
             onPress={() => router.push('/amal/virtuous')}
           />

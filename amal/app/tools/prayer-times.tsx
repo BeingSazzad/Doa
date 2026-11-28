@@ -1,14 +1,41 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, Compass } from 'lucide-react-native';
+import { Bell, ChevronLeft, ChevronRight, Compass } from 'lucide-react-native';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { getCityDisplayBn } from '../../src/content/locations';
 import { calculatePrayerTimesForLocation, formatTimeBn } from '../../src/services/PrayerTimeService';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
-import { formatBengaliDate, toIsoDateInTimeZone } from '../../src/utils/bengali';
+import {
+  addDaysIso,
+  formatBengaliDate,
+  getBengaliWeekday,
+  parseIsoDateLocal,
+  toBengaliDigits,
+  toIsoDateInTimeZone,
+} from '../../src/utils/bengali';
+import { getBangladeshHijriDate } from '../../src/utils/hijri';
+
+const SHORT_WEEKDAYS_BN = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'] as const;
+
+function getShortWeekdayBn(isoDate: string): string {
+  const parsed = parseIsoDateLocal(isoDate);
+  if (!parsed) return '';
+  return SHORT_WEEKDAYS_BN[parsed.getDay()] ?? '';
+}
+
+function getDayNumberBn(isoDate: string): string {
+  const parsed = parseIsoDateLocal(isoDate);
+  if (!parsed) return '';
+  return toBengaliDigits(parsed.getDate());
+}
+
+function isoToNoonUtc(isoDate: string): Date {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  return new Date(Date.UTC(y, (m || 1) - 1, d || 1, 6, 0, 0, 0));
+}
 
 const METHODS: { key: 'Karachi' | 'MuslimWorldLeague' | 'UmmAlQura' | 'Egyptian'; label: string }[] = [
   { key: 'Karachi', label: 'করাচি (বাংলাদেশ)' },
@@ -20,20 +47,40 @@ const METHODS: { key: 'Karachi' | 'MuslimWorldLeague' | 'UmmAlQura' | 'Egyptian'
 export default function PrayerTimesScreen() {
   const router = useRouter();
   const theme = useTheme();
-  const prefs = useAppStore((s) => s.snapshot?.userPreferences);
+  const snapshot = useAppStore((s) => s.snapshot);
+  const prefs = snapshot?.userPreferences;
   const permission = useAppStore((s) => s.notificationPermission);
   const requestNotifications = useAppStore((s) => s.requestNotifications);
   const updatePreferences = useAppStore((s) => s.updatePreferences);
 
   const [nowTick, setNowTick] = useState(() => new Date());
+  const [weekOffsetDays, setWeekOffsetDays] = useState(0);
+  const [selectedIso, setSelectedIso] = useState<string | null>(null);
+
   useEffect(() => {
     const id = setInterval(() => setNowTick(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
 
-  if (!prefs) return null;
-  const prayer = calculatePrayerTimesForLocation(prefs, nowTick);
+  if (!snapshot || !prefs) return null;
   const todayIso = toIsoDateInTimeZone(nowTick, prefs.timezone);
+  const activeIso = selectedIso ?? todayIso;
+  const isTodaySelected = activeIso === todayIso;
+  const targetMoment = isTodaySelected ? nowTick : isoToNoonUtc(activeIso);
+  const prayer = calculatePrayerTimesForLocation(prefs, targetMoment);
+  const activeHijri = getBangladeshHijriDate(activeIso, snapshot.calendarOverrides, prefs.country);
+
+  const stripAnchorIso = addDaysIso(todayIso, weekOffsetDays);
+  const weekDays = [-2, -1, 0, 1, 2, 3, 4].map((offset) => {
+    const iso = addDaysIso(stripAnchorIso, offset);
+    return {
+      iso,
+      weekdayShort: getShortWeekdayBn(iso),
+      dayNum: getDayNumberBn(iso),
+      isToday: iso === todayIso,
+      isSelected: iso === activeIso,
+    };
+  });
 
   const rows = [
     { name: 'সেহরির শেষ ও ফজর শুরু', time: prayer.fajr },
@@ -54,7 +101,7 @@ export default function PrayerTimesScreen() {
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <ScreenHeader
         title="নামাজের সময়সূচি"
-        subtitle={`${getCityDisplayBn(prefs.city)} • ${formatBengaliDate(todayIso)}`}
+        subtitle={`${getCityDisplayBn(prefs.city)} • ${formatBengaliDate(activeIso)}`}
         rightAction={
           <Pressable
             onPress={() => router.push('/tools/qibla')}
@@ -67,24 +114,122 @@ export default function PrayerTimesScreen() {
       />
 
       <ScrollView contentContainerStyle={styles.scroll}>
-        {/* Current Window End vs Next Prayer Start */}
-        <View style={[styles.nextBox, { backgroundColor: theme.surface, borderColor: prayer.isForbiddenNow ? theme.error : theme.border }]}>
-          <Text style={[styles.nextLabel, { color: prayer.isForbiddenNow ? theme.error : theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-            {prayer.isForbiddenNow ? 'নিষিদ্ধ সময়:' : 'এখনকার ওয়াক্ত:'} {prayer.currentPrayerNameBn}
-          </Text>
-          <Text style={[styles.nextTitle, { color: prayer.isForbiddenNow ? theme.error : theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-            {prayer.windowEndRemainingBn}
-          </Text>
-          {prayer.forbiddenNoticeBn ? (
-            <Text style={[styles.methodNote, { color: theme.error, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-              {prayer.forbiddenNoticeBn}
-            </Text>
-          ) : null}
-          <View style={[styles.divider, { backgroundColor: theme.border }]} />
-          <Text style={[styles.nextSub, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-            পরবর্তী নামাজ শুরু: {prayer.nextPrayerNameBn} — {formatTimeBn(prayer.nextPrayerTime, prefs.timezone)} ({prayer.countdownLabelBn})
-          </Text>
+        {/* 7-Day Date Strip with Prev/Next Navigation */}
+        <View style={[styles.dateStripCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={styles.dateHeaderBar}>
+            <Pressable
+              onPress={() => setWeekOffsetDays((d) => d - 7)}
+              accessibilityRole="button"
+              accessibilityLabel="আগের সপ্তাহ"
+              style={styles.weekArrowBtn}
+            >
+              <ChevronLeft size={18} color={theme.textPrimary} />
+            </Pressable>
+
+            <View style={styles.dateHeaderCenter}>
+              <Text
+                numberOfLines={1}
+                style={[styles.dateHeaderTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
+              >
+                {getBengaliWeekday(activeIso)}, {formatBengaliDate(activeIso)}
+              </Text>
+              <Text
+                numberOfLines={1}
+                style={[styles.dateHeaderSub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}
+              >
+                {activeHijri.formattedBn}
+              </Text>
+            </View>
+
+            {!isTodaySelected ? (
+              <Pressable
+                onPress={() => {
+                  setWeekOffsetDays(0);
+                  setSelectedIso(null);
+                }}
+                accessibilityRole="button"
+                style={[styles.todayResetPill, { backgroundColor: theme.surfaceSubtle }]}
+              >
+                <Text style={[styles.todayResetText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                  আজ
+                </Text>
+              </Pressable>
+            ) : null}
+
+            <Pressable
+              onPress={() => setWeekOffsetDays((d) => d + 7)}
+              accessibilityRole="button"
+              accessibilityLabel="পরের সপ্তাহ"
+              style={styles.weekArrowBtn}
+            >
+              <ChevronRight size={18} color={theme.textPrimary} />
+            </Pressable>
+          </View>
+
+          <View style={styles.sevenDayRow}>
+            {weekDays.map((day) => (
+              <Pressable
+                key={day.iso}
+                onPress={() => setSelectedIso(day.iso === todayIso ? null : day.iso)}
+                accessibilityRole="button"
+                accessibilityLabel={`${getBengaliWeekday(day.iso)} ${formatBengaliDate(day.iso)}`}
+                style={[
+                  styles.dayCell,
+                  {
+                    backgroundColor: day.isSelected ? theme.primary : 'transparent',
+                    borderColor: day.isToday && !day.isSelected ? theme.primary : 'transparent',
+                  },
+                ]}
+              >
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.dayWeekdayText,
+                    {
+                      color: day.isSelected ? theme.primaryForeground : theme.textSecondary,
+                      fontFamily: FONT_FAMILIES.bengaliRegular,
+                    },
+                  ]}
+                >
+                  {day.weekdayShort}
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.dayDateText,
+                    {
+                      color: day.isSelected ? theme.primaryForeground : theme.textPrimary,
+                      fontFamily: day.isSelected || day.isToday ? FONT_FAMILIES.bengaliBold : FONT_FAMILIES.bengaliSemiBold,
+                    },
+                  ]}
+                >
+                  {day.dayNum}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
+
+        {/* Current Window End (today) OR Selected Day Summary */}
+        {isTodaySelected ? (
+          <View style={[styles.nextBox, { backgroundColor: theme.surface, borderColor: prayer.isForbiddenNow ? theme.error : theme.border }]}>
+            <Text style={[styles.nextLabel, { color: prayer.isForbiddenNow ? theme.error : theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+              {prayer.isForbiddenNow ? 'নিষিদ্ধ সময়:' : 'এখনকার ওয়াক্ত:'} {prayer.currentPrayerNameBn}
+            </Text>
+            <Text style={[styles.nextTitle, { color: prayer.isForbiddenNow ? theme.error : theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+              {prayer.windowEndRemainingBn}
+            </Text>
+            {prayer.forbiddenNoticeBn ? (
+              <Text style={[styles.methodNote, { color: theme.error, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                {prayer.forbiddenNoticeBn}
+              </Text>
+            ) : null}
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+            <Text style={[styles.nextSub, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+              পরবর্তী নামাজ শুরু: {prayer.nextPrayerNameBn} — {formatTimeBn(prayer.nextPrayerTime, prefs.timezone)} ({prayer.countdownLabelBn})
+            </Text>
+          </View>
+        ) : null}
 
         {/* Daily Schedule List */}
         <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -277,6 +422,54 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   headerBtn: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center' },
   scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 32 },
+  dateStripCard: {
+    borderWidth: 1,
+    borderRadius: RADII.md,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.sm + 2,
+    gap: SPACING.sm,
+  },
+  dateHeaderBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  weekArrowBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dateHeaderCenter: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 1,
+  },
+  dateHeaderTitle: { fontSize: 13, lineHeight: 19 },
+  dateHeaderSub: { fontSize: 11, lineHeight: 16 },
+  todayResetPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: RADII.full,
+  },
+  todayResetText: { fontSize: 12, lineHeight: 16 },
+  sevenDayRow: {
+    flexDirection: 'row',
+    gap: 4,
+  },
+  dayCell: {
+    flex: 1,
+    minHeight: 54,
+    borderWidth: 1,
+    borderRadius: RADII.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 6,
+    gap: 2,
+  },
+  dayWeekdayText: { fontSize: 11, lineHeight: 15 },
+  dayDateText: { fontSize: 14, lineHeight: 19, fontVariant: ['tabular-nums'] },
   nextBox: { borderWidth: 1, borderRadius: RADII.md, padding: SPACING.lg, gap: 6 },
   nextLabel: { fontSize: 12, lineHeight: 19 },
   nextTitle: { fontSize: 18, lineHeight: 27 },

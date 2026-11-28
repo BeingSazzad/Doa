@@ -8,8 +8,8 @@ import {
   Circle,
   Heart,
   Plus,
+  Repeat,
   RotateCcw,
-  Sparkles,
   Trash2,
 } from 'lucide-react-native';
 import { AnimatedProgress, FadeSlideIn, PressableScale } from '../../src/components/motion';
@@ -130,7 +130,7 @@ export default function MyAmalScreen() {
             style={[styles.bentoCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
           >
             <View style={[styles.bentoIcon, { backgroundColor: theme.surfaceSubtle }]}>
-              <Sparkles size={18} color={theme.primary} />
+              <Repeat size={18} color={theme.primary} />
             </View>
             <Text style={[styles.bentoTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
               ডিজিটাল তাসবিহ

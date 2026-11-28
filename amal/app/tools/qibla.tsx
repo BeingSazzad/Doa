@@ -1,15 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { ChevronRight, Compass, MapPin } from 'lucide-react-native';
+import { Compass, LocateFixed } from 'lucide-react-native';
 import Svg, { Path } from 'react-native-svg';
 import { QiblaCompass } from '../../src/components/QiblaCompass';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { getCityDisplayBn } from '../../src/content/locations';
 import { calculatePrayerTimesForLocation } from '../../src/services/PrayerTimeService';
 import { useAppStore } from '../../src/stores/useAppStore';
-import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
+import { FONT_FAMILIES, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 import { toBengaliDigits } from '../../src/utils/bengali';
 import {
@@ -23,13 +22,10 @@ import {
 } from '../../src/utils/qiblaGeometry';
 
 export default function QiblaDirectionScreen() {
-  const router = useRouter();
   const theme = useTheme();
   const prefs = useAppStore((s) => s.snapshot?.userPreferences);
 
   const [headingDeg, setHeadingDeg] = useState<number | null>(null);
-  const [sensorSource, setSensorSource] = useState<'heading' | 'fusion' | 'magnetometer' | 'static'>('static');
-  const [gpsStatus, setGpsStatus] = useState<string | null>(null);
   const [liveCoords, setLiveCoords] = useState<{ latitude: number; longitude: number } | null>(null);
 
   const headingSmoothRef = useRef<number | null>(null);
@@ -56,7 +52,6 @@ export default function QiblaDirectionScreen() {
             if (typeof rawHeading !== 'number' || Number.isNaN(rawHeading)) return;
             const smoothed = smoothHeadingDegrees(headingSmoothRef.current, rawHeading);
             headingSmoothRef.current = smoothed;
-            setSensorSource('heading');
             setHeadingDeg(Math.round(smoothed));
           });
           return;
@@ -89,13 +84,9 @@ export default function QiblaDirectionScreen() {
 
           if (acc) {
             angle = computeTiltCompensatedHeading(acc, mag, Platform.OS === 'ios');
-            if (angle !== null) {
-              setSensorSource('fusion');
-            }
           }
           if (angle === null) {
             angle = Math.atan2(-mag.x, mag.y) * (180 / Math.PI);
-            setSensorSource('magnetometer');
           }
 
           const smoothed = smoothHeadingDegrees(headingSmoothRef.current, angle);
@@ -103,9 +94,7 @@ export default function QiblaDirectionScreen() {
           setHeadingDeg(Math.round(smoothed));
         });
       } catch {
-        if (!cancelled) {
-          setSensorSource('static');
-        }
+        // Sensors unavailable on unsupported hardware
       }
     })();
 
@@ -154,17 +143,11 @@ export default function QiblaDirectionScreen() {
   );
 
   const handleRequestGps = async () => {
-    if (Platform.OS === 'web') {
-      router.push('/settings/personalization');
-      return;
-    }
+    if (Platform.OS === 'web') return;
     try {
       const Location = await import('expo-location');
       const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        setGpsStatus('অবস্থানের অনুমতি মেলেনি; জেলা অনুযায়ী কোণ দেখানো হচ্ছে।');
-        return;
-      }
+      if (status !== 'granted') return;
       const pos = await Location.getCurrentPositionAsync({
         accuracy: Location.Accuracy.Balanced,
       });
@@ -172,9 +155,8 @@ export default function QiblaDirectionScreen() {
         latitude: pos.coords.latitude,
         longitude: pos.coords.longitude,
       });
-      setGpsStatus('জিপিএস অনুযায়ী কিবলা কোণ হালনাগাদ হয়েছে।');
     } catch {
-      setGpsStatus('জিপিএস পাওয়া যায়নি; নির্বাচিত জেলা অনুযায়ী কোণ প্রদর্শিত হচ্ছে।');
+      // Keep district coordinates as fallback
     }
   };
 
@@ -182,7 +164,19 @@ export default function QiblaDirectionScreen() {
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <ScreenHeader
         title="কিবলার দিক"
-        subtitle={`${cityBn} • ${directionBn}`}
+        subtitle={`${liveCoords ? 'বর্তমান অবস্থান' : cityBn} • ${directionBn} • কাবা ${toBengaliDigits(distanceKm)} কিমি`}
+        rightAction={
+          Platform.OS !== 'web' ? (
+            <Pressable
+              onPress={() => void handleRequestGps()}
+              accessibilityRole="button"
+              accessibilityLabel="জিপিএস দিয়ে অবস্থান হালনাগাদ করুন"
+              style={styles.headerGpsBtn}
+            >
+              <LocateFixed size={20} color={theme.primary} />
+            </Pressable>
+          ) : undefined
+        }
       />
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -243,49 +237,6 @@ export default function QiblaDirectionScreen() {
             isAligned={isAligned}
           />
         </View>
-
-        {/* Clean Unboxed Footer Metadata + Calibration Note */}
-        <View style={[styles.footerStrip, { borderTopColor: theme.border }]}>
-          <Pressable
-            onPress={() => router.push('/settings/personalization')}
-            accessibilityRole="button"
-            style={styles.locationRow}
-          >
-            <MapPin size={15} color={theme.primary} />
-            <Text
-              numberOfLines={1}
-              style={[styles.locationSummary, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}
-            >
-              {liveCoords ? 'বর্তমান জিপিএস অবস্থান' : cityBn} • কাবা থেকে {toBengaliDigits(distanceKm)} কিমি
-            </Text>
-            {Platform.OS !== 'web' ? (
-              <Pressable
-                onPress={(e) => {
-                  e.stopPropagation();
-                  void handleRequestGps();
-                }}
-                accessibilityRole="button"
-                style={[styles.gpsPill, { backgroundColor: theme.surfaceSubtle }]}
-              >
-                <Text
-                  numberOfLines={1}
-                  style={[styles.gpsPillText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
-                >
-                  জিপিএস
-                </Text>
-              </Pressable>
-            ) : (
-              <ChevronRight size={16} color={theme.textMuted} />
-            )}
-          </Pressable>
-
-          <Text style={[styles.tipLine, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-            {gpsStatus ??
-              (sensorSource === 'heading' || sensorSource === 'fusion' || sensorSource === 'magnetometer'
-                ? 'সঠিক দিক পেতে ফোনটি চুম্বক-ধাতব বস্তু থেকে দূরে রাখুন ও ইংরেজি ৮ (∞) আকারে ঘোরান।'
-                : 'ব্রাউজার প্রিভিউতে কম্পাস সেন্সর বন্ধ থাকে; মোবাইল অ্যাপে ঘোরানোর সাথে কাঁটা স্বয়ংক্রিয়ভাবে দিক দেখাবে।')}
-          </Text>
-        </View>
       </ScrollView>
     </View>
   );
@@ -294,6 +245,13 @@ export default function QiblaDirectionScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: SPACING.xxxl },
+  headerGpsBtn: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 20,
+  },
   heroCard: {
     borderWidth: 1,
     borderRadius: RADII.lg,
@@ -336,34 +294,5 @@ const styles = StyleSheet.create({
   statusBadgeText: {
     fontSize: 13,
     lineHeight: 19,
-  },
-  footerStrip: {
-    borderTopWidth: 1,
-    paddingTop: SPACING.md,
-    gap: SPACING.xs + 2,
-  },
-  locationRow: {
-    minHeight: MIN_TOUCH_TARGET - 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.sm,
-  },
-  locationSummary: {
-    flex: 1,
-    fontSize: 13,
-    lineHeight: 20,
-  },
-  gpsPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: RADII.full,
-  },
-  gpsPillText: {
-    fontSize: 12,
-    lineHeight: 16,
-  },
-  tipLine: {
-    fontSize: 12,
-    lineHeight: 20,
   },
 });
