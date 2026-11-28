@@ -2,6 +2,7 @@ import { CATEGORIES, DUAS, EVIDENCES, FASTING_RULES, LIFESTYLE_PROFILES, isRevie
 import { amalDb } from '../src/database/AmalDatabase';
 import {
   getCategoriesWithCounts,
+  getContextualDeedsForTime,
   getPersonalizedDuas,
   getVisibleDuas,
   searchDuas,
@@ -83,5 +84,45 @@ describe('Islamic Content Integrity & Review Gate', () => {
     expect(searchDuas(snap, { query: 'মৃত বাবার জন্য দোয়া' }).some((d) => d.id === 'dua-parents-mercy')).toBe(true);
     expect(searchDuas(snap, { query: 'নেক স্ত্রী পাওয়ার দোয়া' }).some((d) => d.id === 'dua-family-qurratu-ayun')).toBe(true);
     expect(searchDuas(snap, { query: 'মাথা ব্যথা করছে' }).some((d) => d.id === 'dua-pain-muslim')).toBe(true);
+  });
+
+  test('virtuous deeds maintain unique canonical IDs, strict conditions, Banglish/Bengali search, and contextual timing', async () => {
+    const snap = await amalDb.init();
+    const duaIds = DUAS.map((d) => d.id);
+    const evIds = EVIDENCES.map((e) => e.id);
+    expect(new Set(duaIds).size).toBe(DUAS.length);
+    expect(new Set(evIds).size).toBe(EVIDENCES.length);
+
+    // Every action/social deed provides clear howToBn and omits irrelevant Arabic/audio
+    const actionDeeds = DUAS.filter((d) => d.contentType === 'action' || d.contentType === 'social_deed');
+    expect(actionDeeds.length).toBeGreaterThanOrEqual(10);
+    for (const deed of actionDeeds) {
+      expect(deed.howToBn && deed.howToBn.trim().length > 0).toBe(true);
+      expect(deed.audioId).toBeNull();
+    }
+
+    // Abu Dawud 345 walking deed must preserve all required conditions
+    const jumuahWalking = DUAS.find((d) => d.id === 'amal-jumuah-walking-conditions');
+    expect(jumuahWalking).toBeDefined();
+    expect(jumuahWalking?.conditionsBn).toContain('গোসল');
+    expect(jumuahWalking?.conditionsBn).toContain('খুতবা');
+    expect(jumuahWalking?.conditionsBn).toContain('ইমাম');
+
+    // Virtuous deed search queries
+    expect(searchDuas(snap, { query: 'জুমার দিনের আমল' }).some((d) => d.id === 'amal-jumuah-early-bath')).toBe(true);
+    expect(searchDuas(snap, { query: 'মিজানে ভারী জিকির' }).some((d) => d.id === 'amal-dhikr-heavy-scale')).toBe(true);
+    expect(searchDuas(snap, { query: 'সদকায়ে জারিয়া' }).some((d) => d.id === 'amal-sadaqah-jariyah')).toBe(true);
+    expect(searchDuas(snap, { query: 'friday amal' }).some((d) => d.deedTags?.includes('friday'))).toBe(true);
+    expect(searchDuas(snap, { query: 'namajer por ki porbo' }).some((d) => d.id === 'amal-after-salah-istighfar-salam')).toBe(true);
+
+    // Contextual timing in Asia/Dhaka (GMT+6)
+    const fridayMorningDhaka = new Date('2026-12-04T09:30:00+06:00');
+    const fridayHighlight = getContextualDeedsForTime(snap, 'verified_demo', fridayMorningDhaka);
+    expect(fridayHighlight?.headingBn).toBe('জুমার দিনের আমল');
+    expect(fridayHighlight?.deeds.some((d) => d.deedTags?.includes('friday'))).toBe(true);
+
+    const nightSleepDhaka = new Date('2026-12-01T22:15:00+06:00');
+    const nightHighlight = getContextualDeedsForTime(snap, 'verified_demo', nightSleepDhaka);
+    expect(nightHighlight?.headingBn).toBe('রাতের ও ঘুমের আমল');
   });
 });

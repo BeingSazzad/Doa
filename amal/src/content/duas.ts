@@ -1,5 +1,6 @@
 import type { Dua } from '../types/domain';
 import { normalizeArabic } from '../utils/search';
+import { VIRTUOUS_DEEDS } from './virtuousDeeds';
 
 const NOW = '2026-11-28T04:00:00.000Z';
 const CONTENT_VERSION = '1.0.0-demo';
@@ -69,6 +70,9 @@ export const DUAS: Dua[] = [
   }),
   makeDua({
     id: 'dua-sayyidul-istighfar',
+    contentType: 'dhikr',
+    deedTags: ['daily', 'dhikr', 'special_time'],
+    relatedContentIds: ['dua-subhanallahi-bihamdihi', 'amal-dhikr-tahlil-100'],
     slug: 'sayyidul-istighfar',
     titleBn: 'সাইয়্যিদুল ইস্তিগফার (শ্রেষ্ঠ ক্ষমা প্রার্থনার দোয়া)',
     titleEn: 'Sayyidul Istighfar',
@@ -506,6 +510,9 @@ export const DUAS: Dua[] = [
   }),
   makeDua({
     id: 'dua-subhanallahi-bihamdihi',
+    contentType: 'dhikr',
+    deedTags: ['daily', 'dhikr', 'special_time'],
+    relatedContentIds: ['amal-dhikr-heavy-scale', 'amal-dhikr-subhanallah-100'],
     slug: 'subhanallahi-wa-bihamdihi',
     titleBn: 'সুবহানাল্লাহি ওয়া বিহামদিহি (সকাল-সন্ধ্যার তাসবিহ)',
     titleEn: 'SubhanAllahi wa bihamdihi',
@@ -529,6 +536,9 @@ export const DUAS: Dua[] = [
   }),
   makeDua({
     id: 'dua-after-salah-tasbih',
+    contentType: 'dhikr',
+    deedTags: ['after_salah', 'salah', 'dhikr', 'daily'],
+    relatedContentIds: ['amal-after-salah-istighfar-salam', 'amal-after-salah-ayat-kursi'],
     slug: 'after-salah-tasbih-tahmid-takbir',
     titleBn: 'ফরজ নামাজের পরের তাসবিহ (সুবহানাল্লাহ, আলহামদুলিল্লাহ, আল্লাহু আকবার)',
     titleEn: 'Post-Salah Tasbih, Tahmid, Takbir',
@@ -576,6 +586,10 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-three-quls-protection',
     slug: 'three-quls-self-ruqyah',
+    contentType: 'quran_amal',
+    deedTags: ['before_sleep', 'quran', 'daily', 'special_time'],
+    howToBn: 'ঘুমানোর আগে দুই হাত একসাথে করে ৩ বার সূরা ইখলাস, ফালাক ও নাস পড়ে হাতে ফুঁ দিন এবং মাথা ও মুখ থেকে শুরু করে শরীরের সামনে ও পেছনে যতদূর সম্ভব হাত বুলিয়ে নিন (সহীহ বুখারী ৫০১৭)। এছাড়া ফজর ও মাগরিবের পর ৩ বার করে পাঠ করুন।',
+    relatedContentIds: ['amal-sleep-baqarah-last-two', 'dua-ayat-ul-kursi'],
     titleBn: 'আত্ম-সুরক্ষা ও রুকইয়াহ: তিন কুল (ইখলাস, ফালাক ও নাস)',
     titleEn: 'Three Quls for Daily Protection and Self-Ruqyah',
     arabicText: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ قُلْ أَعُوذُ بِرَبِّ النَّاسِ',
@@ -599,6 +613,8 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-wudu-after',
     slug: 'after-wudu-shahadah',
+    deedTags: ['salah', 'daily'],
+    relatedContentIds: ['amal-wudu-hardship-mosque'],
     titleBn: 'ওযু শেষ করার পরের দোয়া',
     titleEn: 'Dua After Completing Wudu',
     arabicText: 'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ',
@@ -645,6 +661,8 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-mosque-enter-leave',
     slug: 'entering-and-leaving-mosque',
+    deedTags: ['salah', 'friday', 'daily'],
+    relatedContentIds: ['amal-wudu-hardship-mosque', 'amal-jumuah-early-bath'],
     titleBn: 'মসজিদে প্রবেশ ও বের হওয়ার দোয়া',
     titleEn: 'Dua When Entering and Leaving the Mosque',
     arabicText: 'প্রবেশে: اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ ۝ বের হলে: اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',
@@ -668,6 +686,9 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-sleep-aslamtu',
     slug: 'sleep-aslamtu-nafsi-ilayka',
+    deedTags: ['before_sleep', 'daily'],
+    howToBn: 'নামাজের ওযুর মতো ওযু করে ডান কাতে শুয়ে দিনের সর্বশেষ কথা হিসেবে এ দোয়াটি পাঠ করুন (সহীহ বুখারী ২৪৭)।',
+    relatedContentIds: ['amal-sleep-tasbih-fatima', 'amal-sleep-baqarah-last-two', 'dua-three-quls-protection'],
     titleBn: 'ঘুমানোর সময় নিজেকে আল্লাহর কাছে সোপর্দ করার দোয়া',
     titleEn: 'Dua Before Sleeping (Submitting to Allah)',
     arabicText: 'اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ',
@@ -691,6 +712,8 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-after-salah-aini',
     slug: 'after-salah-aini-ala-dhikrika',
+    deedTags: ['after_salah', 'salah', 'daily'],
+    relatedContentIds: ['amal-after-salah-istighfar-salam', 'dua-after-salah-tasbih'],
     titleBn: 'প্রতি ফরজ নামাজের পর জিকির, শোকর ও সুন্দর ইবাদতের দোয়া',
     titleEn: 'Dua After Every Prayer for Remembrance and Gratitude',
     arabicText: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ، وَشُكْرِكَ، وَحُسْنِ عِبَادَتِكَ',
@@ -852,6 +875,9 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-ayat-ul-kursi',
     slug: 'ayat-al-kursi-protection',
+    contentType: 'quran_amal',
+    deedTags: ['before_sleep', 'after_salah', 'quran', 'daily'],
+    relatedContentIds: ['amal-after-salah-ayat-kursi', 'amal-sleep-baqarah-last-two'],
     titleBn: 'আয়াতুল কুরসী (শয়তান ও অনিষ্ট থেকে সুরক্ষা)',
     titleEn: 'Ayat al-Kursi for Protection',
     arabicText: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
@@ -941,4 +967,5 @@ export const DUAS: Dua[] = [
     isQuranic: false,
     isDailyAmal: false,
   }),
+  ...VIRTUOUS_DEEDS,
 ];

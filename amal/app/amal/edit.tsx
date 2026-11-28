@@ -31,13 +31,24 @@ export default function AddOrEditAmalScreen() {
       ? getVisibleDuas(snapshot, contentMode).find((d) => d.id === params.duaId) ?? null
       : null;
 
+  const tags = linkedDua?.deedTags ?? [];
+  const defaultTimeOfDay: AmalTimeOfDay = tags.includes('before_sleep')
+    ? 'before_sleep'
+    : tags.includes('after_salah')
+      ? 'after_salah'
+      : 'morning';
+  const defaultRecurrence: 'daily' | 'fridays' = tags.includes('friday') ? 'fridays' : 'daily';
+
   const [titleBn, setTitleBn] = useState(linkedDua?.titleBn ?? '');
-  const [timeOfDay, setTimeOfDay] = useState<AmalTimeOfDay>('morning');
+  const [timeOfDay, setTimeOfDay] = useState<AmalTimeOfDay>(defaultTimeOfDay);
+  const [recurrence, setRecurrence] = useState<'daily' | 'fridays'>(defaultRecurrence);
   const [targetCountStr, setTargetCountStr] = useState(
     String(linkedDua?.prescribedCount ?? 1)
   );
   const [enableReminder, setEnableReminder] = useState(false);
-  const [reminderTime, setReminderTime] = useState('06:30');
+  const [reminderTime, setReminderTime] = useState(
+    defaultRecurrence === 'fridays' ? '10:30' : defaultTimeOfDay === 'before_sleep' ? '22:00' : '06:30'
+  );
 
   const handleSave = async () => {
     const cleanTitle = titleBn.trim();
@@ -51,7 +62,7 @@ export default function AddOrEditAmalScreen() {
       titleBn: cleanTitle,
       timeOfDay,
       reminderTimeHhmm: enableReminder ? reminderTime.trim() || '06:30' : null,
-      recurrence: 'daily',
+      recurrence,
       targetCount: countNum,
       isSunnahPrescribed: Boolean(linkedDua?.prescribedCount && countNum === linkedDua.prescribedCount),
     });
@@ -112,6 +123,45 @@ export default function AddOrEditAmalScreen() {
                     ]}
                   >
                     {t.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Text style={[styles.label, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+            পুনরাবৃত্তি
+          </Text>
+          <View style={styles.chipWrap}>
+            {(
+              [
+                { key: 'daily', label: 'প্রতিদিন' },
+                { key: 'fridays', label: 'প্রতি শুক্রবার (জুমা)' },
+              ] as const
+            ).map((r) => {
+              const active = recurrence === r.key;
+              return (
+                <Pressable
+                  key={r.key}
+                  onPress={() => setRecurrence(r.key)}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: active ? theme.primary : theme.background,
+                      borderColor: active ? theme.primary : theme.border,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.chipText,
+                      {
+                        color: active ? theme.primaryForeground : theme.textPrimary,
+                        fontFamily: FONT_FAMILIES.bengaliMedium,
+                      },
+                    ]}
+                  >
+                    {r.label}
                   </Text>
                 </Pressable>
               );

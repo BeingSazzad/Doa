@@ -33,6 +33,21 @@ export async function initNativeSqliteSnapshot(): Promise<DatabaseSnapshot> {
   activeDb = db;
   await db.execAsync(SQL_CREATE_TABLES);
 
+  // Additive non-destructive column migrations for existing v1 Android installs
+  const duaCols = await db.getAllAsync<{ name: string }>('PRAGMA table_info(duas)');
+  const duaColNames = new Set(duaCols.map((c) => c.name));
+  const additiveMigrations: [string, string][] = [
+    ['content_type', "ALTER TABLE duas ADD COLUMN content_type TEXT NOT NULL DEFAULT 'dua'"],
+    ['how_to_bn', 'ALTER TABLE duas ADD COLUMN how_to_bn TEXT'],
+    ['deed_tags_json', "ALTER TABLE duas ADD COLUMN deed_tags_json TEXT NOT NULL DEFAULT '[]'"],
+    ['related_content_ids_json', "ALTER TABLE duas ADD COLUMN related_content_ids_json TEXT NOT NULL DEFAULT '[]'"],
+  ];
+  for (const [colName, sql] of additiveMigrations) {
+    if (!duaColNames.has(colName)) {
+      await db.execAsync(sql);
+    }
+  }
+
   const existingMigration = await db.getFirstAsync<{ version: number }>(
     'SELECT version FROM schema_migrations WHERE version = ?',
     [SCHEMA_VERSION]
@@ -288,13 +303,44 @@ async function seedCanonicalTablesSqlite(db: SQLite.SQLiteDatabase): Promise<voi
 
     for (const d of DUAS) {
       await db.runAsync(
-        `INSERT OR REPLACE INTO duas (
+        `INSERT INTO duas (
           id, slug, title_bn, title_en, arabic_text, arabic_normalized, pronunciation_bn,
           meaning_bn, search_keywords_json, category_ids_json, interest_ids_json, context_bn,
           prescribed_timing_bn, prescribed_count, prescribed_count_note_bn, virtues_bn,
           conditions_bn, scholarly_note_bn, evidence_ids_json, audio_id, is_quranic, is_daily_amal,
+          content_type, how_to_bn, deed_tags_json, related_content_ids_json,
           review_status, is_demo_dataset, content_version, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+          slug = excluded.slug,
+          title_bn = excluded.title_bn,
+          title_en = excluded.title_en,
+          arabic_text = excluded.arabic_text,
+          arabic_normalized = excluded.arabic_normalized,
+          pronunciation_bn = excluded.pronunciation_bn,
+          meaning_bn = excluded.meaning_bn,
+          search_keywords_json = excluded.search_keywords_json,
+          category_ids_json = excluded.category_ids_json,
+          interest_ids_json = excluded.interest_ids_json,
+          context_bn = excluded.context_bn,
+          prescribed_timing_bn = excluded.prescribed_timing_bn,
+          prescribed_count = excluded.prescribed_count,
+          prescribed_count_note_bn = excluded.prescribed_count_note_bn,
+          virtues_bn = excluded.virtues_bn,
+          conditions_bn = excluded.conditions_bn,
+          scholarly_note_bn = excluded.scholarly_note_bn,
+          evidence_ids_json = excluded.evidence_ids_json,
+          audio_id = excluded.audio_id,
+          is_quranic = excluded.is_quranic,
+          is_daily_amal = excluded.is_daily_amal,
+          content_type = excluded.content_type,
+          how_to_bn = excluded.how_to_bn,
+          deed_tags_json = excluded.deed_tags_json,
+          related_content_ids_json = excluded.related_content_ids_json,
+          review_status = excluded.review_status,
+          is_demo_dataset = excluded.is_demo_dataset,
+          content_version = excluded.content_version,
+          updated_at = excluded.updated_at`,
         [
           d.id,
           d.slug,
@@ -318,6 +364,10 @@ async function seedCanonicalTablesSqlite(db: SQLite.SQLiteDatabase): Promise<voi
           d.audioId,
           d.isQuranic ? 1 : 0,
           d.isDailyAmal ? 1 : 0,
+          d.contentType ?? 'dua',
+          d.howToBn ?? null,
+          JSON.stringify(d.deedTags ?? []),
+          JSON.stringify(d.relatedContentIds ?? []),
           d.reviewStatus,
           d.isDemoDataset ? 1 : 0,
           d.contentVersion,
@@ -329,10 +379,19 @@ async function seedCanonicalTablesSqlite(db: SQLite.SQLiteDatabase): Promise<voi
 
     for (const a of AUDIO_ASSETS) {
       await db.runAsync(
-        `INSERT OR REPLACE INTO audio_assets (
+        `INSERT INTO audio_assets (
           id, dua_id, reciter_name_bn, remote_url, bundled_asset_key, duration_ms,
           license_note, is_verified_recording, checksum
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+          dua_id = excluded.dua_id,
+          reciter_name_bn = excluded.reciter_name_bn,
+          remote_url = excluded.remote_url,
+          bundled_asset_key = excluded.bundled_asset_key,
+          duration_ms = excluded.duration_ms,
+          license_note = excluded.license_note,
+          is_verified_recording = excluded.is_verified_recording,
+          checksum = excluded.checksum`,
         [
           a.id,
           a.duaId,
@@ -349,12 +408,31 @@ async function seedCanonicalTablesSqlite(db: SQLite.SQLiteDatabase): Promise<voi
 
     for (const f of FASTING_RULES) {
       await db.runAsync(
-        `INSERT OR REPLACE INTO fasting_rules (
+        `INSERT INTO fasting_rules (
           id, slug, title_bn, rule_type, hijri_month, hijri_days_json, weekdays_json,
           recommended_day_count, consecutive_requirement, classification_bn, eligible_audience_bn,
           conditions_bn, restrictions_bn, virtues_bn, scholarly_note_bn, evidence_ids_json,
           related_dua_ids_json, review_status, is_demo_dataset
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+          slug = excluded.slug,
+          title_bn = excluded.title_bn,
+          rule_type = excluded.rule_type,
+          hijri_month = excluded.hijri_month,
+          hijri_days_json = excluded.hijri_days_json,
+          weekdays_json = excluded.weekdays_json,
+          recommended_day_count = excluded.recommended_day_count,
+          consecutive_requirement = excluded.consecutive_requirement,
+          classification_bn = excluded.classification_bn,
+          eligible_audience_bn = excluded.eligible_audience_bn,
+          conditions_bn = excluded.conditions_bn,
+          restrictions_bn = excluded.restrictions_bn,
+          virtues_bn = excluded.virtues_bn,
+          scholarly_note_bn = excluded.scholarly_note_bn,
+          evidence_ids_json = excluded.evidence_ids_json,
+          related_dua_ids_json = excluded.related_dua_ids_json,
+          review_status = excluded.review_status,
+          is_demo_dataset = excluded.is_demo_dataset`,
         [
           f.id,
           f.slug,

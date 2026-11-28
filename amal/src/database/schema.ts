@@ -1,4 +1,4 @@
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const SQL_CREATE_TABLES = `
 PRAGMA foreign_keys = ON;
@@ -74,6 +74,10 @@ CREATE TABLE IF NOT EXISTS duas (
   audio_id TEXT,
   is_quranic INTEGER NOT NULL DEFAULT 0,
   is_daily_amal INTEGER NOT NULL DEFAULT 0,
+  content_type TEXT NOT NULL DEFAULT 'dua',
+  how_to_bn TEXT,
+  deed_tags_json TEXT NOT NULL DEFAULT '[]',
+  related_content_ids_json TEXT NOT NULL DEFAULT '[]',
   review_status TEXT NOT NULL,
   is_demo_dataset INTEGER NOT NULL DEFAULT 1,
   content_version TEXT NOT NULL,

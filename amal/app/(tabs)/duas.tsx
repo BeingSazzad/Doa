@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { BookMarked, ChevronRight, Heart, Search } from 'lucide-react-native';
+import { BookMarked, ChevronRight, Heart, Search, Sparkles } from 'lucide-react-native';
 import { LIFESTYLE_PROFILES } from '../../src/content';
 import { getCategoriesWithCounts } from '../../src/repositories/AmalRepository';
 import { useAppStore } from '../../src/stores/useAppStore';
@@ -172,6 +172,15 @@ export default function DuaCategoriesScreen() {
           </>
         ) : (
           <View style={styles.section}>
+            <Pressable
+              onPress={() => router.push('/amal/virtuous')}
+              style={[styles.shortcutBtn, { backgroundColor: theme.surface, borderColor: theme.border, marginBottom: SPACING.xs }]}
+            >
+              <Sparkles size={17} color={theme.primary} />
+              <Text style={[styles.shortcutText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                ফজিলতপূর্ণ আমল সংগ্রহ দেখুন
+              </Text>
+            </Pressable>
             <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               {LIFESTYLE_PROFILES.map((prof, idx) => (
                 <Pressable

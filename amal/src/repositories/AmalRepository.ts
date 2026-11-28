@@ -2,23 +2,28 @@ import { isReviewStatusVisible, type ContentVisibilityMode } from '../content';
 import type {
   AudioAsset,
   Category,
+  DeedCollectionTag,
   Dua,
   Evidence,
   FastingRule,
   Interest,
   IslamicEvent,
 } from '../types/domain';
+import { getDatePartsInTimeZone } from '../utils/bengali';
+import { getBangladeshHijriDate } from '../utils/hijri';
 import { expandQueryTokens, normalizeSearchText, tokenMatchesHaystack } from '../utils/search';
 import type { DatabaseSnapshot } from '../database/AmalDatabase';
 
 export interface DuaSearchFilters {
   query?: string;
   categoryId?: string;
+  deedTag?: DeedCollectionTag;
   onlyQuranic?: boolean;
   onlyHadith?: boolean;
   onlyFavorites?: boolean;
   onlyWithAudio?: boolean;
   onlyDailyAmal?: boolean;
+  onlyVirtuousDeeds?: boolean;
 }
 
 export interface RankedDuaResult {
@@ -57,6 +62,8 @@ export function searchDuasRanked(
 
   for (const dua of getVisibleDuas(snapshot, mode)) {
     if (filters.categoryId && !dua.categoryIds.includes(filters.categoryId)) continue;
+    if (filters.deedTag && !(dua.deedTags ?? []).includes(filters.deedTag)) continue;
+    if (filters.onlyVirtuousDeeds && (dua.deedTags ?? []).length === 0) continue;
     if (filters.onlyQuranic && !dua.isQuranic) continue;
     if (filters.onlyHadith) {
       const hasHadith = dua.evidenceIds.some((evId) => evidenceMap.get(evId)?.sourceType === 'hadith');
@@ -81,6 +88,8 @@ export function searchDuasRanked(
       dua.arabicNormalized,
       dua.pronunciationBn,
       dua.meaningBn,
+      dua.howToBn ?? '',
+      dua.virtuesBn ?? '',
       dua.contextBn,
     ]
       .join(' ')
@@ -186,4 +195,83 @@ export function getCategoriesWithCounts(
 
 export function getAllInterests(snapshot: DatabaseSnapshot): Interest[] {
   return snapshot.interests;
+}
+
+export interface ContextualDeedsHighlight {
+  headingBn: string;
+  deeds: Dua[];
+}
+
+/**
+ * Selects up to 2 genuinely relevant verified virtuous deeds based on the user's
+ * current GMT+6 weekday, time of day, and Bangladesh Hijri calendar period.
+ */
+export function getContextualDeedsForTime(
+  snapshot: DatabaseSnapshot,
+  mode: ContentVisibilityMode = 'verified_demo',
+  now: Date = new Date()
+): ContextualDeedsHighlight | null {
+  const prefs = snapshot.userPreferences;
+  const parts = getDatePartsInTimeZone(now, prefs.timezone);
+  const isoDate = `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
+  const weekday = new Date(parts.year, parts.month - 1, parts.day, 12, 0, 0, 0).getDay();
+  const hour = parts.hour;
+  const hijri = getBangladeshHijriDate(isoDate, snapshot.calendarOverrides, prefs.country);
+
+  const visible = getVisibleDuas(snapshot, mode);
+  const byId = new Map(visible.map((d) => [d.id, d]));
+
+  // Friday morning/midday until Maghrib (~18:00): authentic Jumu'ah practices
+  if (weekday === 5 && hour < 18) {
+    const fridayDeeds = [
+      byId.get('amal-jumuah-early-bath'),
+      byId.get('amal-durud-salawat'),
+      byId.get('amal-jumuah-kahf'),
+    ].filter((d): d is Dua => Boolean(d));
+    if (fridayDeeds.length > 0) {
+      return { headingBn: 'জুমার দিনের আমল', deeds: fridayDeeds.slice(0, 2) };
+    }
+  }
+
+  // Ramadan / 1-10 Dhul Hijjah special period
+  if (hijri.month === 9 || (hijri.month === 12 && hijri.day <= 10)) {
+    const specialDeeds = [byId.get('amal-tahajjud-last-third'), byId.get('amal-quran-learn-teach-letter')].filter(
+      (d): d is Dua => Boolean(d)
+    );
+    if (specialDeeds.length > 0) {
+      return {
+        headingBn: hijri.month === 9 ? 'রমজানের বিশেষ আমল' : 'জিলহজের দশ দিনের আমল',
+        deeds: specialDeeds,
+      };
+    }
+  }
+
+  // Night / Before Sleep window (20:30 to 23:59)
+  if (hour >= 21) {
+    const sleepDeeds = [
+      byId.get('amal-sleep-baqarah-last-two'),
+      byId.get('dua-three-quls-protection'),
+    ].filter((d): d is Dua => Boolean(d));
+    if (sleepDeeds.length > 0) {
+      return { headingBn: 'রাতের ও ঘুমের আমল', deeds: sleepDeeds };
+    }
+  }
+
+  // Last third of night / early pre-Fajr (03:00 to 05:00)
+  if (hour >= 3 && hour < 5) {
+    const tahajjud = [byId.get('amal-tahajjud-last-third')].filter((d): d is Dua => Boolean(d));
+    if (tahajjud.length > 0) {
+      return { headingBn: 'শেষ রাতের আমল', deeds: tahajjud };
+    }
+  }
+
+  // Default concise daytime contextual opportunity (post-Salah / high-reward dhikr)
+  const dayDeeds = [
+    byId.get('amal-dhikr-heavy-scale'),
+    byId.get('amal-after-salah-istighfar-salam'),
+  ].filter((d): d is Dua => Boolean(d));
+  if (dayDeeds.length > 0) {
+    return { headingBn: 'আজকের ফজিলতপূর্ণ আমল', deeds: dayDeeds };
+  }
+  return null;
 }

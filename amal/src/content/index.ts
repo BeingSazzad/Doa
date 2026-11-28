@@ -6,7 +6,8 @@ import { FASTING_RULES } from './fastingRules';
 import { INTERESTS, LIFESTYLE_PROFILES, type LifestyleProfile } from './interests';
 import { ISLAMIC_EVENTS } from './islamicEvents';
 import { DuaSchema, EvidenceSchema, FastingRuleSchema } from './schemas';
-import type { ContentVersion, ReviewStatus } from '../types/domain';
+import { VIRTUOUS_DEEDS } from './virtuousDeeds';
+import type { ContentVersion, DeedCollectionTag, ReviewStatus } from '../types/domain';
 
 export type ContentVisibilityMode = 'strict_approved' | 'verified_demo';
 
@@ -65,6 +66,19 @@ export function validateSeedDataset(): void {
   }
 }
 
+export const DEED_COLLECTION_FILTERS: { key: DeedCollectionTag; labelBn: string }[] = [
+  { key: 'daily', labelBn: 'দৈনিক' },
+  { key: 'friday', labelBn: 'জুমার দিন' },
+  { key: 'salah', labelBn: 'নামাজ' },
+  { key: 'after_salah', labelBn: 'নামাজের পর' },
+  { key: 'dhikr', labelBn: 'জিকির' },
+  { key: 'before_sleep', labelBn: 'ঘুমের আগে' },
+  { key: 'quran', labelBn: 'কুরআন' },
+  { key: 'charity_social', labelBn: 'সদকা ও মানুষের উপকার' },
+  { key: 'special_time', labelBn: 'বিশেষ সময়' },
+  { key: 'ongoing_sadaqah', labelBn: 'সদকায়ে জারিয়া' },
+];
+
 export {
   AUDIO_ASSETS,
   CATEGORIES,
@@ -74,5 +88,6 @@ export {
   INTERESTS,
   ISLAMIC_EVENTS,
   LIFESTYLE_PROFILES,
+  VIRTUOUS_DEEDS,
 };
 export type { LifestyleProfile };

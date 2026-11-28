@@ -29,9 +29,18 @@ import {
 } from '../../src/repositories/AmalRepository';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { useAudioStore } from '../../src/stores/useAudioStore';
+import type { IslamicContentType } from '../../src/types/domain';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 import { toBengaliDigits } from '../../src/utils/bengali';
+
+const CONTENT_TYPE_LABELS: Record<IslamicContentType, string> = {
+  dua: 'দোয়া',
+  dhikr: 'জিকির',
+  action: 'আমল',
+  quran_amal: 'কুরআনের আমল',
+  social_deed: 'মানবিক আমল',
+};
 
 export default function DuaDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -73,6 +82,8 @@ export default function DuaDetailsScreen() {
   const favoriteRecord = snapshot.favorites.find((f) => f.duaId === dua.id);
   const isFav = Boolean(favoriteRecord);
   const isThisPlaying = currentDuaId === dua.id && isPlaying;
+  const contentType: IslamicContentType = dua.contentType ?? 'dua';
+  const isRecitation = Boolean(dua.arabicText && dua.arabicText.trim().length > 0);
 
   const shortSourceStr = primaryEv
     ? primaryEv.sourceType === 'quran'
@@ -80,9 +91,18 @@ export default function DuaDetailsScreen() {
       : `${primaryEv.sourceName}${primaryEv.hadithNumber ? `, হাদীস: ${toBengaliDigits(primaryEv.hadithNumber)}` : ''}`
     : '';
 
-  const relatedDuas = getVisibleDuas(snapshot, contentMode)
-    .filter((d) => d.id !== dua.id && d.categoryIds.some((c) => dua.categoryIds.includes(c)))
-    .slice(0, 3);
+  const allVisible = getVisibleDuas(snapshot, contentMode);
+  const explicitRelated = (dua.relatedContentIds ?? [])
+    .map((rid) => allVisible.find((d) => d.id === rid))
+    .filter((d): d is NonNullable<typeof d> => Boolean(d))
+    .filter((d) => d.id !== dua.id);
+  const fallbackRelated = allVisible.filter(
+    (d) =>
+      d.id !== dua.id &&
+      !explicitRelated.some((e) => e.id === d.id) &&
+      d.categoryIds.some((c) => dua.categoryIds.includes(c))
+  );
+  const relatedDuas = [...explicitRelated, ...fallbackRelated].slice(0, 3);
 
   const hasEstablishedSchedule = Boolean(dua.prescribedTimingBn || dua.prescribedCount);
   const hasSecondaryContent = Boolean(
@@ -95,23 +115,34 @@ export default function DuaDetailsScreen() {
   );
 
   const handleCopy = async () => {
-    const text = `${dua.titleBn}\n\n${dua.arabicText}\n\nউচ্চারণ: ${dua.pronunciationBn}\nঅর্থ: ${dua.meaningBn}`;
-    await Clipboard.setStringAsync(text);
+    const parts = [
+      dua.titleBn,
+      isRecitation ? dua.arabicText : '',
+      isRecitation && dua.pronunciationBn ? `উচ্চারণ: ${dua.pronunciationBn}` : '',
+      `ব্যাখ্যা/অর্থ: ${dua.meaningBn}`,
+      dua.howToBn ? `কীভাবে করবেন:\n${dua.howToBn}` : '',
+    ].filter(Boolean);
+    await Clipboard.setStringAsync(parts.join('\n\n'));
     setCopiedNotice(true);
     setTimeout(() => setCopiedNotice(false), 2000);
   };
 
   const handleShare = async () => {
     const refUrl = evidences[0]?.sourceUrl ?? '';
-    await Share.share({
-      message: `${dua.titleBn}\n\n${dua.arabicText}\n\nঅর্থ: ${dua.meaningBn}\n\nউৎস: ${refUrl}`,
-    });
+    const parts = [
+      dua.titleBn,
+      isRecitation ? dua.arabicText : '',
+      dua.meaningBn,
+      dua.virtuesBn ? `ফজিলত: ${dua.virtuesBn}` : '',
+      refUrl ? `উৎস: ${refUrl}` : '',
+    ].filter(Boolean);
+    await Share.share({ message: parts.join('\n\n') });
   };
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <ScreenHeader
-        title="দোয়ার বিস্তারিত"
+        title={isRecitation ? 'দোয়ার বিস্তারিত' : 'আমলের বিস্তারিত'}
         rightAction={
           <View style={styles.headerActionsRow}>
             <Pressable
@@ -137,69 +168,120 @@ export default function DuaDetailsScreen() {
       />
 
       <ScrollView contentContainerStyle={styles.scroll}>
-        {/* 1. Primary Category Tag + Dua Title */}
+        {/* 1. Primary Category/Type Tag + Title */}
         <View style={styles.titleBlock}>
-          {primaryCategory ? (
-            <View style={[styles.categoryChip, { backgroundColor: theme.surfaceSubtle }]}>
-              <Text style={[styles.categoryChipText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                {primaryCategory.nameBn}
-              </Text>
-            </View>
-          ) : null}
+          <View style={[styles.categoryChip, { backgroundColor: theme.surfaceSubtle }]}>
+            <Text style={[styles.categoryChipText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+              {primaryCategory ? `${primaryCategory.nameBn} • ` : ''}
+              {CONTENT_TYPE_LABELS[contentType]}
+            </Text>
+          </View>
           <Text style={[styles.title, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
             {dua.titleBn}
           </Text>
         </View>
 
-        {/* 2. Original Arabic */}
-        <ArabicVerseBlock arabicText={dua.arabicText} />
+        {isRecitation ? (
+          <>
+            {/* 2. Original Arabic */}
+            <ArabicVerseBlock arabicText={dua.arabicText} />
 
-        {/* 5. Audio Playback (directly accessible when verified audio exists) */}
-        {audioAsset ? (
-          <Pressable
-            onPress={() => void playDua(dua, audioAsset, downloaded)}
-            style={({ pressed }) => [
-              styles.audioBtn,
-              { backgroundColor: theme.primary, opacity: pressed ? 0.9 : 1 },
-            ]}
-            accessibilityRole="button"
-          >
-            {isThisPlaying ? (
-              <Pause size={17} color={theme.primaryForeground} />
-            ) : (
-              <Play size={17} color={theme.primaryForeground} />
-            )}
-            <Text style={[styles.audioBtnText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-              {isThisPlaying ? 'তেলাওয়াত বিরতি দিন' : `আরবি তেলাওয়াত শুনুন (${audioAsset.reciterNameBn})`}
-            </Text>
-          </Pressable>
-        ) : null}
+            {/* 5. Audio Playback (only when verified recording exists) */}
+            {audioAsset ? (
+              <Pressable
+                onPress={() => void playDua(dua, audioAsset, downloaded)}
+                style={({ pressed }) => [
+                  styles.audioBtn,
+                  { backgroundColor: theme.primary, opacity: pressed ? 0.9 : 1 },
+                ]}
+                accessibilityRole="button"
+              >
+                {isThisPlaying ? (
+                  <Pause size={17} color={theme.primaryForeground} />
+                ) : (
+                  <Play size={17} color={theme.primaryForeground} />
+                )}
+                <Text style={[styles.audioBtnText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                  {isThisPlaying ? 'তেলাওয়াত বিরতি দিন' : `আরবি তেলাওয়াত শুনুন (${audioAsset.reciterNameBn})`}
+                </Text>
+              </Pressable>
+            ) : null}
 
-        {/* 3. Bengali Pronunciation */}
-        <View style={[styles.sectionBlock, { borderBottomColor: theme.border }]}>
-          <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-            বাংলা উচ্চারণ
-          </Text>
-          <Text style={[styles.bodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-            {dua.pronunciationBn}
-          </Text>
-        </View>
+            {/* 3. Bengali Pronunciation */}
+            {dua.pronunciationBn ? (
+              <View style={[styles.sectionBlock, { borderBottomColor: theme.border }]}>
+                <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                  বাংলা উচ্চারণ
+                </Text>
+                <Text style={[styles.bodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                  {dua.pronunciationBn}
+                </Text>
+              </View>
+            ) : null}
 
-        {/* 4. Bengali Meaning */}
-        <View style={[styles.sectionBlock, { borderBottomColor: theme.border }]}>
-          <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-            বাংলা অর্থ
-          </Text>
-          <Text style={[styles.bodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-            {dua.meaningBn}
-          </Text>
-        </View>
+            {/* 4. Bengali Meaning */}
+            <View style={[styles.sectionBlock, { borderBottomColor: theme.border }]}>
+              <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                বাংলা অর্থ
+              </Text>
+              <Text style={[styles.bodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                {dua.meaningBn}
+              </Text>
+            </View>
 
-        {/* 6. When and How Often to Recite (ONLY shown if established in Quran/Sunnah) */}
+            {/* Optional Action Instructions if also a structured amal */}
+            {dua.howToBn ? (
+              <View style={[styles.sectionBlock, { borderBottomColor: theme.border }]}>
+                <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                  কীভাবে করবেন?
+                </Text>
+                <Text style={[styles.bodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                  {dua.howToBn}
+                </Text>
+              </View>
+            ) : null}
+          </>
+        ) : (
+          <>
+            {/* Action-Based / Social Virtuous Deed Hierarchy */}
+            <View style={[styles.sectionBlock, { borderBottomColor: theme.border }]}>
+              <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                সংক্ষিপ্ত বিবরণ
+              </Text>
+              <Text style={[styles.bodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                {dua.meaningBn}
+              </Text>
+            </View>
+
+            {dua.virtuesBn ? (
+              <View style={[styles.scheduleRow, { backgroundColor: theme.surfaceSubtle, borderColor: theme.border }]}>
+                <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                  প্রমাণিত ফজিলত
+                </Text>
+                <Text style={[styles.bodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                  {dua.virtuesBn}
+                </Text>
+              </View>
+            ) : null}
+
+            {dua.howToBn ? (
+              <View style={[styles.sectionBlock, { borderBottomColor: theme.border }]}>
+                <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                  কীভাবে করবেন?
+                </Text>
+                <Text style={[styles.bodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                  {dua.howToBn}
+                </Text>
+              </View>
+            ) : null}
+          </>
+        )}
+
+        {/* 6. When and How Often to Recite / Perform (ONLY shown if established in Quran/Sunnah) */}
         {hasEstablishedSchedule ? (
           <View style={[styles.scheduleRow, { backgroundColor: theme.surfaceSubtle, borderColor: theme.border }]}>
             <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-              কখন ও কতবার পড়বেন?
+              {isRecitation ? 'কখন ও কতবার পড়বেন?' : 'কখন করবেন?'}
             </Text>
             {dua.prescribedTimingBn ? (
               <Text style={[styles.metaText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
@@ -215,11 +297,23 @@ export default function DuaDetailsScreen() {
           </View>
         ) : null}
 
+        {/* Relevant Conditions directly visible for action-based deeds */}
+        {!isRecitation && dua.conditionsBn ? (
+          <View style={[styles.sectionBlock, { borderBottomColor: theme.border }]}>
+            <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+              প্রাসঙ্গিক শর্ত
+            </Text>
+            <Text style={[styles.bodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+              {dua.conditionsBn}
+            </Text>
+          </View>
+        ) : null}
+
         {/* 7. Authentic Source Reference */}
         {shortSourceStr ? (
           <View style={[styles.sectionBlock, { borderBottomColor: theme.border }]}>
             <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-              উৎস
+              {isRecitation ? 'উৎস' : 'মূল দলীল'}
             </Text>
             <Text style={[styles.metaText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
               {shortSourceStr}
@@ -245,19 +339,31 @@ export default function DuaDetailsScreen() {
             </Text>
           </Pressable>
 
-          <Pressable
-            onPress={() => void handleCopy()}
-            style={[styles.actionBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
-          >
-            {copiedNotice ? (
-              <Check size={16} color={theme.success} />
-            ) : (
-              <Copy size={16} color={theme.primary} />
-            )}
-            <Text style={[styles.actionBtnText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-              {copiedNotice ? 'কপি হয়েছে' : 'কপি'}
-            </Text>
-          </Pressable>
+          {isRecitation ? (
+            <Pressable
+              onPress={() => void handleCopy()}
+              style={[styles.actionBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
+            >
+              {copiedNotice ? (
+                <Check size={16} color={theme.success} />
+              ) : (
+                <Copy size={16} color={theme.primary} />
+              )}
+              <Text style={[styles.actionBtnText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                {copiedNotice ? 'কপি হয়েছে' : 'কপি'}
+              </Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              onPress={() => router.push({ pathname: '/amal/edit', params: { duaId: dua.id } })}
+              style={[styles.actionBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
+            >
+              <PlusCircle size={16} color={theme.primary} />
+              <Text style={[styles.actionBtnText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                আমলে যোগ
+              </Text>
+            </Pressable>
+          )}
 
           <Pressable
             onPress={() => void handleShare()}

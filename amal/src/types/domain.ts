@@ -53,18 +53,37 @@ export interface Interest {
   descriptionBn: string;
 }
 
+export type IslamicContentType = 'dua' | 'dhikr' | 'action' | 'quran_amal' | 'social_deed';
+
+export type DeedCollectionTag =
+  | 'daily'
+  | 'friday'
+  | 'salah'
+  | 'after_salah'
+  | 'dhikr'
+  | 'before_sleep'
+  | 'quran'
+  | 'fasting'
+  | 'charity_social'
+  | 'special_time'
+  | 'ongoing_sadaqah';
+
 export interface Dua {
   id: string;
   slug: string;
+  contentType?: IslamicContentType;
   titleBn: string;
   titleEn: string;
   arabicText: string;
   arabicNormalized: string;
   pronunciationBn: string;
   meaningBn: string;
+  howToBn?: string | null;
   searchKeywords: string[];
   categoryIds: string[];
   interestIds: string[];
+  deedTags?: DeedCollectionTag[];
+  relatedContentIds?: string[];
   contextBn: string;
   prescribedTimingBn: string | null;
   prescribedCount: number | null;

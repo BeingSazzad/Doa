@@ -13,6 +13,7 @@ import {
 import { DuaListItem } from '../../src/components/DuaListItem';
 import { NoticeBanner } from '../../src/components/NoticeBanner';
 import {
+  getContextualDeedsForTime,
   getPersonalizedDuas,
   getVisibleDuas,
   getVisibleFastingRules,
@@ -114,6 +115,7 @@ export default function HomeScreen() {
   } = derived;
 
   const prayer = calculatePrayerTimesForLocation(prefs, nowTick);
+  const contextualHighlight = snapshot ? getContextualDeedsForTime(snapshot, contentMode, nowTick) : null;
   const fiveSlots = [
     { name: 'ফজর', time: prayer.fajr },
     { name: 'যোহর', time: prayer.dhuhr },
@@ -390,6 +392,33 @@ export default function HomeScreen() {
             ))}
           </View>
         </View>
+
+        {/* Contextual Virtuous Deeds Entry (Omits automatically if none applicable) */}
+        {contextualHighlight ? (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                {contextualHighlight.headingBn}
+              </Text>
+              <Pressable onPress={() => router.push('/amal/virtuous')} style={styles.seeAllBtn}>
+                <Text style={[styles.seeAllText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                  সব আমল
+                </Text>
+                <ChevronRight size={15} color={theme.primary} />
+              </Pressable>
+            </View>
+            <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+              {contextualHighlight.deeds.map((deed, idx) => (
+                <DuaListItem
+                  key={deed.id}
+                  dua={deed}
+                  onPress={() => router.push(`/duas/${deed.id}`)}
+                  showDivider={idx < contextualHighlight.deeds.length - 1}
+                />
+              ))}
+            </View>
+          </View>
+        ) : null}
       </View>
     </ScrollView>
   );

@@ -370,19 +370,29 @@ export async function syncAllNotificationsWithOS(
       if (Number.isNaN(hh) || Number.isNaN(mm)) continue;
 
       try {
+        const trigger =
+          routine.recurrence === 'fridays'
+            ? {
+                type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+                weekday: 6, // Friday (1=Sunday .. 7=Saturday)
+                hour: hh,
+                minute: mm,
+                channelId: 'amal-reminders',
+              }
+            : {
+                type: Notifications.SchedulableTriggerInputTypes.DAILY,
+                hour: hh,
+                minute: mm,
+                channelId: 'amal-reminders',
+              };
         const osId = await Notifications.scheduleNotificationAsync({
           content: {
-            title: 'দৈনিক আমল স্মরণ',
+            title: routine.recurrence === 'fridays' ? 'জুমার দিনের আমল স্মরণ' : 'দৈনিক আমল স্মরণ',
             body: `${routine.titleBn} — আপনার নির্ধারিত আমলটি দেখে নিন।`,
             data: { route: '/(tabs)/amal', routineId: routine.id },
             sound: true,
           },
-          trigger: {
-            type: Notifications.SchedulableTriggerInputTypes.DAILY,
-            hour: hh,
-            minute: mm,
-            channelId: 'amal-reminders',
-          },
+          trigger,
         });
         newRecords.push({
           id: `notif-amal-${routine.id}`,

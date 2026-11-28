@@ -129,17 +129,17 @@ export default function MyAmalScreen() {
           </Pressable>
 
           <Pressable
-            onPress={() => router.push('/amal/edit')}
+            onPress={() => router.push('/amal/virtuous')}
             style={[styles.bentoCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
           >
             <View style={[styles.bentoIcon, { backgroundColor: theme.surfaceSubtle }]}>
-              <Plus size={18} color={theme.primary} />
+              <CheckCircle2 size={18} color={theme.primary} />
             </View>
             <Text style={[styles.bentoTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-              রুটিন যোগ করুন
+              ফজিলতপূর্ণ আমল
             </Text>
             <Text style={[styles.bentoMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-              নিজস্ব আমল ও লক্ষ্য
+              জুমার দিন, জিকির ও সদকা
             </Text>
           </Pressable>
         </View>
@@ -200,6 +200,7 @@ export default function MyAmalScreen() {
                     </Text>
                     <Text style={[styles.routineMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
                       {TIME_LABELS[routine.timeOfDay] ?? routine.timeOfDay} •{' '}
+                      {routine.recurrence === 'fridays' ? 'প্রতি জুমা • ' : ''}
                       {toBengaliDigits(currentCount)} / {toBengaliDigits(routine.targetCount)} •{' '}
                       {routine.isSunnahPrescribed ? 'সুন্নাহ নির্ধারিত' : 'ব্যক্তিগত লক্ষ্য'}
                       {routine.reminderTimeHhmm ? ` • ${routine.reminderTimeHhmm}` : ''}

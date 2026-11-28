@@ -7,14 +7,16 @@ import { EmptyState } from '../../src/components/EmptyState';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { searchDuasRanked } from '../../src/repositories/AmalRepository';
 import { useAppStore } from '../../src/stores/useAppStore';
+import type { IslamicContentType } from '../../src/types/domain';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 import { toBengaliDigits } from '../../src/utils/bengali';
 
-type FilterChipKey = 'all' | 'quranic' | 'hadith' | 'favorites' | 'audio' | 'daily_amal';
+type FilterChipKey = 'all' | 'virtuous' | 'quranic' | 'hadith' | 'favorites' | 'audio' | 'daily_amal';
 
 const FILTERS: { key: FilterChipKey; label: string }[] = [
   { key: 'all', label: 'সব' },
+  { key: 'virtuous', label: 'ফজিলতপূর্ণ আমল' },
   { key: 'quranic', label: 'কুরআনিক' },
   { key: 'hadith', label: 'হাদীস' },
   { key: 'favorites', label: 'প্রিয়' },
@@ -22,12 +24,21 @@ const FILTERS: { key: FilterChipKey; label: string }[] = [
   { key: 'daily_amal', label: 'দৈনিক আমল' },
 ];
 
+const TYPE_LABELS_BN: Record<IslamicContentType, string> = {
+  dua: 'দোয়া',
+  dhikr: 'জিকির',
+  action: 'আমল',
+  quran_amal: 'কুরআনের আমল',
+  social_deed: 'মানবিক আমল',
+};
+
 const EXAMPLE_QUERIES = [
   'আমার টেনশন হচ্ছে',
+  'জুমার দিনের আমল',
+  'বেশি সওয়াবের আমল',
+  'ঘুমানোর আগের আমল',
+  'সদকায়ে জারিয়া',
   'kaj easy howar doa',
-  'মাথা ব্যথা করছে',
-  'নেক স্ত্রী পাওয়ার দোয়া',
-  'মৃত বাবার জন্য দোয়া',
 ];
 
 export default function DuaSearchScreen() {
@@ -45,6 +56,7 @@ export default function DuaSearchScreen() {
       snapshot,
       {
         query,
+        onlyVirtuousDeeds: filter === 'virtuous',
         onlyQuranic: filter === 'quranic',
         onlyHadith: filter === 'hadith',
         onlyFavorites: filter === 'favorites',
@@ -160,10 +172,8 @@ export default function DuaSearchScreen() {
                 dua={dua}
                 badgeLabel={
                   query.trim().length > 0
-                    ? matchKind === 'sunnah_direct'
-                      ? 'প্রত্যক্ষ সুন্নাহ/কুরআন'
-                      : 'প্রাসঙ্গিক দোয়া'
-                    : undefined
+                    ? `${TYPE_LABELS_BN[dua.contentType ?? 'dua']} • ${matchKind === 'sunnah_direct' ? 'সুন্নাহ' : 'প্রাসঙ্গিক'}`
+                    : TYPE_LABELS_BN[dua.contentType ?? 'dua']
                 }
                 onPress={() => router.push(`/duas/${dua.id}`)}
                 showDivider={idx < results.length - 1}
