@@ -290,6 +290,8 @@ export default function FastingScreen() {
                       </Pressable>
 
                       <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={isSaved ? 'পরিকল্পনায় রয়েছে' : 'রোজার পরিকল্পনায় যোগ করুন'}
                         onPress={() => {
                           if (isSaved) {
                             setActiveTab('plan');
@@ -304,29 +306,19 @@ export default function FastingScreen() {
                             });
                           }
                         }}
-                        style={[
+                        style={({ pressed }) => [
                           styles.planBtn,
                           {
                             backgroundColor: isSaved ? theme.surfaceSubtle : theme.primary,
+                            opacity: pressed ? 0.8 : 1,
                           },
                         ]}
                       >
                         {isSaved ? (
-                          <CheckCircle2 size={15} color={theme.primary} />
+                          <CheckCircle2 size={20} color={theme.primary} />
                         ) : (
-                          <Plus size={15} color={theme.primaryForeground} />
+                          <Plus size={20} color={theme.primaryForeground} />
                         )}
-                        <Text
-                          style={[
-                            styles.planBtnText,
-                            {
-                              color: isSaved ? theme.primary : theme.primaryForeground,
-                              fontFamily: FONT_FAMILIES.bengaliSemiBold,
-                            },
-                          ]}
-                        >
-                          {isSaved ? 'পরিকল্পিত' : 'যোগ'}
-                        </Text>
                       </Pressable>
                     </View>
                   );
@@ -662,14 +654,12 @@ const styles = StyleSheet.create({
   fastTitle: { fontSize: 15, lineHeight: 22 },
   fastMeta: { fontSize: 13, lineHeight: 18 },
   planBtn: {
-    minHeight: 38,
-    paddingHorizontal: 12,
+    width: 42,
+    height: 42,
     borderRadius: RADII.full,
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'center',
   },
-  planBtnText: { fontSize: 13, lineHeight: 18 },
   planCard: { padding: SPACING.lg, gap: SPACING.sm },
   planTop: { flexDirection: 'row', justifyContent: 'space-between' },
   planActionsRow: { flexDirection: 'row', gap: 8, marginTop: 4 },

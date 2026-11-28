@@ -36,7 +36,7 @@ export default function CategoryDuasScreen() {
             onAction={() => router.push('/duas/search')}
           />
         ) : (
-          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
             {duas.map((dua, idx) => (
               <DuaListItem
                 key={dua.id}
@@ -54,6 +54,6 @@ export default function CategoryDuasScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: SPACING.lg, paddingBottom: 32 },
-  listPanel: { borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
+  scroll: { paddingTop: SPACING.md, paddingBottom: 32 },
+  listPanel: { borderTopWidth: 1, borderBottomWidth: 1 },
 });

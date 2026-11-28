@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 export interface ThemePalette {
   mode: 'light' | 'dark';
   background: string;
@@ -99,3 +101,6 @@ export const TYPOGRAPHY = {
   caption: { fontSize: 12, lineHeight: 17 },
   micro: { fontSize: 11, lineHeight: 16 },
 } as const;
+
+export const WEB_NO_OUTLINE =
+  Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as Record<string, unknown>) : {};

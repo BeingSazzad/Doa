@@ -8,7 +8,7 @@ import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { searchDuasRanked } from '../../src/repositories/AmalRepository';
 import { useAppStore } from '../../src/stores/useAppStore';
 import type { IslamicContentType } from '../../src/types/domain';
-import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
+import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING, WEB_NO_OUTLINE } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 import { toBengaliDigits } from '../../src/utils/bengali';
 
@@ -71,8 +71,8 @@ export default function DuaSearchScreen() {
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <ScreenHeader title="দোয়া অনুসন্ধান" />
 
-      <View style={[styles.searchArea, { borderBottomColor: theme.border }]}>
-        <View style={[styles.inputBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+      <View style={[styles.searchArea, { backgroundColor: theme.surface, borderBottomColor: theme.border }]}>
+        <View style={[styles.inputBox, { backgroundColor: theme.surfaceSubtle }]}>
           <Search size={18} color={theme.textSecondary} />
           <TextInput
             value={query}
@@ -82,6 +82,7 @@ export default function DuaSearchScreen() {
             autoFocus
             style={[
               styles.input,
+              WEB_NO_OUTLINE as never,
               { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular },
             ]}
           />
@@ -139,7 +140,7 @@ export default function DuaSearchScreen() {
                 <Pressable
                   key={q}
                   onPress={() => setQuery(q)}
-                  style={[styles.suggestionChip, { backgroundColor: theme.surface, borderColor: theme.border }]}
+                  style={[styles.suggestionChip, { backgroundColor: theme.surfaceSubtle }]}
                 >
                   <Text style={[styles.suggestionText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
                     {q}
@@ -165,7 +166,7 @@ export default function DuaSearchScreen() {
             }}
           />
         ) : (
-          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
             {results.map(({ dua, matchKind }, idx) => (
               <DuaListItem
                 key={dua.id}
@@ -188,12 +189,11 @@ export default function DuaSearchScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  searchArea: { padding: SPACING.lg, gap: SPACING.sm, borderBottomWidth: 1 },
+  searchArea: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md, gap: SPACING.sm, borderBottomWidth: 1 },
   inputBox: {
     minHeight: MIN_TOUCH_TARGET,
-    borderWidth: 1,
-    borderRadius: RADII.md,
-    paddingHorizontal: SPACING.md,
+    borderRadius: RADII.lg,
+    paddingHorizontal: SPACING.md + 2,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -201,18 +201,17 @@ const styles = StyleSheet.create({
   input: { flex: 1, fontSize: 14, paddingVertical: 8 },
   clearBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   filterRow: { gap: 8, paddingTop: 2 },
-  chip: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 6 },
-  chipText: { fontSize: 12, lineHeight: 19 },
-  scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 32 },
-  suggestionsWrap: { gap: 8 },
+  chip: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 13, paddingVertical: 6 },
+  chipText: { fontSize: 13, lineHeight: 18 },
+  scroll: { paddingTop: SPACING.md, gap: SPACING.md, paddingBottom: 32 },
+  suggestionsWrap: { gap: 8, paddingHorizontal: SPACING.lg },
   suggestionsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   suggestionChip: {
-    borderWidth: 1,
     borderRadius: 999,
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 7,
   },
-  suggestionText: { fontSize: 12, lineHeight: 18 },
-  countText: { fontSize: 12, lineHeight: 19 },
-  listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
+  suggestionText: { fontSize: 13, lineHeight: 18 },
+  countText: { fontSize: 13, lineHeight: 18, paddingHorizontal: SPACING.lg },
+  listPanel: { borderTopWidth: 1, borderBottomWidth: 1 },
 });

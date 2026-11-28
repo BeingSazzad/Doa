@@ -24,7 +24,7 @@ import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { getAudioAssetForDua, getVisibleDuas } from '../../src/repositories/AmalRepository';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { useAudioStore } from '../../src/stores/useAudioStore';
-import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
+import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING, WEB_NO_OUTLINE } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 import { toBengaliDigits } from '../../src/utils/bengali';
 
@@ -110,6 +110,7 @@ export default function FavoritesScreen() {
               placeholderTextColor={theme.textMuted}
               style={[
                 styles.createInput,
+                WEB_NO_OUTLINE as never,
                 {
                   backgroundColor: theme.background,
                   borderColor: theme.border,
@@ -219,14 +220,18 @@ export default function FavoritesScreen() {
         ) : null}
 
         {/* Search Favorites */}
-        <View style={[styles.searchBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <View style={[styles.searchBox, { backgroundColor: theme.surfaceSubtle }]}>
           <Search size={16} color={theme.textSecondary} />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="প্রিয় দোয়ার মধ্যে খুঁজুন..."
             placeholderTextColor={theme.textMuted}
-            style={[styles.searchInput, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}
+            style={[
+              styles.searchInput,
+              WEB_NO_OUTLINE as never,
+              { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular },
+            ]}
           />
         </View>
 
@@ -238,7 +243,7 @@ export default function FavoritesScreen() {
             onAction={() => router.push('/(tabs)/duas')}
           />
         ) : (
-          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
             {items.map(({ fav, dua }, idx) => {
               const asset = getAudioAssetForDua(snapshot, dua);
               const dl = snapshot.audioDownloads.find((d) => d.audioId === asset?.id);
@@ -384,15 +389,14 @@ const styles = StyleSheet.create({
   manageColText: { fontSize: 12, lineHeight: 19 },
   searchBox: {
     minHeight: MIN_TOUCH_TARGET,
-    borderWidth: 1,
-    borderRadius: RADII.md,
-    paddingHorizontal: SPACING.md,
+    borderRadius: RADII.lg,
+    paddingHorizontal: SPACING.md + 2,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
   searchInput: { flex: 1, fontSize: 14 },
-  listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
+  listPanel: { marginHorizontal: -SPACING.lg, borderTopWidth: 1, borderBottomWidth: 1 },
   itemRow: { padding: SPACING.md, gap: 8 },
   itemBody: { gap: 2 },
   itemTitle: { fontSize: 15, lineHeight: 24 },

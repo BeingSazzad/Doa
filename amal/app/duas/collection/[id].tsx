@@ -7,7 +7,7 @@ import { EmptyState } from '../../../src/components/EmptyState';
 import { ScreenHeader } from '../../../src/components/ScreenHeader';
 import { getVisibleDuas } from '../../../src/repositories/AmalRepository';
 import { useAppStore } from '../../../src/stores/useAppStore';
-import { FONT_FAMILIES, RADII, SPACING } from '../../../src/theme/tokens';
+import { FONT_FAMILIES, SPACING } from '../../../src/theme/tokens';
 import { useTheme } from '../../../src/theme/useTheme';
 
 export default function LifestyleCollectionScreen() {
@@ -48,7 +48,7 @@ export default function LifestyleCollectionScreen() {
             onAction={() => router.replace('/(tabs)/duas')}
           />
         ) : (
-          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
             {curatedDuas.map((dua, idx) => (
               <DuaListItem
                 key={dua.id}
@@ -66,7 +66,7 @@ export default function LifestyleCollectionScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 32 },
-  lead: { fontSize: 14, lineHeight: 22 },
-  listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
+  scroll: { paddingTop: SPACING.md, gap: SPACING.md, paddingBottom: 32 },
+  lead: { fontSize: 13, lineHeight: 20, paddingHorizontal: SPACING.lg },
+  listPanel: { borderTopWidth: 1, borderBottomWidth: 1 },
 });

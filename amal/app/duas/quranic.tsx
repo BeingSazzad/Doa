@@ -5,7 +5,7 @@ import { DuaListItem } from '../../src/components/DuaListItem';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { searchDuas } from '../../src/repositories/AmalRepository';
 import { useAppStore } from '../../src/stores/useAppStore';
-import { RADII, SPACING } from '../../src/theme/tokens';
+import { SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 import { toBengaliDigits } from '../../src/utils/bengali';
 
@@ -25,7 +25,7 @@ export default function QuranicDuasScreen() {
         subtitle={`${toBengaliDigits(quranicDuas.length)}টি কুরআনিক দোয়া`}
       />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
           {quranicDuas.map((dua, idx) => (
             <DuaListItem
               key={dua.id}
@@ -42,6 +42,6 @@ export default function QuranicDuasScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: SPACING.lg, paddingBottom: 28 },
-  listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
+  scroll: { paddingTop: SPACING.md, paddingBottom: 28 },
+  listPanel: { borderTopWidth: 1, borderBottomWidth: 1 },
 });

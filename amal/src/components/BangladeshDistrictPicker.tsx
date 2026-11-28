@@ -22,6 +22,7 @@ import {
   MIN_TOUCH_TARGET,
   RADII,
   SPACING,
+  WEB_NO_OUTLINE,
 } from '../theme/tokens';
 import { toBengaliDigits } from '../utils/bengali';
 
@@ -181,6 +182,7 @@ export function BangladeshDistrictPicker({
           placeholderTextColor={theme.textMuted}
           style={[
             styles.searchInput,
+            WEB_NO_OUTLINE as never,
             { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular },
           ]}
           accessibilityLabel="জেলা খুঁজুন"
