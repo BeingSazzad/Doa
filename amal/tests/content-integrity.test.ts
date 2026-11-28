@@ -1,4 +1,16 @@
-import { CATEGORIES, DUAS, EVIDENCES, FASTING_RULES, LIFESTYLE_PROFILES, isReviewStatusVisible, validateSeedDataset } from '../src/content';
+import {
+  ASMAUL_HUSNA_99,
+  CATEGORIES,
+  CURATED_COLLECTIONS,
+  DUAS,
+  EVIDENCES,
+  FASTING_RULES,
+  HIJRI_MONTH_GUIDES,
+  LIFESTYLE_PROFILES,
+  SALAH_GUIDES,
+  isReviewStatusVisible,
+  validateSeedDataset,
+} from '../src/content';
 import { amalDb } from '../src/database/AmalDatabase';
 import {
   getCategoriesWithCounts,
@@ -124,5 +136,32 @@ describe('Islamic Content Integrity & Review Gate', () => {
     const nightSleepDhaka = new Date('2026-12-01T22:15:00+06:00');
     const nightHighlight = getContextualDeedsForTime(snap, 'verified_demo', nightSleepDhaka);
     expect(nightHighlight?.headingBn).toBe('রাতের ও ঘুমের আমল');
+  });
+
+  test('validates Asmaul Husna 99 names, Salah & Hijri guides, and Curated Collections', () => {
+    const duaIdSet = new Set(DUAS.map((d) => d.id));
+    expect(ASMAUL_HUSNA_99).toHaveLength(99);
+    expect(new Set(ASMAUL_HUSNA_99.map((n) => n.number)).size).toBe(99);
+
+    expect(CURATED_COLLECTIONS).toHaveLength(12);
+    for (const col of CURATED_COLLECTIONS) {
+      expect(col.duaIds.length).toBeGreaterThanOrEqual(4);
+      for (const id of col.duaIds) {
+        expect(duaIdSet.has(id)).toBe(true);
+      }
+    }
+
+    expect(SALAH_GUIDES).toHaveLength(12);
+    for (const g of SALAH_GUIDES) {
+      for (const id of g.linkedDuaIds) {
+        expect(duaIdSet.has(id)).toBe(true);
+      }
+    }
+
+    expect(HIJRI_MONTH_GUIDES).toHaveLength(12);
+    expect(duaIdSet.has('dua-four-things-protection')).toBe(true);
+    expect(duaIdSet.has('dua-witr-qunoot')).toBe(true);
+    expect(duaIdSet.has('dua-istikhara')).toBe(true);
+    expect(duaIdSet.has('dua-durood-ibrahim')).toBe(true);
   });
 });

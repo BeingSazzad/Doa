@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { LIFESTYLE_PROFILES } from '../../../src/content';
+import { CURATED_COLLECTIONS, LIFESTYLE_PROFILES } from '../../../src/content';
 import { DuaListItem } from '../../../src/components/DuaListItem';
 import { EmptyState } from '../../../src/components/EmptyState';
 import { ScreenHeader } from '../../../src/components/ScreenHeader';
@@ -19,7 +19,9 @@ export default function LifestyleCollectionScreen() {
 
   if (!snapshot) return null;
 
-  const profile = LIFESTYLE_PROFILES.find((p) => p.id === id || p.slug === id);
+  const profile = [...CURATED_COLLECTIONS, ...LIFESTYLE_PROFILES].find(
+    (p) => p.id === id || p.slug === id
+  );
   const visible = getVisibleDuas(snapshot, contentMode);
   const duaMap = new Map(visible.map((d) => [d.id, d]));
 

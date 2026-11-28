@@ -533,6 +533,19 @@ export default function FastingScreen() {
                 </Pressable>
               ))}
             </View>
+
+            <Pressable
+              onPress={() => router.push('/guides/hijri-months' as never)}
+              accessibilityRole="button"
+              style={[styles.confirmBtn, { backgroundColor: theme.surface, borderColor: theme.border, marginTop: 0 }]}
+            >
+              <Text
+                numberOfLines={1}
+                style={[styles.confirmBtnText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
+              >
+                হিজরি ১২ মাসের আমল গাইড দেখুন
+              </Text>
+            </Pressable>
           </>
         ) : null}
 

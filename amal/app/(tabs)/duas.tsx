@@ -16,7 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react-native';
 import { EditorialBanner } from '../../src/components/EditorialBanner';
-import { LIFESTYLE_PROFILES } from '../../src/content';
+import { CURATED_COLLECTIONS, LIFESTYLE_PROFILES } from '../../src/content';
 import { getCategoriesWithCounts } from '../../src/repositories/AmalRepository';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { renderCategoryIcon } from '../../src/theme/categoryVisuals';
@@ -149,7 +149,7 @@ export default function DuaCategoriesScreen() {
                 },
               ]}
             >
-              আমার সংগ্রহ ({toBengaliDigits(LIFESTYLE_PROFILES.length)})
+              আমার সংগ্রহ ({toBengaliDigits(CURATED_COLLECTIONS.length + LIFESTYLE_PROFILES.length)})
             </Text>
           </Pressable>
         </View>
@@ -163,7 +163,10 @@ export default function DuaCategoriesScreen() {
                 style={[styles.shortcutBtn, { backgroundColor: theme.surfaceSubtle }]}
               >
                 <BookMarked size={18} color={theme.primary} />
-                <Text style={[styles.shortcutText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.shortcutText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
+                >
                   কুরআনিক দোয়া
                 </Text>
               </Pressable>
@@ -173,8 +176,39 @@ export default function DuaCategoriesScreen() {
                 style={[styles.shortcutBtn, { backgroundColor: theme.surfaceSubtle }]}
               >
                 <Heart size={18} color={theme.primary} />
-                <Text style={[styles.shortcutText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.shortcutText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
+                >
                   প্রিয় দোয়া ({toBengaliDigits(snapshot.favorites.length)})
+                </Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.shortcutRow}>
+              <Pressable
+                onPress={() => router.push('/tools/asmaul-husna' as never)}
+                style={[styles.shortcutBtn, { backgroundColor: theme.surfaceSubtle }]}
+              >
+                <Sparkles size={18} color={theme.primary} />
+                <Text
+                  numberOfLines={1}
+                  style={[styles.shortcutText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
+                >
+                  আসমাউল হুসনা (৯৯ নাম)
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => router.push('/guides/salah-guide' as never)}
+                style={[styles.shortcutBtn, { backgroundColor: theme.surfaceSubtle }]}
+              >
+                <Compass size={18} color={theme.primary} />
+                <Text
+                  numberOfLines={1}
+                  style={[styles.shortcutText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
+                >
+                  নামাজের আমল গাইড
                 </Text>
               </Pressable>
             </View>
@@ -239,6 +273,48 @@ export default function DuaCategoriesScreen() {
                 onPress={() => router.push('/amal/virtuous')}
               />
             </View>
+            <Text style={[styles.collectionHeading, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+              বিশেষ দোয়ার সংগ্রহ ({toBengaliDigits(CURATED_COLLECTIONS.length)})
+            </Text>
+            <View style={[styles.openList, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+              {CURATED_COLLECTIONS.map((prof, idx) => (
+                <Pressable
+                  key={prof.id}
+                  onPress={() => router.push(`/duas/collection/${prof.id}` as never)}
+                  style={({ pressed }) => [
+                    styles.catRow,
+                    {
+                      backgroundColor: pressed ? theme.surfaceSubtle : 'transparent',
+                      borderBottomColor: theme.border,
+                      borderBottomWidth: idx < CURATED_COLLECTIONS.length - 1 ? 1 : 0,
+                    },
+                  ]}
+                >
+                  <View style={[styles.iconBox, { backgroundColor: theme.surfaceSubtle }]}>
+                    {renderProfileIcon(prof.id, theme.primary)}
+                  </View>
+                  <View style={styles.catTextCol}>
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.catName, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
+                    >
+                      {prof.nameBn}
+                    </Text>
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.catCount, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}
+                    >
+                      {prof.subtitleBn}
+                    </Text>
+                  </View>
+                  <ChevronRight size={17} color={theme.textMuted} />
+                </Pressable>
+              ))}
+            </View>
+
+            <Text style={[styles.collectionHeading, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+              ব্যক্তিগত প্রয়োজন অনুযায়ী ({toBengaliDigits(LIFESTYLE_PROFILES.length)})
+            </Text>
             <View style={[styles.openList, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               {LIFESTYLE_PROFILES.map((prof, idx) => (
                 <Pressable
@@ -333,6 +409,7 @@ const styles = StyleSheet.create({
   },
   shortcutText: { fontSize: 13, lineHeight: 19 },
   section: { gap: SPACING.md },
+  collectionHeading: { fontSize: 13, lineHeight: 19, paddingHorizontal: SPACING.lg, marginTop: SPACING.xs },
   bannerWrap: { paddingHorizontal: SPACING.lg, marginTop: SPACING.xs },
   openList: {
     marginHorizontal: SPACING.lg,

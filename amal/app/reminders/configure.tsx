@@ -20,6 +20,14 @@ function normalizeHhmm(raw: string): string | null {
   return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
 }
 
+const REMINDER_PRESETS: { duaId: string; label: string; hhmm: string }[] = [
+  { duaId: 'amal-tahajjud-last-third', label: 'তাহাজ্জুদ', hhmm: '03:45' },
+  { duaId: 'dua-morning-rizq-ilm', label: 'সকালের জিকির', hhmm: '06:00' },
+  { duaId: 'dua-protection-morning-evening', label: 'সন্ধ্যার জিকির', hhmm: '17:30' },
+  { duaId: 'dua-ayat-ul-kursi', label: 'ঘুমের আগে', hhmm: '22:00' },
+  { duaId: 'amal-jumuah-early-bath', label: 'জুমার আমল', hhmm: '10:30' },
+];
+
 export default function ConfigureReminderScreen() {
   const params = useLocalSearchParams<{ duaId?: string }>();
   const router = useRouter();
@@ -82,6 +90,46 @@ export default function ConfigureReminderScreen() {
         {errorMsg ? <NoticeBanner variant="error" message={errorMsg} /> : null}
         <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <Text style={[styles.label, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+            দ্রুত সুন্নাহ রিমাইন্ডার প্রিসেট
+          </Text>
+          <View style={styles.presetGrid}>
+            {REMINDER_PRESETS.map((preset) => {
+              const active = selectedDuaId === preset.duaId && timeHhmm === preset.hhmm;
+              return (
+                <Pressable
+                  key={preset.duaId}
+                  onPress={() => {
+                    setSelectedDuaId(preset.duaId);
+                    setTimeHhmm(preset.hhmm);
+                  }}
+                  accessibilityRole="button"
+                  style={[
+                    styles.presetPill,
+                    {
+                      backgroundColor: active ? theme.surfaceSubtle : theme.background,
+                      borderColor: active ? theme.primary : theme.border,
+                    },
+                  ]}
+                >
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.presetPillText,
+                      {
+                        color: active ? theme.primary : theme.textPrimary,
+                        fontFamily: active ? FONT_FAMILIES.bengaliBold : FONT_FAMILIES.bengaliMedium,
+                      },
+                    ]}
+                  >
+                    {preset.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <Text style={[styles.label, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
             দোয়া বা আমল নির্বাচন করুন
           </Text>
           {choiceList.map((d) => {
@@ -130,8 +178,14 @@ const styles = StyleSheet.create({
   label: { fontSize: 15, lineHeight: 24 },
   duaChoice: { borderWidth: 1, borderRadius: RADII.sm, padding: 12 },
   duaText: { fontSize: 14, lineHeight: 22 },
-  input: { borderWidth: 1, borderRadius: RADII.sm, paddingHorizontal: 12, minHeight: 44, fontSize: 15 },
-  previewText: { fontSize: 13, lineHeight: 20 },
+  presetGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.xs + 2 },
+  presetPill: {
+    borderWidth: 1,
+    borderRadius: RADII.full,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: 7,
+  },
+  presetPillText: { fontSize: 12, lineHeight: 18 },
   footer: { padding: SPACING.lg, borderTopWidth: 1 },
   saveBtn: { minHeight: 50, borderRadius: RADII.md, alignItems: 'center', justifyContent: 'center' },
   saveText: { fontSize: 15 },

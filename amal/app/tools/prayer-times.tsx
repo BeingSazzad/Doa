@@ -211,6 +211,19 @@ export default function PrayerTimesScreen() {
             })}
           </View>
         </View>
+
+        <Pressable
+          onPress={() => router.push('/guides/salah-guide' as never)}
+          accessibilityRole="button"
+          style={[styles.guideLinkBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
+        >
+          <Text
+            numberOfLines={1}
+            style={[styles.guideLinkText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
+          >
+            নামাজভিত্তিক দোয়া ও আমল গাইড দেখুন
+          </Text>
+        </Pressable>
       </ScrollView>
     </View>
   );
@@ -226,6 +239,15 @@ const styles = StyleSheet.create({
   divider: { height: 1, marginVertical: 4 },
   nextSub: { fontSize: 13, lineHeight: 21 },
   listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
+  guideLinkBtn: {
+    minHeight: MIN_TOUCH_TARGET,
+    borderWidth: 1,
+    borderRadius: RADII.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: SPACING.md,
+  },
+  guideLinkText: { fontSize: 14, lineHeight: 20 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

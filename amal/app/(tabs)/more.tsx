@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import {
   Bell,
   BookOpen,
+  Calendar,
   ChevronRight,
   Clock,
   Compass,
@@ -15,6 +16,7 @@ import {
   ShieldCheck,
   Sliders,
   Sparkles,
+  Star,
 } from 'lucide-react-native';
 import { getCityDisplayBn } from '../../src/content/locations';
 import { useAppStore } from '../../src/stores/useAppStore';
@@ -45,6 +47,24 @@ export default function MoreScreen() {
       sub: 'জ্যোতির্বৈজ্ঞানিক কিবলা কোণ ও কম্পাস',
       route: '/tools/qibla',
       icon: <Compass size={18} color={theme.primary} />,
+    },
+    {
+      label: 'আসমাউল হুসনা (৯৯ নাম)',
+      sub: 'আল্লাহর সুন্দর নাম, অর্থ ও নামের আলোকে দোয়া',
+      route: '/tools/asmaul-husna',
+      icon: <Star size={18} color={theme.primary} />,
+    },
+    {
+      label: 'নামাজভিত্তিক দোয়া ও আমল',
+      sub: 'পাঁচ ওয়াক্ত, তাহাজ্জুদ, বিতর, ইস্তিখারা ও জুমা',
+      route: '/guides/salah-guide',
+      icon: <BookOpen size={18} color={theme.primary} />,
+    },
+    {
+      label: 'হিজরি মাসভিত্তিক আমল',
+      sub: '১২ মাসের প্রমাণিত আমল ও শরয়ী নির্দেশনা',
+      route: '/guides/hijri-months',
+      icon: <Calendar size={18} color={theme.primary} />,
     },
     {
       label: 'দোয়ার আদব ও শর্ত',
