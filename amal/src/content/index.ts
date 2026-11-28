@@ -3,7 +3,7 @@ import { CATEGORIES } from './categories';
 import { DUAS } from './duas';
 import { EVIDENCES } from './evidences';
 import { FASTING_RULES } from './fastingRules';
-import { INTERESTS } from './interests';
+import { INTERESTS, LIFESTYLE_PROFILES, type LifestyleProfile } from './interests';
 import { ISLAMIC_EVENTS } from './islamicEvents';
 import { DuaSchema, EvidenceSchema, FastingRuleSchema } from './schemas';
 import type { ContentVersion, ReviewStatus } from '../types/domain';
@@ -73,4 +73,6 @@ export {
   FASTING_RULES,
   INTERESTS,
   ISLAMIC_EVENTS,
+  LIFESTYLE_PROFILES,
 };
+export type { LifestyleProfile };

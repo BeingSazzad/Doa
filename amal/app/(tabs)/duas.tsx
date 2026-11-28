@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { BookMarked, ChevronRight, Heart, Search } from 'lucide-react-native';
+import { LIFESTYLE_PROFILES } from '../../src/content';
 import { getCategoriesWithCounts } from '../../src/repositories/AmalRepository';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { getCategoryBadgeStyle, renderCategoryIcon } from '../../src/theme/categoryVisuals';
@@ -20,41 +21,28 @@ export default function DuaCategoriesScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
-      {/* Deep Emerald Header */}
-      <View style={styles.emeraldHeader}>
-        <Pressable
-          onPress={() => router.push('/duas/quranic')}
-          style={styles.headerActionBtn}
-          accessibilityRole="button"
-          accessibilityLabel="কুরআনিক দোয়া"
-        >
-          <BookMarked size={20} color="#FFFFFF" />
-        </Pressable>
-        <Text style={[styles.headerTitle, { fontFamily: FONT_FAMILIES.bengaliBold }]}>
-          দোয়ার বিভাগ
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <Text style={[styles.pageTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+          দোয়া লাইব্রেরি
         </Text>
+
+        {/* Smart Search Trigger */}
         <Pressable
           onPress={() => router.push('/duas/search')}
-          style={styles.headerActionBtn}
+          style={[styles.searchBar, { backgroundColor: theme.surface, borderColor: theme.border }]}
           accessibilityRole="search"
-          accessibilityLabel="দোয়া খুঁজুন"
         >
-          <Search size={20} color="#FFFFFF" />
+          <Search size={18} color={theme.textSecondary} />
+          <Text style={[styles.searchPlaceholder, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+            বাংলা, আরবি বা ইংরেজিতে দোয়া খুঁজুন...
+          </Text>
         </Pressable>
-      </View>
 
-      <ScrollView contentContainerStyle={styles.scroll}>
-        {/* Quick Collection Pills */}
+        {/* Quick Shortcuts */}
         <View style={styles.shortcutRow}>
           <Pressable
             onPress={() => router.push('/duas/quranic')}
-            style={({ pressed }) => [
-              styles.shortcutBtn,
-              {
-                backgroundColor: pressed ? theme.surfaceSubtle : theme.surface,
-                borderColor: theme.border,
-              },
-            ]}
+            style={[styles.shortcutBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
           >
             <BookMarked size={17} color={theme.primary} />
             <Text style={[styles.shortcutText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
@@ -64,13 +52,7 @@ export default function DuaCategoriesScreen() {
 
           <Pressable
             onPress={() => router.push('/favorites')}
-            style={({ pressed }) => [
-              styles.shortcutBtn,
-              {
-                backgroundColor: pressed ? theme.surfaceSubtle : theme.surface,
-                borderColor: theme.border,
-              },
-            ]}
+            style={[styles.shortcutBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
           >
             <Heart size={17} color={theme.primary} />
             <Text style={[styles.shortcutText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
@@ -79,46 +61,78 @@ export default function DuaCategoriesScreen() {
           </Pressable>
         </View>
 
-        {/* Individual Rounded White Category Cards */}
-        <View style={styles.catList}>
-          {categories.map((cat, idx) => {
-            const badge = getCategoryBadgeStyle(idx);
-            const badgeBg = theme.mode === 'dark' ? badge.bgDark : badge.bgLight;
-            return (
+        {/* Consolidated 10 Primary Categories (Flat List + Subtle 1px Dividers) */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionHeading, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+            মূল বিষয়ভিত্তিক বিভাগ ({toBengaliDigits(categories.length)})
+          </Text>
+
+          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            {categories.map((cat, idx) => {
+              const badge = getCategoryBadgeStyle(idx, theme.mode === 'dark');
+              const badgeBg = theme.mode === 'dark' ? badge.bgDark : badge.bgLight;
+              return (
+                <Pressable
+                  key={cat.id}
+                  onPress={() => router.push(`/duas/category/${cat.id}`)}
+                  style={({ pressed }) => [
+                    styles.catRow,
+                    {
+                      backgroundColor: pressed ? theme.surfaceSubtle : 'transparent',
+                      borderBottomColor: theme.border,
+                      borderBottomWidth: idx < categories.length - 1 ? 1 : 0,
+                    },
+                  ]}
+                >
+                  <View style={[styles.iconBox, { backgroundColor: badgeBg }]}>
+                    {renderCategoryIcon(cat.iconName, badge.tint, 18)}
+                  </View>
+                  <View style={styles.catTextCol}>
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.catName, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
+                    >
+                      {cat.nameBn}
+                    </Text>
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.catCount, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}
+                    >
+                      {toBengaliDigits(cat.duaCount)}টি দোয়া
+                    </Text>
+                  </View>
+                  <ChevronRight size={17} color={theme.textMuted} />
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* Lifestyle Collections (Personalized Collections, NOT primary categories) */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionHeading, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+            ব্যক্তিগত ও জীবনযাত্রা সংগ্রহ
+          </Text>
+          <View style={styles.profileGrid}>
+            {LIFESTYLE_PROFILES.map((prof) => (
               <Pressable
-                key={cat.id}
-                onPress={() => router.push(`/duas/category/${cat.id}`)}
+                key={prof.id}
+                onPress={() => router.push(`/duas/collection/${prof.id}` as never)}
                 style={({ pressed }) => [
-                  styles.catCard,
+                  styles.profilePill,
                   {
                     backgroundColor: pressed ? theme.surfaceSubtle : theme.surface,
                     borderColor: theme.border,
                   },
                 ]}
               >
-                <View style={[styles.badgeCircle, { backgroundColor: badgeBg }]}>
-                  {renderCategoryIcon(cat.iconName, badge.tint, 20)}
-                </View>
-                <View style={styles.catTextCol}>
-                  <Text
-                    numberOfLines={1}
-                    style={[styles.catName, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}
-                  >
-                    {cat.nameBn}
-                  </Text>
-                  <Text
-                    numberOfLines={1}
-                    style={[styles.catCount, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}
-                  >
-                    {cat.duaCount > 0
-                      ? `${toBengaliDigits(cat.duaCount)}টি দোয়া`
-                      : cat.nameEn}
-                  </Text>
-                </View>
-                <ChevronRight size={18} color={theme.textMuted} />
+                <Text style={[styles.profileName, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                  {prof.nameBn}
+                </Text>
+                <ChevronRight size={15} color={theme.textMuted} />
               </Pressable>
-            );
-          })}
+            ))}
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -127,69 +141,70 @@ export default function DuaCategoriesScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden' },
-  emeraldHeader: {
-    backgroundColor: '#0E533A',
-    minHeight: 58,
+  scroll: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.lg, paddingBottom: 32, gap: SPACING.lg },
+  pageTitle: { fontSize: 23, lineHeight: 32 },
+  searchBar: {
+    minHeight: MIN_TOUCH_TARGET,
+    borderWidth: 1,
+    borderRadius: RADII.md,
     paddingHorizontal: SPACING.md,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 10,
   },
-  headerActionBtn: {
-    width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 24,
-  },
-  headerTitle: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    lineHeight: 28,
-  },
-  scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 32 },
+  searchPlaceholder: { fontSize: 14, lineHeight: 21, flex: 1 },
   shortcutRow: { flexDirection: 'row', gap: SPACING.sm },
   shortcutBtn: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 46,
     borderWidth: 1,
-    borderRadius: RADII.lg,
+    borderRadius: RADII.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
     paddingHorizontal: SPACING.sm,
-    shadowColor: '#0E241C',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 1,
   },
   shortcutText: { fontSize: 13, lineHeight: 20 },
-  catList: { gap: 10 },
-  catCard: {
-    minHeight: 68,
+  section: { gap: SPACING.sm },
+  sectionHeading: { fontSize: 17, lineHeight: 25 },
+  listPanel: {
     borderWidth: 1,
-    borderRadius: RADII.lg,
-    paddingHorizontal: SPACING.md,
+    borderRadius: RADII.md,
+    overflow: 'hidden',
+  },
+  catRow: {
+    minHeight: 60,
+    paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.md,
-    shadowColor: '#0E241C',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 1,
   },
-  badgeCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+  iconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  catTextCol: { flex: 1, gap: 2 },
+  catTextCol: { flex: 1, gap: 1 },
   catName: { fontSize: 15, lineHeight: 23 },
-  catCount: { fontSize: 12, lineHeight: 19 },
+  catCount: { fontSize: 12, lineHeight: 18 },
+  profileGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  profilePill: {
+    width: '48.5%',
+    minHeight: MIN_TOUCH_TARGET,
+    borderWidth: 1,
+    borderRadius: RADII.md,
+    paddingHorizontal: SPACING.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  profileName: { fontSize: 14, lineHeight: 21 },
 });

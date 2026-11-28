@@ -10,98 +10,116 @@ import {
   Database,
   Download,
   Flag,
-  LayoutList,
+  HeartHandshake,
   Palette,
+  ShieldCheck,
   Sliders,
+  Sparkles,
 } from 'lucide-react-native';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
+
+interface MenuItem {
+  label: string;
+  sub: string;
+  route: string;
+  icon: React.ReactNode;
+}
 
 export default function MoreScreen() {
   const router = useRouter();
   const theme = useTheme();
   const prefs = useAppStore((s) => s.snapshot?.userPreferences);
 
-  const items: Array<{
-    label: string;
-    sub: string;
-    route: string;
-    icon: React.ReactNode;
-  }> = [
+  const worshipAndGuides: MenuItem[] = [
     {
-      label: 'নামাজ ও সেহরি-ইফতারের সময়',
-      sub: `${prefs?.city === 'Dhaka' ? 'ঢাকা' : prefs?.city ?? 'ঢাকা'} • তাহাজ্জুদের সময়সহ`,
+      label: 'নামাজের সময় ও সেটিংস',
+      sub: `${prefs?.city === 'Dhaka' ? 'ঢাকা' : prefs?.city ?? 'ঢাকা'} • ওয়াক্ত শেষের রিমাইন্ডার`,
       route: '/tools/prayer-times',
-      icon: <Clock size={19} color={theme.primary} />,
+      icon: <Clock size={18} color={theme.primary} />,
     },
     {
       label: 'কিবলার দিক',
       sub: 'জ্যোতির্বৈজ্ঞানিক কিবলা কোণ ও কম্পাস',
       route: '/tools/qibla',
-      icon: <Compass size={19} color={theme.primary} />,
+      icon: <Compass size={18} color={theme.primary} />,
     },
     {
-      label: 'আগ্রহ ও অবস্থান সেটিংস',
-      sub: 'আপনার জন্য দোয়া পরামর্শ ও শহর পরিবর্তন',
+      label: 'দোয়ার আদব ও শর্ত',
+      sub: 'দোয়া কবুলের সুন্নাহভিত্তিক আদব',
+      route: '/guides/dua-etiquette',
+      icon: <HeartHandshake size={18} color={theme.primary} />,
+    },
+    {
+      label: 'দোয়া কবুলের বিশেষ সময়',
+      sub: 'সহীহ হাদীসে বর্ণিত মুহূর্তসমূহ',
+      route: '/guides/special-times',
+      icon: <Sparkles size={18} color={theme.primary} />,
+    },
+    {
+      label: 'সুন্নাহসম্মত রুকইয়াহ গাইড',
+      sub: 'আত্ম-রুকইয়াহ ও সুরক্ষার আমল',
+      route: '/guides/ruqyah',
+      icon: <ShieldCheck size={18} color={theme.primary} />,
+    },
+  ];
+
+  const settingsItems: MenuItem[] = [
+    {
+      label: 'ব্যক্তিগতকরণ ও শহর',
+      sub: 'আগ্রহ ও অবস্থান পরিবর্তন',
       route: '/settings/personalization',
-      icon: <Sliders size={19} color={theme.primary} />,
+      icon: <Sliders size={18} color={theme.primary} />,
     },
     {
-      label: 'হোম স্ক্রিন সাজানো',
-      sub: 'সেকশন দেখানো/লুকানো ও ক্রম পরিবর্তন',
-      route: '/settings/home-layout',
-      icon: <LayoutList size={19} color={theme.primary} />,
-    },
-    {
-      label: 'রিমাইন্ডার ও নোটিফিকেশন সেটিংস',
-      sub: '২ দিন/১ দিন পূর্বের সতর্কবার্তা ও অনুমতি',
+      label: 'রিমাইন্ডার ও নোটিফিকেশন',
+      sub: 'রোজা ও দৈনিক আমলের রিমাইন্ডার',
       route: '/settings/notifications',
-      icon: <Bell size={19} color={theme.primary} />,
+      icon: <Bell size={18} color={theme.primary} />,
     },
     {
       label: 'থিম ও আরবি ফন্ট সাইজ',
-      sub: 'লাইট/ডার্ক মোড ও আরবি লেখার মাপ',
+      sub: 'লাইট/ডার্ক মোড ও পড়ার মাপ',
       route: '/settings/appearance',
-      icon: <Palette size={19} color={theme.primary} />,
+      icon: <Palette size={18} color={theme.primary} />,
     },
     {
       label: 'অফলাইন অডিও ডাউনলোড',
-      sub: 'সংরক্ষিত তেলাওয়াত ও স্টোরেজ ব্যবস্থাপনা',
+      sub: 'সংরক্ষিত তেলাওয়াত ব্যবস্থাপনা',
       route: '/settings/downloads',
-      icon: <Download size={19} color={theme.primary} />,
+      icon: <Download size={18} color={theme.primary} />,
     },
-    {
-      label: 'তথ্য ও গোপনীয়তা (এক্সপোর্ট / মুছুন)',
-      sub: 'আপনার ব্যক্তিগত ডেটা ব্যাকআপ বা মুছে ফেলুন',
-      route: '/settings/privacy',
-      icon: <Database size={19} color={theme.primary} />,
-    },
+  ];
+
+  const policyItems: MenuItem[] = [
     {
       label: 'উৎস ও কনটেন্ট নীতিমালা',
       sub: 'দলীল যাচাইকরণ প্রক্রিয়া ও সূত্রসমূহ',
       route: '/settings/about',
-      icon: <BookOpen size={19} color={theme.primary} />,
+      icon: <BookOpen size={18} color={theme.primary} />,
+    },
+    {
+      label: 'তথ্য ও গোপনীয়তা',
+      sub: 'ব্যক্তিগত ডেটা ব্যাকআপ বা মুছে ফেলুন',
+      route: '/settings/privacy',
+      icon: <Database size={18} color={theme.primary} />,
     },
     {
       label: 'ভুল তথ্য রিপোর্ট করুন',
-      sub: 'কোনো দোয়া, অনুবাদ বা তারিখে ত্রুটি জানালে',
+      sub: 'দোয়া, অনুবাদ বা তারিখের ত্রুটি জানান',
       route: '/report',
-      icon: <Flag size={19} color={theme.error} />,
+      icon: <Flag size={18} color={theme.error} />,
     },
   ];
 
-  return (
-    <ScrollView
-      style={[styles.root, { backgroundColor: theme.background }]}
-      contentContainerStyle={styles.scroll}
-    >
-      <Text style={[styles.title, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-        আরও ও সেটিংস
+  const renderGroup = (heading: string, list: MenuItem[]) => (
+    <View style={styles.group}>
+      <Text style={[styles.groupTitle, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+        {heading}
       </Text>
-
       <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        {items.map((item, idx) => (
+        {list.map((item, idx) => (
           <Pressable
             key={item.route}
             onPress={() => router.push(item.route as never)}
@@ -110,7 +128,7 @@ export default function MoreScreen() {
               {
                 backgroundColor: pressed ? theme.surfaceSubtle : 'transparent',
                 borderBottomColor: theme.border,
-                borderBottomWidth: idx < items.length - 1 ? 1 : 0,
+                borderBottomWidth: idx < list.length - 1 ? 1 : 0,
               },
             ]}
           >
@@ -125,21 +143,38 @@ export default function MoreScreen() {
                 </Text>
               </View>
             </View>
-            <ChevronRight size={18} color={theme.textSecondary} />
+            <ChevronRight size={17} color={theme.textMuted} />
           </Pressable>
         ))}
       </View>
+    </View>
+  );
+
+  return (
+    <ScrollView
+      style={[styles.root, { backgroundColor: theme.background }]}
+      contentContainerStyle={styles.scroll}
+    >
+      <Text style={[styles.title, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+        আরও ও সেটিংস
+      </Text>
+
+      {renderGroup('নামাজ, কিবলা ও ইসলামিক গাইড', worshipAndGuides)}
+      {renderGroup('ব্যক্তিগতকরণ ও অ্যাপ সেটিংস', settingsItems)}
+      {renderGroup('উৎস, গোপনীয়তা ও সহায়তা', policyItems)}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 32 },
-  title: { fontSize: 21, lineHeight: 32 },
+  root: { flex: 1, overflow: 'hidden' },
+  scroll: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.lg, gap: SPACING.lg, paddingBottom: 32 },
+  title: { fontSize: 23, lineHeight: 32 },
+  group: { gap: SPACING.xs + 2 },
+  groupTitle: { fontSize: 12, lineHeight: 19, paddingHorizontal: 2 },
   listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
   row: {
-    minHeight: MIN_TOUCH_TARGET + 16,
+    minHeight: MIN_TOUCH_TARGET + 12,
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     flexDirection: 'row',
@@ -148,7 +183,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   left: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
-  textCol: { flex: 1, gap: 2 },
-  rowLabel: { fontSize: 14, lineHeight: 22 },
-  rowSub: { fontSize: 12, lineHeight: 19 },
+  textCol: { flex: 1, gap: 1 },
+  rowLabel: { fontSize: 15, lineHeight: 22 },
+  rowSub: { fontSize: 12, lineHeight: 18 },
 });

@@ -8,7 +8,7 @@ import type {
   Interest,
   IslamicEvent,
 } from '../types/domain';
-import { normalizeSearchText } from '../utils/search';
+import { expandQueryTokens, normalizeSearchText, tokenMatchesHaystack } from '../utils/search';
 import type { DatabaseSnapshot } from '../database/AmalDatabase';
 
 export interface DuaSearchFilters {
@@ -19,6 +19,11 @@ export interface DuaSearchFilters {
   onlyFavorites?: boolean;
   onlyWithAudio?: boolean;
   onlyDailyAmal?: boolean;
+}
+
+export interface RankedDuaResult {
+  dua: Dua;
+  matchKind: 'sunnah_direct' | 'general_relevant';
 }
 
 export function getVisibleDuas(
@@ -38,60 +43,80 @@ export function getDuaById(
   return isReviewStatusVisible(dua.reviewStatus, mode) ? dua : null;
 }
 
+export function searchDuasRanked(
+  snapshot: DatabaseSnapshot,
+  filters: DuaSearchFilters,
+  mode: ContentVisibilityMode = 'verified_demo'
+): RankedDuaResult[] {
+  const favoriteIds = new Set(snapshot.favorites.map((f) => f.duaId));
+  const evidenceMap = new Map(snapshot.evidences.map((e) => [e.id, e]));
+  const tokens = filters.query ? expandQueryTokens(filters.query) : [];
+  const rawQueryNorm = filters.query ? normalizeSearchText(filters.query) : '';
+
+  const scored: Array<{ dua: Dua; score: number; matchKind: 'sunnah_direct' | 'general_relevant' }> = [];
+
+  for (const dua of getVisibleDuas(snapshot, mode)) {
+    if (filters.categoryId && !dua.categoryIds.includes(filters.categoryId)) continue;
+    if (filters.onlyQuranic && !dua.isQuranic) continue;
+    if (filters.onlyHadith) {
+      const hasHadith = dua.evidenceIds.some((evId) => evidenceMap.get(evId)?.sourceType === 'hadith');
+      if (!hasHadith) continue;
+    }
+    if (filters.onlyFavorites && !favoriteIds.has(dua.id)) continue;
+    if (filters.onlyWithAudio && !dua.audioId) continue;
+    if (filters.onlyDailyAmal && !dua.isDailyAmal) continue;
+
+    if (tokens.length === 0 && rawQueryNorm.length === 0) {
+      scored.push({
+        dua,
+        score: 1,
+        matchKind: dua.prescribedTimingBn || dua.prescribedCount ? 'sunnah_direct' : 'general_relevant',
+      });
+      continue;
+    }
+
+    const titleAndKeywords = `${dua.titleBn} ${dua.titleEn} ${dua.searchKeywords.join(' ')}`.toLowerCase();
+    const fullHaystack = [
+      titleAndKeywords,
+      dua.arabicNormalized,
+      dua.pronunciationBn,
+      dua.meaningBn,
+      dua.contextBn,
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    const effectiveTokens = tokens.length > 0 ? tokens : rawQueryNorm.split(' ').filter(Boolean);
+    const matchesAll = effectiveTokens.every(
+      (tok) => tokenMatchesHaystack(tok, fullHaystack) || dua.arabicNormalized.includes(tok)
+    );
+    if (!matchesAll) continue;
+
+    const directHits = effectiveTokens.filter((tok) => tokenMatchesHaystack(tok, titleAndKeywords)).length;
+    const isDirect =
+      directHits === effectiveTokens.length &&
+      Boolean(dua.prescribedTimingBn || dua.prescribedCount || dua.isQuranic || directHits > 0);
+
+    scored.push({
+      dua,
+      score: directHits * 3 + (dua.prescribedTimingBn ? 1 : 0),
+      matchKind: directHits >= Math.max(1, Math.ceil(effectiveTokens.length / 2)) && isDirect
+        ? 'sunnah_direct'
+        : 'general_relevant',
+    });
+  }
+
+  return scored
+    .sort((a, b) => b.score - a.score)
+    .map(({ dua, matchKind }) => ({ dua, matchKind }));
+}
+
 export function searchDuas(
   snapshot: DatabaseSnapshot,
   filters: DuaSearchFilters,
   mode: ContentVisibilityMode = 'verified_demo'
 ): Dua[] {
-  const favoriteIds = new Set(snapshot.favorites.map((f) => f.duaId));
-  const evidenceMap = new Map(snapshot.evidences.map((e) => [e.id, e]));
-  const queryNorm = filters.query ? normalizeSearchText(filters.query) : '';
-
-  return getVisibleDuas(snapshot, mode).filter((dua) => {
-    if (filters.categoryId && !dua.categoryIds.includes(filters.categoryId)) {
-      return false;
-    }
-    if (filters.onlyQuranic && !dua.isQuranic) {
-      return false;
-    }
-    if (filters.onlyHadith) {
-      const hasHadithEvidence = dua.evidenceIds.some(
-        (evId) => evidenceMap.get(evId)?.sourceType === 'hadith'
-      );
-      if (!hasHadithEvidence) return false;
-    }
-    if (filters.onlyFavorites && !favoriteIds.has(dua.id)) {
-      return false;
-    }
-    if (filters.onlyWithAudio && !dua.audioId) {
-      return false;
-    }
-    if (filters.onlyDailyAmal && !dua.isDailyAmal) {
-      return false;
-    }
-
-    if (queryNorm.length > 0) {
-      const haystack = [
-        dua.titleBn,
-        dua.titleEn,
-        dua.arabicNormalized,
-        dua.pronunciationBn,
-        dua.meaningBn,
-        dua.contextBn,
-        ...dua.searchKeywords,
-      ]
-        .join(' ')
-        .toLowerCase();
-
-      const tokens = queryNorm.split(' ').filter(Boolean);
-      const matchesAll = tokens.every(
-        (tok) => haystack.includes(tok) || dua.arabicNormalized.includes(tok)
-      );
-      if (!matchesAll) return false;
-    }
-
-    return true;
-  });
+  return searchDuasRanked(snapshot, filters, mode).map((r) => r.dua);
 }
 
 export function getPersonalizedDuas(

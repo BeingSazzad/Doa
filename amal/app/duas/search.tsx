@@ -5,7 +5,7 @@ import { Search, X } from 'lucide-react-native';
 import { DuaListItem } from '../../src/components/DuaListItem';
 import { EmptyState } from '../../src/components/EmptyState';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { searchDuas } from '../../src/repositories/AmalRepository';
+import { searchDuasRanked } from '../../src/repositories/AmalRepository';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
@@ -22,6 +22,14 @@ const FILTERS: Array<{ key: FilterChipKey; label: string }> = [
   { key: 'daily_amal', label: 'দৈনিক আমল' },
 ];
 
+const EXAMPLE_QUERIES = [
+  'আমার টেনশন হচ্ছে',
+  'kaj easy howar doa',
+  'মাথা ব্যথা করছে',
+  'নেক স্ত্রী পাওয়ার দোয়া',
+  'মৃত বাবার জন্য দোয়া',
+];
+
 export default function DuaSearchScreen() {
   const router = useRouter();
   const theme = useTheme();
@@ -33,7 +41,7 @@ export default function DuaSearchScreen() {
 
   const results = useMemo(() => {
     if (!snapshot) return [];
-    return searchDuas(
+    return searchDuasRanked(
       snapshot,
       {
         query,
@@ -57,7 +65,7 @@ export default function DuaSearchScreen() {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="বাংলা, আরবি বা ইংরেজি (যেমন: rizq, রিজিক, ইস্তিগফার)"
+            placeholder="বাংলা, Banglish, আরবি বা পরিস্থিতি লিখুন..."
             placeholderTextColor={theme.textMuted}
             autoFocus
             style={[
@@ -109,8 +117,29 @@ export default function DuaSearchScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
+        {query.trim().length === 0 ? (
+          <View style={styles.suggestionsWrap}>
+            <Text style={[styles.countText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+              পরিস্থিতি অনুযায়ী খুঁজুন:
+            </Text>
+            <View style={styles.suggestionsGrid}>
+              {EXAMPLE_QUERIES.map((q) => (
+                <Pressable
+                  key={q}
+                  onPress={() => setQuery(q)}
+                  style={[styles.suggestionChip, { backgroundColor: theme.surface, borderColor: theme.border }]}
+                >
+                  <Text style={[styles.suggestionText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                    {q}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ) : null}
+
         <Text style={[styles.countText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-          {toBengaliDigits(results.length)}টি ফলাফল পাওয়া গেছে
+          {toBengaliDigits(results.length)}টি যাচাইকৃত ফলাফল
         </Text>
 
         {results.length === 0 ? (
@@ -125,10 +154,17 @@ export default function DuaSearchScreen() {
           />
         ) : (
           <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            {results.map((dua, idx) => (
+            {results.map(({ dua, matchKind }, idx) => (
               <DuaListItem
                 key={dua.id}
                 dua={dua}
+                badgeLabel={
+                  query.trim().length > 0
+                    ? matchKind === 'sunnah_direct'
+                      ? 'প্রত্যক্ষ সুন্নাহ/কুরআন'
+                      : 'প্রাসঙ্গিক দোয়া'
+                    : undefined
+                }
                 onPress={() => router.push(`/duas/${dua.id}`)}
                 showDivider={idx < results.length - 1}
               />
@@ -154,17 +190,19 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, fontSize: 14, paddingVertical: 8 },
   clearBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  filterRow: { gap: SPACING.sm, paddingVertical: 2 },
-  chip: {
-    minHeight: 38,
-    paddingHorizontal: SPACING.md,
-    borderRadius: RADII.sm,
+  filterRow: { gap: 8, paddingTop: 2 },
+  chip: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 6 },
+  chipText: { fontSize: 12, lineHeight: 19 },
+  scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 32 },
+  suggestionsWrap: { gap: 8 },
+  suggestionsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  suggestionChip: {
     borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
   },
-  chipText: { fontSize: 13, lineHeight: 20 },
-  scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 28 },
+  suggestionText: { fontSize: 12, lineHeight: 18 },
   countText: { fontSize: 12, lineHeight: 19 },
   listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
 });

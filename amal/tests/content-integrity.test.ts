@@ -1,6 +1,7 @@
-import { DUAS, EVIDENCES, FASTING_RULES, isReviewStatusVisible, validateSeedDataset } from '../src/content';
+import { CATEGORIES, DUAS, EVIDENCES, FASTING_RULES, LIFESTYLE_PROFILES, isReviewStatusVisible, validateSeedDataset } from '../src/content';
 import { amalDb } from '../src/database/AmalDatabase';
 import {
+  getCategoriesWithCounts,
   getPersonalizedDuas,
   getVisibleDuas,
   searchDuas,
@@ -67,5 +68,19 @@ describe('Islamic Content Integrity & Review Gate', () => {
     const recs = getPersonalizedDuas(snap, 'verified_demo');
     expect(recs.every((d) => d.interestIds.includes('int-health'))).toBe(true);
     expect(recs.some((d) => d.id === 'dua-shifa-bukhari')).toBe(true);
+  });
+
+  test('consolidates into exact 10 primary categories with lifestyle collections and Banglish search', async () => {
+    const snap = await amalDb.init();
+    expect(CATEGORIES).toHaveLength(10);
+    const catCounts = getCategoriesWithCounts(snap, 'verified_demo');
+    expect(catCounts.every((c) => c.duaCount >= 2)).toBe(true);
+    expect(LIFESTYLE_PROFILES).toHaveLength(8);
+
+    expect(searchDuas(snap, { query: 'আমার টেনশন হচ্ছে' }).some((d) => d.id === 'dua-debt-anxiety-bukhari')).toBe(true);
+    expect(searchDuas(snap, { query: 'kaj easy howar doa' }).some((d) => d.id === 'dua-musa-clarity')).toBe(true);
+    expect(searchDuas(snap, { query: 'মৃত বাবার জন্য দোয়া' }).some((d) => d.id === 'dua-parents-mercy')).toBe(true);
+    expect(searchDuas(snap, { query: 'নেক স্ত্রী পাওয়ার দোয়া' }).some((d) => d.id === 'dua-family-qurratu-ayun')).toBe(true);
+    expect(searchDuas(snap, { query: 'মাথা ব্যথা করছে' }).some((d) => d.id === 'dua-pain-muslim')).toBe(true);
   });
 });

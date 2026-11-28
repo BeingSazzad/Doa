@@ -1,44 +1,37 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import {
   BellPlus,
   Bookmark,
-  BookOpen,
-  Clock,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Copy,
   Flag,
-  Layers,
+  MoreVertical,
   Pause,
   Play,
   PlusCircle,
   Share2,
-  Sparkles,
 } from 'lucide-react-native';
 import { ArabicVerseBlock } from '../../src/components/ArabicVerseBlock';
+import { DuaListItem } from '../../src/components/DuaListItem';
 import { EmptyState } from '../../src/components/EmptyState';
 import { EvidencePanel } from '../../src/components/EvidencePanel';
-import { NoticeBanner } from '../../src/components/NoticeBanner';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import {
   getAudioAssetForDua,
   getDuaById,
   getEvidencesForIds,
+  getVisibleDuas,
 } from '../../src/repositories/AmalRepository';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { useAudioStore } from '../../src/stores/useAudioStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 import { toBengaliDigits } from '../../src/utils/bengali';
-
-type DetailTab = 'dua' | 'meaning' | 'pronunciation' | 'evidence';
-
-const DETAIL_TABS: Array<{ key: DetailTab; label: string }> = [
-  { key: 'dua', label: 'দোয়া' },
-  { key: 'meaning', label: 'অর্থ' },
-  { key: 'pronunciation', label: 'উচ্চারণ' },
-  { key: 'evidence', label: 'সূত্র' },
-];
 
 export default function DuaDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -50,7 +43,8 @@ export default function DuaDetailsScreen() {
   const { currentDuaId, isPlaying, playDua } = useAudioStore();
 
   const [copiedNotice, setCopiedNotice] = useState(false);
-  const [activeTab, setActiveTab] = useState<DetailTab>('dua');
+  const [showSecondary, setShowSecondary] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   if (!snapshot) return null;
   const dua = getDuaById(snapshot, id, contentMode);
@@ -83,7 +77,21 @@ export default function DuaDetailsScreen() {
     ? primaryEv.sourceType === 'quran'
       ? `${primaryEv.sourceName} — ${primaryEv.surahName ?? ''} (${toBengaliDigits(primaryEv.surahNumber ?? '')}:${toBengaliDigits(primaryEv.ayahNumber ?? '')})`
       : `${primaryEv.sourceName}${primaryEv.hadithNumber ? `, হাদীস: ${toBengaliDigits(primaryEv.hadithNumber)}` : ''}`
-    : 'উৎস তথ্য দেখুন';
+    : '';
+
+  const relatedDuas = getVisibleDuas(snapshot, contentMode)
+    .filter((d) => d.id !== dua.id && d.categoryIds.some((c) => dua.categoryIds.includes(c)))
+    .slice(0, 3);
+
+  const hasEstablishedSchedule = Boolean(dua.prescribedTimingBn || dua.prescribedCount);
+  const hasSecondaryContent = Boolean(
+    dua.virtuesBn ||
+      dua.contextBn ||
+      dua.conditionsBn ||
+      dua.scholarlyNoteBn ||
+      evidences.length > 0 ||
+      relatedDuas.length > 0
+  );
 
   const handleCopy = async () => {
     const text = `${dua.titleBn}\n\n${dua.arabicText}\n\nউচ্চারণ: ${dua.pronunciationBn}\nঅর্থ: ${dua.meaningBn}`;
@@ -103,264 +111,118 @@ export default function DuaDetailsScreen() {
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <ScreenHeader
         title="দোয়ার বিস্তারিত"
-        variant="emerald"
         rightAction={
           <View style={styles.headerActionsRow}>
             <Pressable
               onPress={() => void toggleFavorite(dua.id)}
               style={styles.headerIconBtn}
-              accessibilityLabel={isFav ? 'সংরক্ষণ থেকে সরান' : 'সংরক্ষণ করুন'}
+              accessibilityLabel={isFav ? 'প্রিয় থেকে সরান' : 'প্রিয়তে রাখুন'}
             >
               <Bookmark
-                size={21}
-                color="#FFFFFF"
-                fill={isFav ? '#FFFFFF' : 'none'}
+                size={20}
+                color={isFav ? theme.primary : theme.textPrimary}
+                fill={isFav ? theme.primary : 'none'}
               />
             </Pressable>
             <Pressable
-              onPress={() => void handleShare()}
+              onPress={() => setMenuOpen(true)}
               style={styles.headerIconBtn}
-              accessibilityLabel="শেয়ার করুন"
+              accessibilityLabel="আরও অপশন"
             >
-              <Share2 size={20} color="#FFFFFF" />
+              <MoreVertical size={20} color={theme.textPrimary} />
             </Pressable>
           </View>
         }
       />
 
-      {/* Centered Dua Title + 4-Segment Tab Bar */}
-      <View style={[styles.topTitleArea, { backgroundColor: theme.surface, borderBottomColor: theme.border }]}>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        {/* 1. Dua Title */}
         <Text style={[styles.title, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
           {dua.titleBn}
         </Text>
 
-        <View style={styles.tabStrip}>
-          {DETAIL_TABS.map((t) => {
-            const active = activeTab === t.key;
-            return (
-              <Pressable
-                key={t.key}
-                onPress={() => setActiveTab(t.key)}
-                style={[
-                  styles.tabItem,
-                  active && { borderBottomWidth: 2.5, borderBottomColor: theme.primary },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.tabLabel,
-                    {
-                      color: active ? theme.primary : theme.textSecondary,
-                      fontFamily: active ? FONT_FAMILIES.bengaliBold : FONT_FAMILIES.bengaliMedium,
-                    },
-                  ]}
-                >
-                  {t.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
+        {/* 2. Original Arabic */}
+        <ArabicVerseBlock arabicText={dua.arabicText} />
 
-      <ScrollView contentContainerStyle={styles.scroll}>
-        {/* Arabic Verse Block (shown in 'dua' and 'pronunciation') */}
-        {(activeTab === 'dua' || activeTab === 'pronunciation') && (
-          <ArabicVerseBlock
-            arabicText={dua.arabicText}
-            onCopy={() => void handleCopy()}
-            copied={copiedNotice}
-          />
-        )}
-
-        {/* Pronunciation Card */}
-        {(activeTab === 'dua' || activeTab === 'pronunciation') && (
-          <View style={[styles.cardBlock, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.cardHeaderRow}>
-              <View style={[styles.smallPlayIcon, { backgroundColor: theme.primary }]}>
-                <Play size={11} color="#FFFFFF" fill="#FFFFFF" />
-              </View>
-              <Text style={[styles.cardHeaderTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                উচ্চারণ
-              </Text>
-            </View>
-            <Text style={[styles.cardBodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-              {dua.pronunciationBn}
-            </Text>
-            {activeTab === 'pronunciation' ? (
-              <Text style={[styles.disclaimer, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                দ্রষ্টব্য: বাংলা উচ্চারণ কেবল শেখার সহায়ক; সঠিক তেলাওয়াতের জন্য আরবি বর্ণ ও মাখরাজ অনুসরণ করুন।
-              </Text>
-            ) : null}
-          </View>
-        )}
-
-        {/* Meaning Card */}
-        {(activeTab === 'dua' || activeTab === 'meaning') && (
-          <View style={[styles.cardBlock, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.cardHeaderRow}>
-              <BookOpen size={17} color={theme.primary} />
-              <Text style={[styles.cardHeaderTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                অর্থ
-              </Text>
-            </View>
-            <Text style={[styles.cardBodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-              {dua.meaningBn}
-            </Text>
-            {activeTab === 'meaning' ? (
-              <View style={styles.extraMeaningBox}>
-                <View style={[styles.divider, { backgroundColor: theme.border }]} />
-                <Text style={[styles.subFieldTitle, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                  প্রেক্ষাপট ও শানে নুযূল
-                </Text>
-                <Text style={[styles.cardBodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                  {dua.contextBn}
-                </Text>
-                {dua.virtuesBn ? (
-                  <>
-                    <Text style={[styles.subFieldTitle, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold, marginTop: 8 }]}>
-                      প্রমাণিত ফজিলত
-                    </Text>
-                    <Text style={[styles.cardBodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                      {dua.virtuesBn}
-                    </Text>
-                  </>
-                ) : null}
-              </View>
-            ) : null}
-          </View>
-        )}
-
-        {/* Source Mint Card (in 'dua' overview) */}
-        {activeTab === 'dua' && (
-          <Pressable
-            onPress={() => setActiveTab('evidence')}
-            style={[
-              styles.mintCard,
-              {
-                backgroundColor: theme.mode === 'dark' ? '#162C23' : '#ECF6F0',
-                borderColor: theme.mode === 'dark' ? '#244537' : '#D0E6D9',
-              },
-            ]}
-          >
-            <View style={styles.cardHeaderRow}>
-              <Layers size={17} color={theme.primary} />
-              <Text style={[styles.cardHeaderTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                সূত্র
-              </Text>
-            </View>
-            <Text style={[styles.cardBodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-              {shortSourceStr}
-            </Text>
-          </Pressable>
-        )}
-
-        {/* Authentic Prescribed Timing & Count ONLY — NEVER mix contextBn/Shaan-e-Nuzul here */}
-        {activeTab === 'dua' && (
-          <View
-            style={[
-              styles.creamCard,
-              {
-                backgroundColor: theme.mode === 'dark' ? '#2A2416' : '#FDF7E9',
-                borderColor: theme.mode === 'dark' ? '#473D24' : '#F0E1BF',
-              },
-            ]}
-          >
-            <View style={styles.cardHeaderRow}>
-              <Clock size={17} color="#8E6216" />
-              <Text style={[styles.cardHeaderTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                কখন ও কতবার পড়বেন?
-              </Text>
-            </View>
-            <Text style={[styles.cardBodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-              {dua.prescribedTimingBn
-                ? `সময়: ${dua.prescribedTimingBn}`
-                : 'সময়: নির্দিষ্ট কোনো সময় নির্ধারিত নয় — প্রয়োজনে যেকোনো সময় পড়া যায়।'}
-            </Text>
-            <Text style={[styles.countChip, { color: '#8E6216', fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-              {dua.prescribedCount
-                ? `সংখ্যা: ${toBengaliDigits(dua.prescribedCount)} বার${dua.prescribedCountNoteBn ? ` — ${dua.prescribedCountNoteBn}` : ''}`
-                : 'সংখ্যা: হাদীসে কোনো নির্দিষ্ট সংখ্যা নির্ধারিত নয়।'}
-            </Text>
-          </View>
-        )}
-
-        {/* Full Evidence Panel + Details in 'evidence' tab */}
-        {activeTab === 'evidence' && (
-          <>
-            {dua.conditionsBn || dua.scholarlyNoteBn ? (
-              <View style={[styles.cardBlock, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                {dua.conditionsBn ? (
-                  <>
-                    <Text style={[styles.subFieldTitle, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                      প্রাসঙ্গিক শর্ত ও আদব
-                    </Text>
-                    <Text style={[styles.cardBodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                      {dua.conditionsBn}
-                    </Text>
-                  </>
-                ) : null}
-                {dua.scholarlyNoteBn ? (
-                  <>
-                    <Text style={[styles.subFieldTitle, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold, marginTop: 8 }]}>
-                      ফিকহি ও বিশেষজ্ঞ নোট
-                    </Text>
-                    <Text style={[styles.cardBodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                      {dua.scholarlyNoteBn}
-                    </Text>
-                  </>
-                ) : null}
-              </View>
-            ) : null}
-
-            <EvidencePanel evidences={evidences} />
-
-            <Pressable
-              onPress={() =>
-                router.push({
-                  pathname: '/report',
-                  params: { entityType: 'dua', entityId: dua.id, title: dua.titleBn },
-                })
-              }
-              style={[styles.reportBtn, { borderColor: theme.border, backgroundColor: theme.surface }]}
-            >
-              <Flag size={16} color={theme.error} />
-              <Text style={[styles.reportText, { color: theme.error, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                ভুল তথ্য বা অনুবাদ রিপোর্ট করুন
-              </Text>
-            </Pressable>
-          </>
-        )}
-
-        {/* Primary Emerald Audio Button ("দোয়া শুনুন") */}
+        {/* 5. Audio Playback (directly accessible when verified audio exists) */}
         {audioAsset ? (
           <Pressable
             onPress={() => void playDua(dua, audioAsset, downloaded)}
             style={({ pressed }) => [
               styles.audioBtn,
-              { backgroundColor: '#0E533A', opacity: pressed ? 0.9 : 1 },
+              { backgroundColor: theme.primary, opacity: pressed ? 0.9 : 1 },
             ]}
             accessibilityRole="button"
           >
-            <View style={styles.audioCircle}>
-              {isThisPlaying ? (
-                <Pause size={15} color="#0E533A" fill="#0E533A" />
-              ) : (
-                <Play size={15} color="#0E533A" fill="#0E533A" />
-              )}
-            </View>
-            <Text style={[styles.audioBtnText, { fontFamily: FONT_FAMILIES.bengaliBold }]}>
-              {isThisPlaying ? 'তেলাওয়াত বিরতি দিন' : 'দোয়া শুনুন'}
+            {isThisPlaying ? (
+              <Pause size={17} color={theme.primaryForeground} />
+            ) : (
+              <Play size={17} color={theme.primaryForeground} />
+            )}
+            <Text style={[styles.audioBtnText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+              {isThisPlaying ? 'তেলাওয়াত বিরতি দিন' : `আরবি তেলাওয়াত শুনুন (${audioAsset.reciterNameBn})`}
             </Text>
           </Pressable>
         ) : null}
 
-        {/* Bottom 3 Action Pills matching Reference Screen 3 */}
-        <View style={styles.bottomActionsRow}>
+        {/* 3. Bengali Pronunciation */}
+        <View style={[styles.sectionBlock, { borderBottomColor: theme.border }]}>
+          <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+            বাংলা উচ্চারণ
+          </Text>
+          <Text style={[styles.bodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+            {dua.pronunciationBn}
+          </Text>
+        </View>
+
+        {/* 4. Bengali Meaning */}
+        <View style={[styles.sectionBlock, { borderBottomColor: theme.border }]}>
+          <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+            বাংলা অর্থ
+          </Text>
+          <Text style={[styles.bodyText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+            {dua.meaningBn}
+          </Text>
+        </View>
+
+        {/* 6. When and How Often to Recite (ONLY shown if established in Quran/Sunnah) */}
+        {hasEstablishedSchedule ? (
+          <View style={[styles.scheduleRow, { backgroundColor: theme.surfaceSubtle, borderColor: theme.border }]}>
+            <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+              কখন ও কতবার পড়বেন?
+            </Text>
+            {dua.prescribedTimingBn ? (
+              <Text style={[styles.metaText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                সময়: {dua.prescribedTimingBn}
+              </Text>
+            ) : null}
+            {dua.prescribedCount ? (
+              <Text style={[styles.metaText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                সংখ্যা: {toBengaliDigits(dua.prescribedCount)} বার
+                {dua.prescribedCountNoteBn ? ` — ${dua.prescribedCountNoteBn}` : ''}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+
+        {/* 7. Authentic Source Reference */}
+        {shortSourceStr ? (
+          <View style={[styles.sectionBlock, { borderBottomColor: theme.border }]}>
+            <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+              উৎস
+            </Text>
+            <Text style={[styles.metaText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+              {shortSourceStr}
+            </Text>
+          </View>
+        ) : null}
+
+        {/* Compact Primary Actions */}
+        <View style={styles.actionsRow}>
           <Pressable
             onPress={() => void toggleFavorite(dua.id)}
             style={[
-              styles.bottomActionBtn,
+              styles.actionBtn,
               {
                 backgroundColor: isFav ? theme.surfaceSubtle : theme.surface,
                 borderColor: isFav ? theme.primary : theme.border,
@@ -368,37 +230,178 @@ export default function DuaDetailsScreen() {
             ]}
           >
             <Bookmark size={16} color={theme.primary} fill={isFav ? theme.primary : 'none'} />
-            <Text style={[styles.bottomActionText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+            <Text style={[styles.actionBtnText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
               {isFav ? 'সংরক্ষিত' : 'সংরক্ষণ'}
             </Text>
           </Pressable>
 
           <Pressable
-            onPress={() => void handleShare()}
-            style={[styles.bottomActionBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
+            onPress={() => void handleCopy()}
+            style={[styles.actionBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
           >
-            <Share2 size={16} color={theme.primary} />
-            <Text style={[styles.bottomActionText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-              শেয়ার
+            {copiedNotice ? (
+              <Check size={16} color={theme.success} />
+            ) : (
+              <Copy size={16} color={theme.primary} />
+            )}
+            <Text style={[styles.actionBtnText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+              {copiedNotice ? 'কপি হয়েছে' : 'কপি'}
             </Text>
           </Pressable>
 
           <Pressable
-            onPress={() =>
-              router.push({
-                pathname: '/amal/edit',
-                params: { duaId: dua.id },
-              })
-            }
-            style={[styles.bottomActionBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
+            onPress={() => void handleShare()}
+            style={[styles.actionBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
           >
-            <PlusCircle size={16} color={theme.primary} />
-            <Text style={[styles.bottomActionText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-              আমলে যোগ
+            <Share2 size={16} color={theme.primary} />
+            <Text style={[styles.actionBtnText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+              শেয়ার
             </Text>
           </Pressable>
         </View>
+
+        {/* Progressive Disclosure for Secondary Context & Verification */}
+        {hasSecondaryContent ? (
+          <View style={[styles.disclosureContainer, { borderColor: theme.border, backgroundColor: theme.surface }]}>
+            <Pressable
+              onPress={() => setShowSecondary((v) => !v)}
+              style={styles.disclosureHeader}
+              accessibilityRole="button"
+            >
+              <Text style={[styles.disclosureTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                প্রেক্ষাপট, ফজিলত ও বিস্তারিত দলীল
+              </Text>
+              {showSecondary ? (
+                <ChevronUp size={18} color={theme.primary} />
+              ) : (
+                <ChevronDown size={18} color={theme.primary} />
+              )}
+            </Pressable>
+
+            {showSecondary ? (
+              <View style={styles.disclosureBody}>
+                {dua.contextBn ? (
+                  <View style={styles.subField}>
+                    <Text style={[styles.subLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                      প্রেক্ষাপট ও শানে নুযূল
+                    </Text>
+                    <Text style={[styles.subValue, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                      {dua.contextBn}
+                    </Text>
+                  </View>
+                ) : null}
+
+                {dua.virtuesBn ? (
+                  <View style={styles.subField}>
+                    <Text style={[styles.subLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                      প্রমাণিত ফজিলত
+                    </Text>
+                    <Text style={[styles.subValue, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                      {dua.virtuesBn}
+                    </Text>
+                  </View>
+                ) : null}
+
+                {dua.conditionsBn ? (
+                  <View style={styles.subField}>
+                    <Text style={[styles.subLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                      শর্ত ও আদব
+                    </Text>
+                    <Text style={[styles.subValue, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                      {dua.conditionsBn}
+                    </Text>
+                  </View>
+                ) : null}
+
+                {dua.scholarlyNoteBn ? (
+                  <View style={styles.subField}>
+                    <Text style={[styles.subLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                      ফিকহি নোট
+                    </Text>
+                    <Text style={[styles.subValue, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                      {dua.scholarlyNoteBn}
+                    </Text>
+                  </View>
+                ) : null}
+
+                <EvidencePanel evidences={evidences} />
+
+                {relatedDuas.length > 0 ? (
+                  <View style={styles.relatedWrap}>
+                    <Text style={[styles.subLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                      সংশ্লিষ্ট দোয়া
+                    </Text>
+                    <View style={[styles.relatedPanel, { borderColor: theme.border }]}>
+                      {relatedDuas.map((rDua, idx) => (
+                        <DuaListItem
+                          key={rDua.id}
+                          dua={rDua}
+                          onPress={() => router.push(`/duas/${rDua.id}`)}
+                          showDivider={idx < relatedDuas.length - 1}
+                        />
+                      ))}
+                    </View>
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
+          </View>
+        ) : null}
       </ScrollView>
+
+      {/* Overflow Menu Modal for secondary actions */}
+      <Modal
+        visible={menuOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMenuOpen(false)}
+      >
+        <Pressable style={styles.modalBackdrop} onPress={() => setMenuOpen(false)}>
+          <View style={[styles.sheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <Pressable
+              onPress={() => {
+                setMenuOpen(false);
+                router.push({ pathname: '/amal/edit', params: { duaId: dua.id } });
+              }}
+              style={[styles.sheetItem, { borderBottomColor: theme.border }]}
+            >
+              <PlusCircle size={18} color={theme.primary} />
+              <Text style={[styles.sheetItemText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                দৈনিক আমলে যোগ করুন
+              </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                setMenuOpen(false);
+                router.push({ pathname: '/reminders/configure', params: { kind: 'amal', duaId: dua.id } });
+              }}
+              style={[styles.sheetItem, { borderBottomColor: theme.border }]}
+            >
+              <BellPlus size={18} color={theme.primary} />
+              <Text style={[styles.sheetItemText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                রিমাইন্ডার সেট করুন
+              </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                setMenuOpen(false);
+                router.push({
+                  pathname: '/report',
+                  params: { entityType: 'dua', entityId: dua.id, title: dua.titleBn },
+                });
+              }}
+              style={styles.sheetItemLast}
+            >
+              <Flag size={18} color={theme.error} />
+              <Text style={[styles.sheetItemText, { color: theme.error, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                ভুল তথ্য রিপোর্ট করুন
+              </Text>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -414,128 +417,34 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 20,
   },
-  topTitleArea: {
-    paddingTop: SPACING.md,
-    paddingHorizontal: SPACING.lg,
-    borderBottomWidth: 1,
-    gap: SPACING.sm,
-  },
-  title: {
-    fontSize: 19,
-    lineHeight: 29,
-    textAlign: 'center',
-  },
-  tabStrip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  tabItem: {
-    flex: 1,
-    paddingVertical: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 2.5,
-    borderBottomColor: 'transparent',
-  },
-  tabLabel: {
-    fontSize: 13,
-    lineHeight: 20,
-  },
-  scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 38 },
-  cardBlock: {
-    borderWidth: 1,
-    borderRadius: RADII.lg,
-    padding: SPACING.lg,
-    gap: 8,
-    shadowColor: '#0E241C',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 1,
-  },
-  mintCard: {
-    borderWidth: 1,
-    borderRadius: RADII.lg,
-    padding: SPACING.lg,
-    gap: 6,
-  },
-  creamCard: {
-    borderWidth: 1,
-    borderRadius: RADII.lg,
-    padding: SPACING.lg,
-    gap: 6,
-  },
-  cardHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  smallPlayIcon: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardHeaderTitle: {
-    fontSize: 14,
-    lineHeight: 22,
-  },
-  cardBodyText: {
-    fontSize: 14,
-    lineHeight: 24,
-  },
-  disclaimer: {
-    fontSize: 12,
-    lineHeight: 19,
-    marginTop: 4,
-  },
-  sourceStatusNote: {
-    fontSize: 11,
-    lineHeight: 18,
-  },
-  countChip: {
-    fontSize: 12,
-    lineHeight: 19,
-    marginTop: 2,
-  },
-  extraMeaningBox: {
-    gap: 6,
-  },
-  divider: { height: 1, marginVertical: 6 },
-  subFieldTitle: {
-    fontSize: 13,
-    lineHeight: 20,
-  },
+  scroll: { padding: SPACING.lg, gap: SPACING.lg, paddingBottom: 40 },
+  title: { fontSize: 22, lineHeight: 32 },
   audioBtn: {
-    minHeight: 52,
-    borderRadius: RADII.lg,
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: RADII.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
+    gap: 8,
     paddingHorizontal: SPACING.lg,
-    shadowColor: '#073122',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.14,
-    shadowRadius: 8,
-    elevation: 2,
   },
-  audioCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
+  audioBtnText: { fontSize: 15, lineHeight: 22 },
+  sectionBlock: {
+    paddingBottom: SPACING.md,
+    borderBottomWidth: 1,
+    gap: 6,
   },
-  audioBtnText: { color: '#FFFFFF', fontSize: 15, lineHeight: 23 },
-  bottomActionsRow: {
-    flexDirection: 'row',
-    gap: SPACING.sm,
+  sectionLabel: { fontSize: 13, lineHeight: 20 },
+  bodyText: { fontSize: 16, lineHeight: 27 },
+  metaText: { fontSize: 14, lineHeight: 22 },
+  scheduleRow: {
+    borderWidth: 1,
+    borderRadius: RADII.md,
+    padding: SPACING.md,
+    gap: 4,
   },
-  bottomActionBtn: {
+  actionsRow: { flexDirection: 'row', gap: SPACING.sm },
+  actionBtn: {
     flex: 1,
     minHeight: MIN_TOUCH_TARGET - 4,
     borderWidth: 1,
@@ -546,40 +455,57 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 8,
   },
-  bottomActionText: {
-    fontSize: 13,
-    lineHeight: 20,
-  },
-  secondaryRow: {
-    flexDirection: 'row',
-    gap: SPACING.sm,
-    justifyContent: 'center',
-    flexWrap: 'wrap',
-  },
-  smallPillBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-  },
-  smallPillText: {
-    fontSize: 12,
-    lineHeight: 18,
-  },
-  reportBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
+  actionBtnText: { fontSize: 13, lineHeight: 20 },
+  disclosureContainer: {
     borderWidth: 1,
     borderRadius: RADII.md,
-    paddingVertical: 12,
+    overflow: 'hidden',
   },
-  reportText: {
-    fontSize: 13,
-    lineHeight: 20,
+  disclosureHeader: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
   },
+  disclosureTitle: { fontSize: 14, lineHeight: 22 },
+  disclosureBody: {
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.lg,
+    gap: SPACING.md,
+  },
+  subField: { gap: 4 },
+  subLabel: { fontSize: 13, lineHeight: 20 },
+  subValue: { fontSize: 14, lineHeight: 23 },
+  relatedWrap: { gap: 8, marginTop: 4 },
+  relatedPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(24, 37, 31, 0.36)',
+    justifyContent: 'flex-end',
+    padding: SPACING.lg,
+  },
+  sheet: {
+    borderWidth: 1,
+    borderRadius: RADII.lg,
+    overflow: 'hidden',
+  },
+  sheetItem: {
+    minHeight: MIN_TOUCH_TARGET + 4,
+    paddingHorizontal: SPACING.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderBottomWidth: 1,
+  },
+  sheetItemLast: {
+    minHeight: MIN_TOUCH_TARGET + 4,
+    paddingHorizontal: SPACING.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  sheetItemText: { fontSize: 15, lineHeight: 23 },
 });

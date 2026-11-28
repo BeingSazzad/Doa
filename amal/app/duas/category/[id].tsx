@@ -26,7 +26,6 @@ export default function CategoryDuasScreen() {
       <ScreenHeader
         title={category?.nameBn ?? 'দোয়া তালিকা'}
         subtitle={`${toBengaliDigits(duas.length)}টি যাচাইকৃত দোয়া`}
-        variant="emerald"
       />
       <ScrollView contentContainerStyle={styles.scroll}>
         {duas.length === 0 ? (
@@ -37,14 +36,13 @@ export default function CategoryDuasScreen() {
             onAction={() => router.push('/duas/search')}
           />
         ) : (
-          <View style={styles.cardStack}>
+          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             {duas.map((dua, idx) => (
               <DuaListItem
                 key={dua.id}
                 dua={dua}
-                cardMode
-                badgeIndex={idx}
                 onPress={() => router.push(`/duas/${dua.id}`)}
+                showDivider={idx < duas.length - 1}
               />
             ))}
           </View>
@@ -57,5 +55,5 @@ export default function CategoryDuasScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { padding: SPACING.lg, paddingBottom: 32 },
-  cardStack: { gap: 10 },
+  listPanel: { borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
 });

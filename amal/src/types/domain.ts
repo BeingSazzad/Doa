@@ -325,6 +325,7 @@ export interface UserPreferences {
     amalEnabled: boolean;
     defaultTwoDaysBefore: boolean;
     defaultOneDayBefore: boolean;
+    prayerEndReminder20m?: boolean;
   };
   prayerCalculationMethod: 'Karachi' | 'MuslimWorldLeague' | 'UmmAlQura' | 'Egyptian';
   prayerMadhhab: 'Hanafi' | 'Shafi';

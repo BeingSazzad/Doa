@@ -1,7 +1,7 @@
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Compass } from 'lucide-react-native';
+import { Bell, Compass } from 'lucide-react-native';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { calculatePrayerTimesForLocation, formatTimeBn } from '../../src/services/PrayerTimeService';
 import { useAppStore } from '../../src/stores/useAppStore';
@@ -22,24 +22,32 @@ export default function PrayerTimesScreen() {
   const prefs = useAppStore((s) => s.snapshot?.userPreferences);
   const updatePreferences = useAppStore((s) => s.updatePreferences);
 
+  const [nowTick, setNowTick] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNowTick(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
   if (!prefs) return null;
-  const prayer = calculatePrayerTimesForLocation(prefs);
-  const todayIso = toIsoDateLocal(new Date());
+  const prayer = calculatePrayerTimesForLocation(prefs, nowTick);
+  const todayIso = toIsoDateLocal(nowTick);
 
   const rows = [
-    { name: 'সেহরির শেষ ও ফজর', time: prayer.fajr },
-    { name: 'সূর্যোদয়', time: prayer.sunrise },
-    { name: 'যোহর', time: prayer.dhuhr },
-    { name: 'আসর', time: prayer.asr },
-    { name: 'মাগরিব ও ইফতার', time: prayer.maghrib },
-    { name: 'ইশা', time: prayer.isha },
-    { name: 'রাতের শেষ তৃতীয়াংশ (তাহাজ্জুদ শুরু আনুমানিক)', time: prayer.lastThirdOfNight },
+    { name: 'সেহরির শেষ ও ফজর শুরু', time: prayer.fajr },
+    { name: 'সূর্যোদয় (ফজর শেষ)', time: prayer.sunrise },
+    { name: 'যোহর শুরু', time: prayer.dhuhr },
+    { name: 'আসর শুরু', time: prayer.asr },
+    { name: 'মাগরিব শুরু ও ইফতার', time: prayer.maghrib },
+    { name: 'ইশা শুরু', time: prayer.isha },
+    { name: 'রাতের শেষ তৃতীয়াংশ (তাহাজ্জুদ)', time: prayer.lastThirdOfNight },
   ];
+
+  const reminder20m = Boolean(prefs.notificationPreferences.prayerEndReminder20m);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <ScreenHeader
-        title="নামাজ ও সেহরি-ইফতারের সময়"
+        title="নামাজের সময়সূচি"
         subtitle={`${prefs.city === 'Dhaka' ? 'ঢাকা' : prefs.city} • ${formatBengaliDate(todayIso)}`}
         rightAction={
           <Pressable
@@ -47,23 +55,27 @@ export default function PrayerTimesScreen() {
             style={styles.headerBtn}
             accessibilityLabel="কিবলার দিক"
           >
-            <Compass size={20} color="#FFFFFF" />
+            <Compass size={20} color={theme.primary} />
           </Pressable>
         }
       />
+
       <ScrollView contentContainerStyle={styles.scroll}>
+        {/* Current Window End vs Next Prayer Start */}
         <View style={[styles.nextBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <Text style={[styles.nextLabel, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-            পরবর্তী ওয়াক্ত
+            এখনকার ওয়াক্ত: {prayer.currentPrayerNameBn}
           </Text>
           <Text style={[styles.nextTitle, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-            {prayer.nextPrayerNameBn} — {formatTimeBn(prayer.nextPrayerTime, prefs.timezone)}
+            {prayer.windowEndRemainingBn}
           </Text>
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <Text style={[styles.nextSub, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-            {prayer.countdownLabelBn}
+            পরবর্তী নামাজ শুরু: {prayer.nextPrayerNameBn} — {formatTimeBn(prayer.nextPrayerTime, prefs.timezone)} ({prayer.countdownLabelBn})
           </Text>
         </View>
 
+        {/* Daily Schedule List */}
         <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           {rows.map((r, idx) => (
             <View
@@ -84,6 +96,36 @@ export default function PrayerTimesScreen() {
               </Text>
             </View>
           ))}
+        </View>
+
+        {/* Prayer Reminder Settings (Kept contextually inside Prayer Settings, NOT cluttering Home) */}
+        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={styles.toggleRow}>
+            <View style={styles.toggleCol}>
+              <View style={styles.toggleTitleRow}>
+                <Bell size={16} color={theme.primary} />
+                <Text style={[styles.cardTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                  ওয়াক্ত শেষের ২০ মিনিট আগে রিমাইন্ডার
+                </Text>
+              </View>
+              <Text style={[styles.methodNote, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                চলমান নামাজের সময় শেষ হওয়ার ২০ মিনিট পূর্বে সতর্কবার্তা পাবেন (ডিভাইস অনুমতির সাপেক্ষে)।
+              </Text>
+            </View>
+            <Switch
+              value={reminder20m}
+              onValueChange={(val) =>
+                void updatePreferences({
+                  notificationPreferences: {
+                    ...prefs.notificationPreferences,
+                    prayerEndReminder20m: val,
+                  },
+                })
+              }
+              trackColor={{ false: theme.disabled, true: theme.primary }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
         </View>
 
         {/* Calculation Method & Madhhab */}
@@ -126,15 +168,15 @@ export default function PrayerTimesScreen() {
             })}
           </View>
 
-          <View style={styles.chipWrap}>
-            {(['Hanafi', 'Shafi'] as const).map((madh) => {
-              const active = prefs.prayerMadhhab === madh;
+          <View style={styles.madhabRow}>
+            {(['Hanafi', 'Shafi'] as const).map((madhab) => {
+              const active = prefs.prayerMadhhab === madhab;
               return (
                 <Pressable
-                  key={madh}
-                  onPress={() => void updatePreferences({ prayerMadhhab: madh })}
+                  key={madhab}
+                  onPress={() => void updatePreferences({ prayerMadhhab: madhab })}
                   style={[
-                    styles.chip,
+                    styles.madhabBtn,
                     {
                       backgroundColor: active ? theme.primary : theme.background,
                       borderColor: active ? theme.primary : theme.border,
@@ -150,7 +192,7 @@ export default function PrayerTimesScreen() {
                       },
                     ]}
                   >
-                    {madh === 'Hanafi' ? 'হানাফি আসর' : 'শাফেয়ী / জমহুর আসর'}
+                    {madhab === 'Hanafi' ? 'হানাফি (আসর)' : 'শাফেয়ী / জমহুর'}
                   </Text>
                 </Pressable>
               );
@@ -166,26 +208,38 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   headerBtn: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center' },
   scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 32 },
-  nextBox: { borderWidth: 1, borderRadius: RADII.md, padding: SPACING.lg, gap: 4 },
-  nextLabel: { fontSize: 12 },
-  nextTitle: { fontSize: 20, lineHeight: 30 },
-  nextSub: { fontSize: 13 },
+  nextBox: { borderWidth: 1, borderRadius: RADII.md, padding: SPACING.lg, gap: 6 },
+  nextLabel: { fontSize: 12, lineHeight: 19 },
+  nextTitle: { fontSize: 18, lineHeight: 27 },
+  divider: { height: 1, marginVertical: 4 },
+  nextSub: { fontSize: 13, lineHeight: 21 },
   listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
   row: {
-    minHeight: 54,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
     gap: 10,
   },
-  rowName: { flex: 1, fontSize: 14, lineHeight: 22 },
+  rowName: { fontSize: 14, lineHeight: 22, flex: 1 },
   rowTime: { fontSize: 14, lineHeight: 22 },
   card: { borderWidth: 1, borderRadius: RADII.md, padding: SPACING.lg, gap: SPACING.sm },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  toggleCol: { flex: 1, gap: 4 },
+  toggleTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   cardTitle: { fontSize: 15, lineHeight: 23 },
   methodNote: { fontSize: 12, lineHeight: 19 },
-  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 38, paddingHorizontal: 12, borderRadius: RADII.sm, borderWidth: 1, justifyContent: 'center' },
-  chipText: { fontSize: 12 },
+  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  chip: { borderWidth: 1, borderRadius: RADII.sm, paddingHorizontal: 12, paddingVertical: 8 },
+  chipText: { fontSize: 13, lineHeight: 20 },
+  madhabRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
+  madhabBtn: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET - 4,
+    borderWidth: 1,
+    borderRadius: RADII.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

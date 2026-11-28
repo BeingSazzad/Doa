@@ -21,6 +21,8 @@ export interface PrayerTimesSnapshot {
   lastThirdOfNight: Date;
   middleOfNight: Date;
   currentPrayerNameBn: string;
+  currentWindowEndTime: Date;
+  windowEndRemainingBn: string;
   nextPrayerNameBn: string;
   nextPrayerTime: Date;
   countdownLabelBn: string;
@@ -30,7 +32,7 @@ export interface PrayerTimesSnapshot {
 }
 
 const METHOD_LABELS: Record<UserPreferences['prayerCalculationMethod'], string> = {
-  Karachi: 'ইসলামিক সায়েন্সেস ইউনিভার্সিটি, করাচি (বাংলাদেশে প্রচলিত)',
+  Karachi: 'করাচি পদ্ধতি (বাংলাদেশে প্রচলিত)',
   MuslimWorldLeague: 'মুসলিম ওয়ার্ল্ড লীগ (MWL)',
   UmmAlQura: 'উম্মুল কুরা, মক্কা',
   Egyptian: 'মিশরীয় জেনারেল অথরিটি',
@@ -60,44 +62,62 @@ export function calculatePrayerTimesForLocation(
   const times = new PrayerTimes(coordinates, now, params);
   const sunnah = new SunnahTimes(times);
 
-  const schedule: Array<{ nameBn: string; time: Date }> = [
-    { nameBn: 'ফজর', time: times.fajr },
-    { nameBn: 'সূর্যোদয়', time: times.sunrise },
-    { nameBn: 'যোহর', time: times.dhuhr },
-    { nameBn: 'আসর', time: times.asr },
-    { nameBn: 'মাগরিব', time: times.maghrib },
-    { nameBn: 'ইশা', time: times.isha },
+  const schedule: Array<{ nameBn: string; time: Date; isPrayer: boolean }> = [
+    { nameBn: 'ফজর', time: times.fajr, isPrayer: true },
+    { nameBn: 'সূর্যোদয়', time: times.sunrise, isPrayer: false },
+    { nameBn: 'যোহর', time: times.dhuhr, isPrayer: true },
+    { nameBn: 'আসর', time: times.asr, isPrayer: true },
+    { nameBn: 'মাগরিব', time: times.maghrib, isPrayer: true },
+    { nameBn: 'ইশা', time: times.isha, isPrayer: true },
   ];
 
+  const tomorrow = new Date(now.getTime() + 86400000);
+  const tomorrowTimes = new PrayerTimes(coordinates, tomorrow, params);
+
   const nextIndex = schedule.findIndex((item) => item.time.getTime() > now.getTime());
-  let next = nextIndex >= 0 ? schedule[nextIndex] : undefined;
+  const nextWindowBoundary =
+    nextIndex >= 0
+      ? schedule[nextIndex]
+      : { nameBn: 'ফজর', time: tomorrowTimes.fajr, isPrayer: true };
+
+  const nextPrayerEntry =
+    schedule.find((item) => item.isPrayer && item.time.getTime() > now.getTime()) ?? {
+      nameBn: 'ফজর (আগামীকাল)',
+      time: tomorrowTimes.fajr,
+      isPrayer: true,
+    };
+
   let currentPrayerNameBn = 'ইশা';
-
-  if (nextIndex > 0) {
+  let isActivePrayerWindow = true;
+  if (nextIndex === 0) {
+    currentPrayerNameBn = 'শেষ রাত (তাহাজ্জুদ)';
+  } else if (nextIndex === 1) {
+    currentPrayerNameBn = 'ফজর';
+  } else if (nextIndex === 2) {
+    currentPrayerNameBn = 'সূর্যোদয় পরবর্তী সময় (সালাতুত দুহা)';
+    isActivePrayerWindow = false;
+  } else if (nextIndex > 2) {
     currentPrayerNameBn = schedule[nextIndex - 1].nameBn;
-  } else if (nextIndex === 0) {
-    currentPrayerNameBn = 'তাহাজ্জুদ';
   }
 
-  if (!next) {
-    const tomorrow = new Date(now.getTime() + 86400000);
-    const tomorrowTimes = new PrayerTimes(coordinates, tomorrow, params);
-    next = { nameBn: 'ফজর (আগামীকাল)', time: tomorrowTimes.fajr };
-    currentPrayerNameBn = 'ইশা';
-  }
-
-  const diffSecs = Math.max(0, Math.floor((next.time.getTime() - now.getTime()) / 1000));
-  const diffMins = Math.max(0, Math.round(diffSecs / 60));
-  const hrs = Math.floor(diffSecs / 3600);
-  const mins = Math.floor((diffSecs % 3600) / 60);
-  const secs = diffSecs % 60;
-  const countdownLabelBn =
-    hrs > 0
-      ? `${toBengaliDigits(hrs)} ঘণ্টা ${toBengaliDigits(mins)} মিনিট বাকি`
-      : `${toBengaliDigits(mins)} মিনিট বাকি`;
+  const endDiffSecs = Math.max(0, Math.floor((nextWindowBoundary.time.getTime() - now.getTime()) / 1000));
+  const hrs = Math.floor(endDiffSecs / 3600);
+  const mins = Math.floor((endDiffSecs % 3600) / 60);
+  const secs = endDiffSecs % 60;
 
   const pad2 = (n: number) => toBengaliDigits(String(n).padStart(2, '0'));
-  const countdownDigitalBn = `বাকি ${pad2(hrs)} : ${pad2(mins)} : ${pad2(secs)}`;
+  const countdownDigitalBn = `${pad2(hrs)} : ${pad2(mins)} : ${pad2(secs)}`;
+  const windowEndRemainingBn = isActivePrayerWindow
+    ? `${currentPrayerNameBn} ওয়াক্ত শেষ হতে ${hrs > 0 ? `${toBengaliDigits(hrs)} ঘণ্টা ` : ''}${toBengaliDigits(mins)} মিনিট বাকি`
+    : `যোহর শুরু হতে ${hrs > 0 ? `${toBengaliDigits(hrs)} ঘণ্টা ` : ''}${toBengaliDigits(mins)} মিনিট বাকি`;
+
+  const startDiffMins = Math.max(0, Math.round((nextPrayerEntry.time.getTime() - now.getTime()) / 60000));
+  const sHrs = Math.floor(startDiffMins / 60);
+  const sMins = startDiffMins % 60;
+  const countdownLabelBn =
+    sHrs > 0
+      ? `${toBengaliDigits(sHrs)} ঘণ্টা ${toBengaliDigits(sMins)} মিনিট বাকি`
+      : `${toBengaliDigits(sMins)} মিনিট বাকি`;
 
   return {
     fajr: times.fajr,
@@ -111,8 +131,10 @@ export function calculatePrayerTimesForLocation(
     lastThirdOfNight: sunnah.lastThirdOfTheNight,
     middleOfNight: sunnah.middleOfTheNight,
     currentPrayerNameBn,
-    nextPrayerNameBn: next.nameBn,
-    nextPrayerTime: next.time,
+    currentWindowEndTime: nextWindowBoundary.time,
+    windowEndRemainingBn,
+    nextPrayerNameBn: nextPrayerEntry.nameBn,
+    nextPrayerTime: nextPrayerEntry.time,
     countdownLabelBn,
     countdownDigitalBn,
     methodLabelBn: `${METHOD_LABELS[prefs.prayerCalculationMethod]} • ${

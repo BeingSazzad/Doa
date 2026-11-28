@@ -1,5 +1,14 @@
 import type { Interest } from '../types/domain';
 
+export interface LifestyleProfile {
+  id: string;
+  slug: string;
+  nameBn: string;
+  subtitleBn: string;
+  interestIds: string[];
+  duaIds: string[];
+}
+
 export const INTERESTS: Interest[] = [
   { id: 'int-rizq', slug: 'rizq', nameBn: 'রিজিক ও বরকত', nameEn: 'Rizq & Barakah', descriptionBn: 'হালাল রিজিক ও জীবনে বরকতের জন্য সহীহ দোয়া' },
   { id: 'int-career', slug: 'career', nameBn: 'চাকরি ও ব্যবসা', nameEn: 'Career & Business', descriptionBn: 'উপকারী কর্ম ও হালাল উপার্জনের দোয়া' },
@@ -12,4 +21,71 @@ export const INTERESTS: Interest[] = [
   { id: 'int-protection', slug: 'protection', nameBn: 'বিপদ থেকে সুরক্ষা', nameEn: 'Protection from Harm', descriptionBn: 'সকাল-সন্ধ্যা ও বদনজর থেকে সুরক্ষার দোয়া' },
   { id: 'int-iman', slug: 'iman', nameBn: 'ঈমান ও আত্মশুদ্ধি', nameEn: 'Faith & Purification', descriptionBn: 'ঈমানের দৃঢ়তা ও অন্তরের পরিশুদ্ধির দোয়া' },
   { id: 'int-akhirah', slug: 'akhirah', nameBn: 'আখিরাতের কল্যাণ', nameEn: 'Welfare of Akhirah', descriptionBn: 'দুনিয়া-আখিরাতের কল্যাণ ও জান্নাতের দোয়া' },
+];
+
+export const LIFESTYLE_PROFILES: LifestyleProfile[] = [
+  {
+    id: 'life-employee',
+    slug: 'employee',
+    nameBn: 'চাকরিজীবী',
+    subtitleBn: 'কর্মস্থলের চাপ, হালাল উপার্জন ও পথের নিরাপত্তা',
+    interestIds: ['int-career', 'int-rizq', 'int-peace'],
+    duaIds: ['dua-morning-rizq-ilm', 'dua-musa-clarity', 'dua-debt-anxiety-bukhari', 'dua-leaving-home'],
+  },
+  {
+    id: 'life-student',
+    slug: 'student',
+    nameBn: 'শিক্ষার্থী',
+    subtitleBn: 'মনোযোগ, উপকারী জ্ঞান ও পরীক্ষার প্রস্তুতি',
+    interestIds: ['int-knowledge', 'int-career'],
+    duaIds: ['dua-knowledge-increase', 'dua-musa-clarity', 'dua-morning-rizq-ilm'],
+  },
+  {
+    id: 'life-homemaker',
+    slug: 'homemaker',
+    nameBn: 'গৃহিণী',
+    subtitleBn: 'ঘর-সংসারের শান্তি, সন্তান ও দৈনন্দিন সুরক্ষা',
+    interestIds: ['int-family', 'int-protection', 'int-peace'],
+    duaIds: ['dua-family-qurratu-ayun', 'dua-children-protection', 'dua-protection-morning-evening', 'dua-after-food'],
+  },
+  {
+    id: 'life-business',
+    slug: 'business',
+    nameBn: 'ব্যবসায়ী',
+    subtitleBn: 'হালাল বরকত, ঋণ থেকে মুক্তি ও আমানতদারিতা',
+    interestIds: ['int-rizq', 'int-debt', 'int-career'],
+    duaIds: ['dua-halal-rizq-debt', 'dua-debt-anxiety-bukhari', 'dua-morning-rizq-ilm'],
+  },
+  {
+    id: 'life-jobseeker',
+    slug: 'jobseeker',
+    nameBn: 'চাকরিপ্রার্থী',
+    subtitleBn: 'উত্তম কাজের তাওফিক, ধৈর্য ও মানসিক দৃঢ়তা',
+    interestIds: ['int-career', 'int-peace', 'int-rizq'],
+    duaIds: ['dua-musa-clarity', 'dua-yunus', 'dua-morning-rizq-ilm'],
+  },
+  {
+    id: 'life-unmarried',
+    slug: 'unmarried',
+    nameBn: 'অবিবাহিত',
+    subtitleBn: 'পবিত্রতা, নেক জীবনসঙ্গী ও আত্মশুদ্ধি',
+    interestIds: ['int-family', 'int-iman'],
+    duaIds: ['dua-family-qurratu-ayun', 'dua-steadfast-iman', 'dua-sayyidul-istighfar'],
+  },
+  {
+    id: 'life-parents',
+    slug: 'parents',
+    nameBn: 'বাবা-মা',
+    subtitleBn: 'সন্তানের হিদায়াত, বদনজর থেকে সুরক্ষা ও পরিবারের কল্যাণ',
+    interestIds: ['int-family', 'int-protection'],
+    duaIds: ['dua-family-qurratu-ayun', 'dua-children-protection', 'dua-parents-mercy'],
+  },
+  {
+    id: 'life-elderly',
+    slug: 'elderly',
+    nameBn: 'বয়স্ক ব্যক্তি',
+    subtitleBn: 'সুস্থতা, তওবা-ইস্তিগফার ও আখিরাতের কল্যাণ',
+    interestIds: ['int-health', 'int-forgiveness', 'int-akhirah'],
+    duaIds: ['dua-shifa-bukhari', 'dua-ayyub-illness', 'dua-sayyidul-istighfar', 'dua-rabbana-atina'],
+  },
 ];

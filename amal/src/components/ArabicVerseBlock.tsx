@@ -19,7 +19,7 @@ export function ArabicVerseBlock({
 }: ArabicVerseBlockProps) {
   const theme = useTheme();
   const fontSize = useArabicFontSize();
-  const effectiveSize = compact ? Math.max(20, fontSize - 4) : Math.max(25, fontSize);
+  const effectiveSize = compact ? Math.max(22, fontSize - 4) : Math.max(28, Math.min(34, fontSize + 2));
 
   return (
     <View

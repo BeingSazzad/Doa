@@ -5,8 +5,7 @@ import { useAudioStore } from '../stores/useAudioStore';
 import { useAppStore } from '../stores/useAppStore';
 import { getAudioAssetForDua, getEvidencesForIds } from '../repositories/AmalRepository';
 import type { Dua } from '../types/domain';
-import { getCategoryBadgeStyle, renderCategoryIcon } from '../theme/categoryVisuals';
-import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../theme/tokens';
+import { FONT_FAMILIES, MIN_TOUCH_TARGET, SPACING } from '../theme/tokens';
 import { useTheme } from '../theme/useTheme';
 import { toBengaliDigits } from '../utils/bengali';
 
@@ -14,16 +13,14 @@ interface DuaListItemProps {
   dua: Dua;
   onPress: () => void;
   showDivider?: boolean;
-  cardMode?: boolean;
-  badgeIndex?: number;
+  badgeLabel?: string;
 }
 
 export function DuaListItem({
   dua,
   onPress,
   showDivider = true,
-  cardMode = false,
-  badgeIndex = 0,
+  badgeLabel,
 }: DuaListItemProps) {
   const theme = useTheme();
   const snapshot = useAppStore((s) => s.snapshot);
@@ -39,10 +36,6 @@ export function DuaListItem({
       : `${primaryEv.sourceName}${primaryEv.hadithNumber ? ` • ${toBengaliDigits(primaryEv.hadithNumber)}` : ''}`
     : '';
 
-  const category = snapshot?.categories.find((c) => c.id === dua.categoryIds[0]);
-  const badgeStyle = getCategoryBadgeStyle(badgeIndex);
-  const badgeBg = theme.mode === 'dark' ? badgeStyle.bgDark : badgeStyle.bgLight;
-
   const audioAsset = snapshot ? getAudioAssetForDua(snapshot, dua) : null;
   const downloaded = snapshot?.audioDownloads.find((d) => d.audioId === audioAsset?.id);
   const isThisPlaying = currentDuaId === dua.id && isPlaying;
@@ -51,26 +44,18 @@ export function DuaListItem({
     <View
       style={[
         styles.row,
-        cardMode && styles.cardRow,
         {
           backgroundColor: theme.surface,
-          borderColor: theme.border,
           borderBottomColor: theme.border,
-          borderBottomWidth: cardMode ? 1 : showDivider ? 1 : 0,
+          borderBottomWidth: showDivider ? 1 : 0,
         },
       ]}
     >
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        style={({ pressed }) => [
-          styles.contentPress,
-          { opacity: pressed ? 0.72 : 1 },
-        ]}
+        style={({ pressed }) => [styles.contentPress, { opacity: pressed ? 0.72 : 1 }]}
       >
-        <View style={[styles.badgeCircle, { backgroundColor: badgeBg }]}>
-          {renderCategoryIcon(category?.iconName ?? 'BookOpen', badgeStyle.tint, 18)}
-        </View>
         <View style={styles.textCol}>
           <Text
             numberOfLines={2}
@@ -81,17 +66,33 @@ export function DuaListItem({
           >
             {dua.titleBn}
           </Text>
-          {shortRef ? (
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.ref,
-                { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular },
-              ]}
-            >
-              {shortRef}
-            </Text>
-          ) : null}
+          <View style={styles.metaRow}>
+            {shortRef ? (
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.ref,
+                  { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular },
+                ]}
+              >
+                {shortRef}
+              </Text>
+            ) : null}
+            {badgeLabel ? (
+              <Text
+                style={[
+                  styles.kindTag,
+                  {
+                    color: theme.primary,
+                    backgroundColor: theme.surfaceSubtle,
+                    fontFamily: FONT_FAMILIES.bengaliMedium,
+                  },
+                ]}
+              >
+                {badgeLabel}
+              </Text>
+            ) : null}
+          </View>
         </View>
       </Pressable>
 
@@ -115,9 +116,9 @@ export function DuaListItem({
             ]}
           >
             {isThisPlaying ? (
-              <Pause size={16} color={theme.primaryForeground} />
+              <Pause size={15} color={theme.primaryForeground} />
             ) : (
-              <Play size={16} color={theme.primary} />
+              <Play size={15} color={theme.primary} />
             )}
           </Pressable>
         ) : null}
@@ -157,43 +158,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: SPACING.md,
-    paddingHorizontal: SPACING.md,
+    paddingHorizontal: SPACING.lg,
     gap: SPACING.sm,
     minHeight: 64,
   },
-  cardRow: {
-    borderWidth: 1,
-    borderRadius: RADII.lg,
-    shadowColor: '#0E241C',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 1,
-  },
   contentPress: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.md,
-  },
-  badgeCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
     justifyContent: 'center',
   },
   textCol: {
     flex: 1,
-    gap: 2,
+    gap: 3,
   },
   title: {
-    fontSize: 14,
-    lineHeight: 22,
+    fontSize: 15,
+    lineHeight: 23,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
   },
   ref: {
     fontSize: 12,
     lineHeight: 18,
+  },
+  kindTag: {
+    fontSize: 11,
+    lineHeight: 16,
+    paddingHorizontal: 7,
+    paddingVertical: 1,
+    borderRadius: 6,
   },
   actions: {
     flexDirection: 'row',
@@ -203,7 +199,7 @@ const styles = StyleSheet.create({
   iconBtn: {
     width: 38,
     height: MIN_TOUCH_TARGET - 8,
-    borderRadius: 20,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
   },
