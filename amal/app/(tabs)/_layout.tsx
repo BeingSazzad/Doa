@@ -1,0 +1,117 @@
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Tabs } from 'expo-router';
+import { BookOpen, Calendar, CheckSquare, Home, MoreHorizontal } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AudioMiniPlayer } from '../../src/components/AudioMiniPlayer';
+import { FONT_FAMILIES, MIN_TOUCH_TARGET } from '../../src/theme/tokens';
+import { useTheme } from '../../src/theme/useTheme';
+
+const TAB_ITEMS: Array<{
+  name: string;
+  label: string;
+  renderIcon: (color: string) => React.ReactNode;
+}> = [
+  { name: 'index', label: 'হোম', renderIcon: (c) => <Home size={20} color={c} /> },
+  { name: 'duas', label: 'দোয়া', renderIcon: (c) => <BookOpen size={20} color={c} /> },
+  { name: 'fasting', label: 'রোজা', renderIcon: (c) => <Calendar size={20} color={c} /> },
+  { name: 'amal', label: 'আমার আমল', renderIcon: (c) => <CheckSquare size={20} color={c} /> },
+  { name: 'more', label: 'আরও', renderIcon: (c) => <MoreHorizontal size={20} color={c} /> },
+];
+
+export default function TabsLayout() {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+
+  return (
+    <Tabs
+      screenOptions={{ headerShown: false }}
+      tabBar={({ state, emitter, navigateToTab }) => (
+        <View
+          style={[
+            styles.tabWrapper,
+            {
+              backgroundColor: theme.surface,
+              borderTopColor: theme.border,
+              paddingBottom: Math.max(insets.bottom, 6),
+            },
+          ]}
+        >
+          <AudioMiniPlayer />
+          <View style={styles.tabRow}>
+            {state.routes.map((route, index) => {
+              const meta = TAB_ITEMS.find((t) => t.name === route.name);
+              if (!meta) return null;
+              const focused = state.index === index;
+              const color = focused ? theme.primary : theme.textSecondary;
+
+              return (
+                <Pressable
+                  key={route.key}
+                  onPress={() => {
+                    const event = emitter.emit({
+                      type: 'tabPress',
+                      target: route.key,
+                      canPreventDefault: true,
+                    });
+                    if (!focused && !event.defaultPrevented) {
+                      navigateToTab(route.key);
+                    }
+                  }}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: focused }}
+                  style={styles.tabItem}
+                >
+                  {meta.renderIcon(color)}
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.tabLabel,
+                      {
+                        color,
+                        fontFamily: focused
+                          ? FONT_FAMILIES.bengaliBold
+                          : FONT_FAMILIES.bengaliMedium,
+                      },
+                    ]}
+                  >
+                    {meta.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      )}
+    >
+      <Tabs.Screen name="index" />
+      <Tabs.Screen name="duas" />
+      <Tabs.Screen name="fasting" />
+      <Tabs.Screen name="amal" />
+      <Tabs.Screen name="more" />
+    </Tabs>
+  );
+}
+
+const styles = StyleSheet.create({
+  tabWrapper: {
+    borderTopWidth: 1,
+  },
+  tabRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    paddingTop: 6,
+  },
+  tabItem: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  tabLabel: {
+    fontSize: 11,
+    lineHeight: 17,
+  },
+});

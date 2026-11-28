@@ -1,0 +1,21 @@
+appId: app.amal.islamic
+---
+- launchApp
+- tapOn:
+    text: "শুরু করুন"
+- tapOn:
+    text: "পরবর্তী ধাপ"
+- tapOn:
+    text: "পরবর্তী ধাপ"
+- tapOn:
+    text: "আপাতত এড়িয়ে যান"
+- assertVisible: "আসসালামু আলাইকুম"
+- tapOn:
+    text: "দোয়া"
+- tapOn:
+    text: "কুরআনিক দোয়া"
+- tapOn:
+    text: "দুনিয়া ও আখিরাতের কল্যাণের দোয়া"
+- assertVisible: "দলীল ও উৎস যাচাই"
+- tapOn:
+    text: "হোমে পিন করুন"

@@ -1,0 +1,86 @@
+import type { AudioAsset } from '../types/domain';
+
+/**
+ * Verified Quranic recitation assets from EveryAyah (Mishary Rashid Alafasy, 128kbps).
+ * Hadith-based duas without a verified recording intentionally have audioId = null
+ * so the UI honestly communicates unavailability instead of fabricating audio.
+ */
+export const AUDIO_ASSETS: AudioAsset[] = [
+  {
+    id: 'audio-quran-2-201',
+    duaId: 'dua-rabbana-atina',
+    reciterNameBn: 'শাইখ মিশারি রশিদ আল-আফাসি',
+    remoteUrl: 'https://everyayah.com/data/Alafasy_128kbps/002201.mp3',
+    bundledAssetKey: null,
+    durationMs: 0,
+    licenseNote: 'EveryAyah public Quranic recitation archive (Surah Al-Baqarah 2:201)',
+    isVerifiedRecording: true,
+    checksum: null,
+  },
+  {
+    id: 'audio-quran-21-87',
+    duaId: 'dua-yunus',
+    reciterNameBn: 'শাইখ মিশারি রশিদ আল-আফাসি',
+    remoteUrl: 'https://everyayah.com/data/Alafasy_128kbps/021087.mp3',
+    bundledAssetKey: null,
+    durationMs: 0,
+    licenseNote: 'EveryAyah public Quranic recitation archive (Surah Al-Anbiya 21:87)',
+    isVerifiedRecording: true,
+    checksum: null,
+  },
+  {
+    id: 'audio-quran-20-114',
+    duaId: 'dua-knowledge-increase',
+    reciterNameBn: 'শাইখ মিশারি রশিদ আল-আফাসি',
+    remoteUrl: 'https://everyayah.com/data/Alafasy_128kbps/020114.mp3',
+    bundledAssetKey: null,
+    durationMs: 0,
+    licenseNote: 'EveryAyah public Quranic recitation archive (Surah Taha 20:114)',
+    isVerifiedRecording: true,
+    checksum: null,
+  },
+  {
+    id: 'audio-quran-25-74',
+    duaId: 'dua-family-qurratu-ayun',
+    reciterNameBn: 'শাইখ মিশারি রশিদ আল-আফাসি',
+    remoteUrl: 'https://everyayah.com/data/Alafasy_128kbps/025074.mp3',
+    bundledAssetKey: null,
+    durationMs: 0,
+    licenseNote: 'EveryAyah public Quranic recitation archive (Surah Al-Furqan 25:74)',
+    isVerifiedRecording: true,
+    checksum: null,
+  },
+  {
+    id: 'audio-quran-17-24',
+    duaId: 'dua-parents-mercy',
+    reciterNameBn: 'শাইখ মিশারি রশিদ আল-আফাসি',
+    remoteUrl: 'https://everyayah.com/data/Alafasy_128kbps/017024.mp3',
+    bundledAssetKey: null,
+    durationMs: 0,
+    licenseNote: 'EveryAyah public Quranic recitation archive (Surah Al-Isra 17:24)',
+    isVerifiedRecording: true,
+    checksum: null,
+  },
+  {
+    id: 'audio-quran-21-83',
+    duaId: 'dua-ayyub-illness',
+    reciterNameBn: 'শাইখ মিশারি রশিদ আল-আফাসি',
+    remoteUrl: 'https://everyayah.com/data/Alafasy_128kbps/021083.mp3',
+    bundledAssetKey: null,
+    durationMs: 0,
+    licenseNote: 'EveryAyah public Quranic recitation archive (Surah Al-Anbiya 21:83)',
+    isVerifiedRecording: true,
+    checksum: null,
+  },
+  {
+    id: 'audio-quran-3-8',
+    duaId: 'dua-steadfast-iman',
+    reciterNameBn: 'শাইখ মিশারি রশিদ আল-আফাসি',
+    remoteUrl: 'https://everyayah.com/data/Alafasy_128kbps/003008.mp3',
+    bundledAssetKey: null,
+    durationMs: 0,
+    licenseNote: 'EveryAyah public Quranic recitation archive (Surah Ali Imran 3:8)',
+    isVerifiedRecording: true,
+    checksum: null,
+  },
+];

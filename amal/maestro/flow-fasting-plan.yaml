@@ -1,0 +1,15 @@
+appId: app.amal.islamic
+---
+- launchApp
+- tapOn:
+    text: "এড়িয়ে যান"
+- tapOn:
+    text: "রোজা"
+- assertVisible: "নফল রোজা ও হিজরি ক্যালেন্ডার"
+- tapOn:
+    text: "যোগ"
+- assertVisible: "২ দিন আগে (ডিফল্ট)"
+- assertVisible: "১ দিন আগে (ডিফল্ট)"
+- tapOn:
+    text: "পরিকল্পনা সংরক্ষণ করুন"
+- assertVisible: "রোজা সম্পন্ন"
