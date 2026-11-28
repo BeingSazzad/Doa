@@ -191,129 +191,129 @@ export default function MyAmalScreen() {
           accessibilityLabel="আজকের আমল সম্পন্নতার অগ্রগতি"
         />
 
-      {stats.routines.length === 0 ? (
-        <EmptyState
-          title="কোনো দৈনিক আমল নির্ধারিত নেই"
-          description="আপনার সুবিধামতো সুন্নাহ জিকির বা ব্যক্তিগত আমলের রুটিন যোগ করুন।"
-          actionLabel="নতুন আমল যোগ করুন"
-          onAction={() => router.push('/amal/edit')}
-        />
-      ) : (
-        <View style={[styles.openList, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
-          {stats.routines.map((routine, idx) => {
-            const comp = stats.todayCompletions.get(routine.id);
-            const currentCount = comp?.currentCount ?? 0;
-            const isDone = comp?.isCompleted ?? false;
-            return (
-              <View
-                key={routine.id}
-                style={[
-                  styles.routineRow,
-                  {
-                    borderBottomColor: theme.border,
-                    borderBottomWidth: idx < stats.routines.length - 1 ? 1 : 0,
-                  },
-                ]}
-              >
-                <Pressable
-                  onPress={() => {
-                    if (Platform.OS !== 'web') {
-                      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    }
-                    void incrementAmal(routine.id, todayIso);
-                  }}
-                  style={styles.routineMain}
-                  accessibilityRole="button"
+        {stats.routines.length === 0 ? (
+          <EmptyState
+            title="কোনো দৈনিক আমল নির্ধারিত নেই"
+            description="আপনার সুবিধামতো সুন্নাহ জিকির বা ব্যক্তিগত আমলের রুটিন যোগ করুন।"
+            actionLabel="নতুন আমল যোগ করুন"
+            onAction={() => router.push('/amal/edit')}
+          />
+        ) : (
+          <View style={[styles.openList, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+            {stats.routines.map((routine, idx) => {
+              const comp = stats.todayCompletions.get(routine.id);
+              const currentCount = comp?.currentCount ?? 0;
+              const isDone = comp?.isCompleted ?? false;
+              return (
+                <View
+                  key={routine.id}
+                  style={[
+                    styles.routineRow,
+                    {
+                      borderBottomColor: theme.border,
+                      borderBottomWidth: idx < stats.routines.length - 1 ? 1 : 0,
+                    },
+                  ]}
                 >
-                  {isDone ? (
-                    <CheckCircle2 size={24} color={theme.success} />
-                  ) : (
-                    <Circle size={24} color={theme.textSecondary} />
-                  )}
-                  <View style={styles.routineText}>
-                    <Text style={[styles.routineTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                      {routine.titleBn}
-                    </Text>
-                    <Text style={[styles.routineMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                      {TIME_LABELS[routine.timeOfDay] ?? routine.timeOfDay} •{' '}
-                      {routine.recurrence === 'fridays' ? 'প্রতি জুমা • ' : ''}
-                      {toBengaliDigits(currentCount)} / {toBengaliDigits(routine.targetCount)}
-                      {routine.reminderTimeHhmm ? ` • ${formatHhmm12Bn(routine.reminderTimeHhmm)}` : ''}
-                    </Text>
-                  </View>
-                </Pressable>
-
-                <View style={styles.routineActions}>
-                  {currentCount > 0 ? (
-                    <Pressable
-                      onPress={() => void undoAmal(routine.id, todayIso)}
-                      style={styles.iconBtn}
-                      accessibilityLabel="এক ধাপ কমান"
-                    >
-                      <RotateCcw size={17} color={theme.textSecondary} />
-                    </Pressable>
-                  ) : null}
-                  {routine.duaId ? (
-                    <Pressable
-                      onPress={() => router.push(`/duas/${routine.duaId}`)}
-                      style={[styles.openPill, { backgroundColor: theme.surfaceSubtle }]}
-                      accessibilityLabel="দোয়া দেখুন"
-                    >
-                      <Text style={[styles.openText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                        পড়ুন
-                      </Text>
-                    </Pressable>
-                  ) : null}
                   <Pressable
-                    onPress={() => void deleteRoutine(routine.id)}
-                    style={styles.iconBtn}
-                    accessibilityLabel="আমল মুছুন"
+                    onPress={() => {
+                      if (Platform.OS !== 'web') {
+                        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      }
+                      void incrementAmal(routine.id, todayIso);
+                    }}
+                    style={styles.routineMain}
+                    accessibilityRole="button"
                   >
-                    <Trash2 size={17} color={theme.textMuted} />
+                    {isDone ? (
+                      <CheckCircle2 size={24} color={theme.success} />
+                    ) : (
+                      <Circle size={24} color={theme.textSecondary} />
+                    )}
+                    <View style={styles.routineText}>
+                      <Text style={[styles.routineTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                        {routine.titleBn}
+                      </Text>
+                      <Text style={[styles.routineMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                        {TIME_LABELS[routine.timeOfDay] ?? routine.timeOfDay} •{' '}
+                        {routine.recurrence === 'fridays' ? 'প্রতি জুমা • ' : ''}
+                        {toBengaliDigits(currentCount)} / {toBengaliDigits(routine.targetCount)}
+                        {routine.reminderTimeHhmm ? ` • ${formatHhmm12Bn(routine.reminderTimeHhmm)}` : ''}
+                      </Text>
+                    </View>
                   </Pressable>
-                </View>
-              </View>
-            );
-          })}
-        </View>
-      )}
 
-      {/* Private Completion History */}
-      <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-        সাম্প্রতিক সম্পন্ন ইতিহাস (ব্যক্তিগত)
-      </Text>
-      {stats.recentHistory.length === 0 ? (
-        <View style={[styles.emptyHistory, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.sub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-            আজকের রুটিনে ট্যাপ করে আমল সম্পন্ন করলে এখানে ব্যক্তিগত ইতিহাস সংরক্ষিত হবে।
-          </Text>
-        </View>
-      ) : (
-        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          {stats.recentHistory.map((item, idx) => {
-            const routine = snapshot.dailyRoutines.find((r) => r.id === item.routineId);
-            return (
-              <View
-                key={item.id}
-                style={[
-                  styles.histRow,
-                  {
-                    borderBottomColor: theme.border,
-                    borderBottomWidth: idx < stats.recentHistory.length - 1 ? 1 : 0,
-                  },
-                ]}
-              >
-                <Text style={[styles.histTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                  {routine?.titleBn ?? 'দৈনিক আমল'}
-                </Text>
-                <Text style={[styles.histDate, { color: theme.success, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                  {formatBengaliDate(item.completionDate)} • সম্পন্ন
-                </Text>
-              </View>
-            );
-          })}
-        </View>
-      )}
+                  <View style={styles.routineActions}>
+                    {currentCount > 0 ? (
+                      <Pressable
+                        onPress={() => void undoAmal(routine.id, todayIso)}
+                        style={styles.iconBtn}
+                        accessibilityLabel="এক ধাপ কমান"
+                      >
+                        <RotateCcw size={17} color={theme.textSecondary} />
+                      </Pressable>
+                    ) : null}
+                    {routine.duaId ? (
+                      <Pressable
+                        onPress={() => router.push(`/duas/${routine.duaId}`)}
+                        style={[styles.openPill, { backgroundColor: theme.surfaceSubtle }]}
+                        accessibilityLabel="দোয়া দেখুন"
+                      >
+                        <Text style={[styles.openText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                          পড়ুন
+                        </Text>
+                      </Pressable>
+                    ) : null}
+                    <Pressable
+                      onPress={() => void deleteRoutine(routine.id)}
+                      style={styles.iconBtn}
+                      accessibilityLabel="আমল মুছুন"
+                    >
+                      <Trash2 size={17} color={theme.textMuted} />
+                    </Pressable>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        )}
+
+        {/* Private Completion History */}
+        <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+          সাম্প্রতিক সম্পন্ন ইতিহাস (ব্যক্তিগত)
+        </Text>
+        {stats.recentHistory.length === 0 ? (
+          <View style={[styles.emptyHistory, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <Text style={[styles.sub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+              আজকের রুটিনে ট্যাপ করে আমল সম্পন্ন করলে এখানে ব্যক্তিগত ইতিহাস সংরক্ষিত হবে।
+            </Text>
+          </View>
+        ) : (
+          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            {stats.recentHistory.map((item, idx) => {
+              const routine = snapshot.dailyRoutines.find((r) => r.id === item.routineId);
+              return (
+                <View
+                  key={item.id}
+                  style={[
+                    styles.histRow,
+                    {
+                      borderBottomColor: theme.border,
+                      borderBottomWidth: idx < stats.recentHistory.length - 1 ? 1 : 0,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.histTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                    {routine?.titleBn ?? 'দৈনিক আমল'}
+                  </Text>
+                  <Text style={[styles.histDate, { color: theme.success, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                    {formatBengaliDate(item.completionDate)} • সম্পন্ন
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -332,17 +332,17 @@ const styles = StyleSheet.create({
   },
   brandTextCol: { flex: 1, gap: 2 },
   scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 32 },
-  title: { fontSize: 20, lineHeight: 30 },
-  sub: { fontSize: 13, lineHeight: 20 },
+  title: { fontSize: 20, lineHeight: 28 },
+  sub: { fontSize: 12, lineHeight: 18 },
   addBtn: {
-    minHeight: MIN_TOUCH_TARGET - 2,
+    minHeight: MIN_TOUCH_TARGET - 4,
     paddingHorizontal: SPACING.md,
     borderRadius: RADII.sm,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
   },
-  addBtnText: { fontSize: 14 },
+  addBtnText: { fontSize: 13 },
   bentoGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -352,11 +352,11 @@ const styles = StyleSheet.create({
     width: '48.5%',
   },
   bentoCard: {
-    minHeight: 96,
+    minHeight: 90,
     borderWidth: 1,
     borderRadius: RADII.md,
     padding: SPACING.md,
-    gap: 4,
+    gap: 3,
   },
   bentoIcon: {
     width: 34,
@@ -366,16 +366,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  bentoTitle: { fontSize: 16, lineHeight: 24 },
-  bentoMeta: { fontSize: 14, lineHeight: 20 },
+  bentoTitle: { fontSize: 15, lineHeight: 22 },
+  bentoMeta: { fontSize: 13, lineHeight: 18 },
   progressHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: SPACING.xs,
   },
-  progressCount: { fontSize: 14, lineHeight: 20 },
-  sectionTitle: { fontSize: 18, lineHeight: 26 },
+  progressCount: { fontSize: 13, lineHeight: 18 },
+  sectionTitle: { fontSize: 16, lineHeight: 23 },
   openList: {
     marginHorizontal: -SPACING.lg,
     borderTopWidth: 1,
@@ -391,21 +391,21 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   routineMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH_TARGET },
-  routineText: { flex: 1, gap: 3 },
-  routineTitle: { fontSize: 16, lineHeight: 24 },
-  routineMeta: { fontSize: 14, lineHeight: 20 },
+  routineText: { flex: 1, gap: 2 },
+  routineTitle: { fontSize: 15, lineHeight: 22 },
+  routineMeta: { fontSize: 13, lineHeight: 18 },
   routineActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  iconBtn: { minWidth: 42, minHeight: 42, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { minWidth: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
   openPill: {
-    minHeight: 38,
-    paddingHorizontal: 12,
+    minHeight: 34,
+    paddingHorizontal: 11,
     borderRadius: RADII.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  openText: { fontSize: 14, lineHeight: 20 },
+  openText: { fontSize: 13, lineHeight: 18 },
   emptyHistory: { borderWidth: 1, borderRadius: RADII.md, padding: SPACING.lg },
   histRow: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md, gap: 2 },
-  histTitle: { fontSize: 15, lineHeight: 23 },
-  histDate: { fontSize: 14, lineHeight: 20 },
+  histTitle: { fontSize: 14, lineHeight: 21 },
+  histDate: { fontSize: 13, lineHeight: 18 },
 });

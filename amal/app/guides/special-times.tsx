@@ -1,7 +1,8 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { EditorialBanner } from '../../src/components/EditorialBanner';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { FONT_FAMILIES, RADII, SPACING } from '../../src/theme/tokens';
+import { FONT_FAMILIES, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 
 const SPECIAL_TIMES = [
@@ -44,7 +45,15 @@ export default function SpecialTimesGuideScreen() {
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <ScreenHeader title="দোয়া কবুলের বিশেষ সময়" subtitle="সহীহ হাদীসে বর্ণিত মুহূর্তসমূহ" />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <View style={styles.bannerWrap}>
+          <EditorialBanner
+            image={require('../../assets/images/banner-virtuous-arch.jpg')}
+            eyebrow="বিশেষ মুহূর্তসমূহ"
+            title="দোয়া কবুলের প্রমাণিত সময়"
+            subtitle="তাহাজ্জুদ থেকে জুমার আসর-মাগরিব—সহীহ হাদীসে বর্ণিত সময়গুলো জানুন"
+          />
+        </View>
+        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
           {SPECIAL_TIMES.map((item, idx) => (
             <View
               key={item.title}
@@ -75,10 +84,11 @@ export default function SpecialTimesGuideScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: SPACING.lg, paddingBottom: 32 },
-  listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
-  row: { padding: SPACING.lg, gap: 6 },
-  title: { fontSize: 15, lineHeight: 23 },
-  body: { fontSize: 14, lineHeight: 23 },
-  source: { fontSize: 12, lineHeight: 19 },
+  scroll: { paddingTop: SPACING.md, gap: SPACING.md, paddingBottom: 32 },
+  bannerWrap: { paddingHorizontal: SPACING.lg },
+  listPanel: { borderTopWidth: 1, borderBottomWidth: 1 },
+  row: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md + 2, gap: 5 },
+  title: { fontSize: 15, lineHeight: 22 },
+  body: { fontSize: 14, lineHeight: 22 },
+  source: { fontSize: 12, lineHeight: 18 },
 });

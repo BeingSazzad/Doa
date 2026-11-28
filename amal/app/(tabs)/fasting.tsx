@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Calendar as CalendarIcon, CheckCircle2, Clock, Plus, XCircle } from 'lucide-react-native';
+import { Calendar as CalendarIcon, CheckCircle2, Clock, MoonStar, Plus, XCircle } from 'lucide-react-native';
 import { EmptyState } from '../../src/components/EmptyState';
 import { NoticeBanner } from '../../src/components/NoticeBanner';
 import {
@@ -268,20 +268,25 @@ export default function FastingScreen() {
                     >
                       <Pressable
                         onPress={() => router.push(`/fasting/${item.rule.id}`)}
-                        style={styles.fastBody}
+                        style={styles.fastBodyWrap}
                       >
-                        <Text style={[styles.fastTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                          {item.rule.titleBn}
-                        </Text>
-                        <Text style={[styles.fastMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                          {item.occurrence.hijriDateLabel} • {item.occurrence.dateStatus === 'confirmed' ? 'নিশ্চিত' : 'আনুমানিক'}
-                        </Text>
-                        <Text style={[styles.fastMeta, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                          {formatBengaliDate(item.occurrence.localGregorianDate)} ({getBengaliWeekday(item.occurrence.localGregorianDate)}) •{' '}
-                          <Text style={{ color: theme.primary }}>
-                            {formatCountdownBn(item.daysRemaining)}
+                        <View style={[styles.fastIconBox, { backgroundColor: theme.surfaceSubtle }]}>
+                          <MoonStar size={17} color={theme.primary} />
+                        </View>
+                        <View style={styles.fastBody}>
+                          <Text style={[styles.fastTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                            {item.rule.titleBn}
                           </Text>
-                        </Text>
+                          <Text style={[styles.fastMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                            {item.occurrence.hijriDateLabel} • {item.occurrence.dateStatus === 'confirmed' ? 'নিশ্চিত' : 'আনুমানিক'}
+                          </Text>
+                          <Text style={[styles.fastMeta, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                            {formatBengaliDate(item.occurrence.localGregorianDate)} ({getBengaliWeekday(item.occurrence.localGregorianDate)}) •{' '}
+                            <Text style={{ color: theme.primary }}>
+                              {formatCountdownBn(item.daysRemaining)}
+                            </Text>
+                          </Text>
+                        </View>
                       </Pressable>
 
                       <Pressable
@@ -611,27 +616,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   topHeader: { paddingHorizontal: SPACING.md, borderBottomWidth: 1 },
-  title: { fontSize: 20, lineHeight: 30 },
+  title: { fontSize: 20, lineHeight: 28 },
   tabBar: { flexDirection: 'row' },
   segBtn: {
     flex: 1,
-    minHeight: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET - 4,
     borderBottomWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 4,
   },
-  segText: { fontSize: 14, lineHeight: 20 },
+  segText: { fontSize: 13, lineHeight: 19 },
   scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 32 },
   filterRow: { gap: SPACING.sm },
   filterChip: {
-    minHeight: 42,
-    paddingHorizontal: 14,
+    minHeight: 38,
+    paddingHorizontal: 13,
     borderRadius: RADII.full,
     borderWidth: 1,
     justifyContent: 'center',
   },
-  filterText: { fontSize: 14, lineHeight: 20 },
+  filterText: { fontSize: 13, lineHeight: 18 },
   listPanel: {
     marginHorizontal: -SPACING.lg,
     borderTopWidth: 1,
@@ -639,24 +644,32 @@ const styles = StyleSheet.create({
   },
   fastRow: {
     paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md + 2,
+    paddingVertical: SPACING.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
   },
-  fastBody: { flex: 1, gap: 3 },
-  fastTitle: { fontSize: 16, lineHeight: 24 },
-  fastMeta: { fontSize: 14, lineHeight: 21 },
+  fastBodyWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
+  fastIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: RADII.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fastBody: { flex: 1, gap: 2 },
+  fastTitle: { fontSize: 15, lineHeight: 22 },
+  fastMeta: { fontSize: 13, lineHeight: 18 },
   planBtn: {
-    minHeight: 44,
-    paddingHorizontal: 14,
+    minHeight: 38,
+    paddingHorizontal: 12,
     borderRadius: RADII.full,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 4,
   },
-  planBtnText: { fontSize: 14, lineHeight: 20 },
+  planBtnText: { fontSize: 13, lineHeight: 18 },
   planCard: { padding: SPACING.lg, gap: SPACING.sm },
   planTop: { flexDirection: 'row', justifyContent: 'space-between' },
   planActionsRow: { flexDirection: 'row', gap: 8, marginTop: 4 },

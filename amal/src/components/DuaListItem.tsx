@@ -1,12 +1,22 @@
 import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { ChevronRight, Heart, Pause, Play } from 'lucide-react-native';
+import {
+  BookMarked,
+  BookOpen,
+  ChevronRight,
+  Compass,
+  HandHeart,
+  Heart,
+  Pause,
+  Play,
+  Sparkles,
+} from 'lucide-react-native';
 import { useAudioStore } from '../stores/useAudioStore';
 import { useAppStore } from '../stores/useAppStore';
 import { getAudioAssetForDua, getEvidencesForIds } from '../repositories/AmalRepository';
-import type { Dua } from '../types/domain';
-import { FONT_FAMILIES, MIN_TOUCH_TARGET, SPACING } from '../theme/tokens';
+import type { Dua, IslamicContentType } from '../types/domain';
+import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../theme/tokens';
 import { useTheme } from '../theme/useTheme';
 import { toBengaliDigits } from '../utils/bengali';
 
@@ -15,6 +25,21 @@ interface DuaListItemProps {
   onPress: () => void;
   showDivider?: boolean;
   badgeLabel?: string;
+}
+
+function renderContentTypeIcon(contentType: IslamicContentType | undefined, color: string) {
+  switch (contentType) {
+    case 'quran_amal':
+      return <BookOpen size={17} color={color} />;
+    case 'dhikr':
+      return <Sparkles size={17} color={color} />;
+    case 'social_deed':
+      return <HandHeart size={17} color={color} />;
+    case 'action':
+      return <Compass size={17} color={color} />;
+    default:
+      return <BookMarked size={17} color={color} />;
+  }
 }
 
 export function DuaListItem({
@@ -57,6 +82,9 @@ export function DuaListItem({
         accessibilityRole="button"
         style={({ pressed }) => [styles.contentPress, { opacity: pressed ? 0.72 : 1 }]}
       >
+        <View style={[styles.typeBadge, { backgroundColor: theme.surfaceSubtle }]}>
+          {renderContentTypeIcon(dua.contentType, theme.primary)}
+        </View>
         <View style={styles.textCol}>
           <Text
             numberOfLines={2}
@@ -163,38 +191,47 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: SPACING.md + 2,
+    paddingVertical: SPACING.md,
     paddingHorizontal: SPACING.lg,
     gap: SPACING.sm,
-    minHeight: 68,
+    minHeight: 62,
   },
   contentPress: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+  },
+  typeBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: RADII.md,
+    alignItems: 'center',
     justifyContent: 'center',
   },
   textCol: {
     flex: 1,
-    gap: 4,
+    gap: 2,
   },
   title: {
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 15,
+    lineHeight: 22,
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 6,
   },
   ref: {
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 13,
+    lineHeight: 18,
   },
   kindTag: {
-    fontSize: 12,
-    lineHeight: 18,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    fontSize: 11,
+    lineHeight: 16,
+    paddingHorizontal: 7,
+    paddingVertical: 1,
     borderRadius: 6,
   },
   actions: {

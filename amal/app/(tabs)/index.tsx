@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ImageBackground,
+  Image,
   Platform,
   Pressable,
   RefreshControl,
@@ -165,11 +165,12 @@ export default function HomeScreen() {
       }
     >
       {/* Top Emerald Mosque Hero (Home Only — backdrop stays dark emerald in both light & dark themes, so hero ink stays crisp white) */}
-      <ImageBackground
-        source={require('../../assets/images/home-hero-bg.jpg')}
-        resizeMode="cover"
-        style={[styles.heroBand, { backgroundColor: '#0D3B2B' }]}
-      >
+      <View style={[styles.heroBand, { backgroundColor: '#0D3B2B' }]}>
+        <Image
+          source={require('../../assets/images/home-hero-bg.jpg')}
+          resizeMode="cover"
+          style={styles.heroBgImage}
+        />
         <View pointerEvents="none" style={styles.heroScrim} />
         <View style={styles.headerRow}>
           <View style={styles.headerTextCol}>
@@ -234,7 +235,7 @@ export default function HomeScreen() {
             </Text>
           </View>
         </Pressable>
-      </ImageBackground>
+      </View>
 
       {/* Main Content Flow */}
       <View style={styles.bodyContent}>
@@ -247,61 +248,61 @@ export default function HomeScreen() {
             accessibilityLabel="পাঁচ ওয়াক্তের নামাজের সময়সূচি"
             style={[styles.fivePrayerStrip, { backgroundColor: theme.surface, borderColor: theme.border }]}
           >
-          {fiveSlots.map((slot) => {
-            const isActive = prayer.currentPrayerNameBn === slot.name;
-            return (
-              <View
-                key={slot.name}
-                style={[
-                  styles.prayerSlot,
-                  isActive
-                    ? {
+            {fiveSlots.map((slot) => {
+              const isActive = prayer.currentPrayerNameBn === slot.name;
+              return (
+                <View
+                  key={slot.name}
+                  style={[
+                    styles.prayerSlot,
+                    isActive
+                      ? {
                         backgroundColor: theme.surfaceSubtle,
                         borderColor: theme.primary,
                         borderWidth: 1,
                       }
-                    : null,
-                ]}
-              >
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    styles.slotName,
-                    {
-                      color: isActive ? theme.primary : theme.textSecondary,
-                      fontFamily: isActive ? FONT_FAMILIES.bengaliBold : FONT_FAMILIES.bengaliMedium,
-                    },
+                      : null,
                   ]}
                 >
-                  {slot.name}
-                </Text>
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    styles.slotPeriod,
-                    {
-                      color: isActive ? theme.primary : theme.textMuted,
-                      fontFamily: FONT_FAMILIES.bengaliRegular,
-                    },
-                  ]}
-                >
-                  {formatTimePeriodBn(slot.time, prefs.timezone)}
-                </Text>
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    styles.slotTime,
-                    {
-                      color: isActive ? theme.primary : theme.textPrimary,
-                      fontFamily: isActive ? FONT_FAMILIES.bengaliBold : FONT_FAMILIES.bengaliSemiBold,
-                    },
-                  ]}
-                >
-                  {formatCompactTimeBn(slot.time, prefs.timezone)}
-                </Text>
-              </View>
-            );
-          })}
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.slotName,
+                      {
+                        color: isActive ? theme.primary : theme.textSecondary,
+                        fontFamily: isActive ? FONT_FAMILIES.bengaliBold : FONT_FAMILIES.bengaliMedium,
+                      },
+                    ]}
+                  >
+                    {slot.name}
+                  </Text>
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.slotPeriod,
+                      {
+                        color: isActive ? theme.primary : theme.textMuted,
+                        fontFamily: FONT_FAMILIES.bengaliRegular,
+                      },
+                    ]}
+                  >
+                    {formatTimePeriodBn(slot.time, prefs.timezone)}
+                  </Text>
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.slotTime,
+                      {
+                        color: isActive ? theme.primary : theme.textPrimary,
+                        fontFamily: isActive ? FONT_FAMILIES.bengaliBold : FONT_FAMILIES.bengaliSemiBold,
+                      },
+                    ]}
+                  >
+                    {formatCompactTimeBn(slot.time, prefs.timezone)}
+                  </Text>
+                </View>
+              );
+            })}
           </PressableScale>
         </FadeSlideIn>
 
@@ -549,6 +550,15 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.lg,
     gap: SPACING.md,
   },
+  heroBgImage: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+  },
   heroScrim: {
     position: 'absolute',
     top: 0,
@@ -570,11 +580,11 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: SPACING.sm,
   },
-  greeting: { fontSize: 24, lineHeight: 32 },
+  greeting: { fontSize: 22, lineHeight: 29 },
   districtPill: {
-    minHeight: 30,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    minHeight: 28,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
     borderRadius: RADII.full,
     backgroundColor: 'rgba(255, 255, 255, 0.16)',
     borderWidth: 1,
@@ -583,8 +593,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  districtPillText: { fontSize: 14, lineHeight: 19 },
-  dateLine: { fontSize: 14, lineHeight: 21 },
+  districtPillText: { fontSize: 13, lineHeight: 18 },
+  dateLine: { fontSize: 13, lineHeight: 19 },
   iconBtn: {
     width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,
@@ -603,16 +613,16 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   prayerCol: { flex: 1, gap: 2 },
-  prayerEyebrow: { fontSize: 14, lineHeight: 20 },
-  prayerMainTitle: { fontSize: 28, lineHeight: 36 },
-  prayerWindowText: { fontSize: 14, lineHeight: 20 },
+  prayerEyebrow: { fontSize: 12, lineHeight: 17 },
+  prayerMainTitle: { fontSize: 25, lineHeight: 32 },
+  prayerWindowText: { fontSize: 13, lineHeight: 19 },
   heroRightCol: { alignItems: 'flex-end', gap: 2 },
-  timerText: { fontSize: 22, lineHeight: 30, fontVariant: ['tabular-nums'] },
-  nextPrayerMini: { fontSize: 14, lineHeight: 20 },
+  timerText: { fontSize: 21, lineHeight: 27, fontVariant: ['tabular-nums'] },
+  nextPrayerMini: { fontSize: 13, lineHeight: 18 },
   bodyContent: {
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.lg,
-    gap: SPACING.xl,
+    gap: SPACING.lg + 2,
   },
   fivePrayerStrip: {
     flexDirection: 'row',
@@ -625,43 +635,43 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: SPACING.sm + 2,
+    paddingVertical: SPACING.sm + 1,
     paddingHorizontal: 2,
     borderRadius: RADII.sm,
     gap: 2,
   },
-  slotName: { fontSize: 14, lineHeight: 19 },
-  slotPeriod: { fontSize: 12, lineHeight: 16 },
-  slotTime: { fontSize: 15, lineHeight: 21, fontVariant: ['tabular-nums'] },
+  slotName: { fontSize: 13, lineHeight: 18 },
+  slotPeriod: { fontSize: 11, lineHeight: 15 },
+  slotTime: { fontSize: 14, lineHeight: 19, fontVariant: ['tabular-nums'] },
   searchBar: {
-    minHeight: MIN_TOUCH_TARGET + 4,
+    minHeight: MIN_TOUCH_TARGET,
     borderRadius: RADII.lg,
     paddingHorizontal: SPACING.md + 2,
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
   },
-  searchPlaceholder: { fontSize: 15, lineHeight: 22, flex: 1 },
+  searchPlaceholder: { fontSize: 14, lineHeight: 20, flex: 1 },
   quickGrid: { flexDirection: 'row', gap: SPACING.xs },
   quickTile: {
-    minHeight: 80,
+    minHeight: 76,
     alignItems: 'center',
     justifyContent: 'center',
     gap: SPACING.xs + 2,
     paddingVertical: SPACING.xs,
   },
   quickIconBg: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  quickLabel: { fontSize: 14, lineHeight: 20, textAlign: 'center' },
+  quickLabel: { fontSize: 13, lineHeight: 18, textAlign: 'center' },
   section: { gap: SPACING.sm },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sectionTitle: { fontSize: 18, lineHeight: 26 },
+  sectionTitle: { fontSize: 16, lineHeight: 23 },
   seeAllBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -669,7 +679,7 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH_TARGET,
     paddingVertical: SPACING.xs,
   },
-  seeAllText: { fontSize: 14, lineHeight: 20 },
+  seeAllText: { fontSize: 13, lineHeight: 18 },
   compactEmptyRow: {
     borderBottomWidth: 1,
     paddingVertical: SPACING.md,
@@ -678,7 +688,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: SPACING.sm,
   },
-  compactEmptyText: { fontSize: 14, lineHeight: 22, flex: 1 },
+  compactEmptyText: { fontSize: 13, lineHeight: 20, flex: 1 },
   plainList: {
     marginHorizontal: -SPACING.lg,
     borderTopWidth: 1,
@@ -688,15 +698,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: RADII.lg,
     paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md + 2,
+    paddingVertical: SPACING.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: SPACING.sm,
   },
-  fastMetaCol: { flex: 1, gap: 3 },
-  fastTitle: { fontSize: 16, lineHeight: 24 },
-  fastSub: { fontSize: 14, lineHeight: 21 },
-  badgePill: { paddingHorizontal: SPACING.sm + 2, paddingVertical: SPACING.xs + 2, borderRadius: RADII.sm },
-  badgePillText: { fontSize: 13, lineHeight: 19 },
+  fastMetaCol: { flex: 1, gap: 2 },
+  fastTitle: { fontSize: 15, lineHeight: 22 },
+  fastSub: { fontSize: 13, lineHeight: 19 },
+  badgePill: { paddingHorizontal: SPACING.sm + 2, paddingVertical: SPACING.xs + 1, borderRadius: RADII.sm },
+  badgePillText: { fontSize: 12, lineHeight: 17 },
 });

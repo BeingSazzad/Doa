@@ -1,7 +1,21 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { BookMarked, ChevronRight, Heart, Search, Sparkles } from 'lucide-react-native';
+import {
+  BookMarked,
+  Briefcase,
+  ChevronRight,
+  Coins,
+  Compass,
+  GraduationCap,
+  Heart,
+  HeartHandshake,
+  Home,
+  Search,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react-native';
+import { EditorialBanner } from '../../src/components/EditorialBanner';
 import { LIFESTYLE_PROFILES } from '../../src/content';
 import { getCategoriesWithCounts } from '../../src/repositories/AmalRepository';
 import { useAppStore } from '../../src/stores/useAppStore';
@@ -9,6 +23,29 @@ import { renderCategoryIcon } from '../../src/theme/categoryVisuals';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 import { toBengaliDigits } from '../../src/utils/bengali';
+
+function renderProfileIcon(id: string, color: string) {
+  switch (id) {
+    case 'life-employee':
+      return <Briefcase size={18} color={color} />;
+    case 'life-student':
+      return <GraduationCap size={18} color={color} />;
+    case 'life-homemaker':
+      return <Home size={18} color={color} />;
+    case 'life-business':
+      return <Coins size={18} color={color} />;
+    case 'life-jobseeker':
+      return <Compass size={18} color={color} />;
+    case 'life-unmarried':
+      return <Heart size={18} color={color} />;
+    case 'life-parents':
+      return <HeartHandshake size={18} color={color} />;
+    case 'life-elderly':
+      return <ShieldCheck size={18} color={color} />;
+    default:
+      return <Sparkles size={18} color={color} />;
+  }
+}
 
 const CATEGORY_HINTS_BN: Record<string, string> = {
   'cat-daily': 'খাবার, ঘুম, ওযু, ঘর থেকে বের হওয়া',
@@ -181,25 +218,30 @@ export default function DuaCategoriesScreen() {
                 </Pressable>
               ))}
             </View>
+
+            <View style={styles.bannerWrap}>
+              <EditorialBanner
+                image={require('../../assets/images/banner-quran-lantern.jpg')}
+                eyebrow="পড়ার আগে জানুন"
+                title="দোয়া করার আদব ও কবুলের সময়"
+                subtitle="সহীহ হাদীসের আলোকে দোয়া কবুলের বিশেষ মুহূর্ত ও নিয়ম"
+                actionLabel="গাইড পড়ুন"
+                onPress={() => router.push('/guides/dua-etiquette')}
+              />
+            </View>
           </>
         ) : (
           <View style={styles.section}>
-            <Pressable
-              onPress={() => router.push('/amal/virtuous')}
-              style={[
-                styles.shortcutBtn,
-                {
-                  backgroundColor: theme.surfaceSubtle,
-                  marginHorizontal: SPACING.lg,
-                  marginBottom: SPACING.xs,
-                },
-              ]}
-            >
-              <Sparkles size={18} color={theme.primary} />
-              <Text style={[styles.shortcutText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                ফজিলতপূর্ণ আমল সংগ্রহ দেখুন
-              </Text>
-            </Pressable>
+            <View style={styles.bannerWrap}>
+              <EditorialBanner
+                image={require('../../assets/images/banner-virtuous-arch.jpg')}
+                eyebrow="বিশেষ সংগ্রহ"
+                title="ফজিলতপূর্ণ আমল সংগ্রহ"
+                subtitle="জুমা, মসজিদ, জিকির ও সদকার যাচাইকৃত সওয়াবের আমলসমূহ"
+                actionLabel="সব আমল দেখুন"
+                onPress={() => router.push('/amal/virtuous')}
+              />
+            </View>
             <View style={[styles.openList, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
               {LIFESTYLE_PROFILES.map((prof, idx) => (
                 <Pressable
@@ -214,6 +256,9 @@ export default function DuaCategoriesScreen() {
                     },
                   ]}
                 >
+                  <View style={[styles.iconBox, { backgroundColor: theme.surfaceSubtle }]}>
+                    {renderProfileIcon(prof.id, theme.primary)}
+                  </View>
                   <View style={styles.catTextCol}>
                     <Text style={[styles.catName, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
                       {prof.nameBn}
@@ -247,7 +292,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  pageTitle: { fontSize: 20, lineHeight: 30 },
+  pageTitle: { fontSize: 20, lineHeight: 28 },
   headerSearchBtn: {
     width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,
@@ -257,14 +302,14 @@ const styles = StyleSheet.create({
   scroll: { paddingTop: SPACING.lg, paddingBottom: SPACING.xxxl, gap: SPACING.md },
   searchBar: {
     marginHorizontal: SPACING.lg,
-    minHeight: MIN_TOUCH_TARGET + 4,
+    minHeight: MIN_TOUCH_TARGET,
     borderRadius: RADII.lg,
     paddingHorizontal: SPACING.md + 2,
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
   },
-  searchPlaceholder: { fontSize: 15, lineHeight: 22, flex: 1 },
+  searchPlaceholder: { fontSize: 14, lineHeight: 20, flex: 1 },
   segmentBar: {
     marginHorizontal: SPACING.lg,
     flexDirection: 'row',
@@ -272,16 +317,16 @@ const styles = StyleSheet.create({
   },
   segmentBtn: {
     flex: 1,
-    minHeight: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET - 4,
     borderBottomWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segmentText: { fontSize: 15, lineHeight: 22 },
+  segmentText: { fontSize: 14, lineHeight: 20 },
   shortcutRow: { flexDirection: 'row', gap: SPACING.sm, paddingHorizontal: SPACING.lg },
   shortcutBtn: {
     flex: 1,
-    minHeight: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET - 4,
     borderRadius: RADII.md,
     flexDirection: 'row',
     alignItems: 'center',
@@ -289,29 +334,30 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
     paddingHorizontal: SPACING.sm,
   },
-  shortcutText: { fontSize: 14, lineHeight: 21 },
-  section: { gap: SPACING.sm },
+  shortcutText: { fontSize: 13, lineHeight: 19 },
+  section: { gap: SPACING.md },
+  bannerWrap: { paddingHorizontal: SPACING.lg, marginTop: SPACING.xs },
   openList: {
     borderTopWidth: 1,
     borderBottomWidth: 1,
   },
   catRow: {
-    minHeight: 68,
+    minHeight: 60,
     paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md + 2,
+    paddingVertical: SPACING.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.md,
   },
   iconBox: {
-    width: 40,
-    height: 40,
+    width: 38,
+    height: 38,
     borderRadius: RADII.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  catTextCol: { flex: 1, gap: 3 },
-  catName: { fontSize: 17, lineHeight: 25 },
-  catCount: { fontSize: 14, lineHeight: 20 },
-  countPill: { fontSize: 14, lineHeight: 20 },
+  catTextCol: { flex: 1, gap: 2 },
+  catName: { fontSize: 15, lineHeight: 22 },
+  catCount: { fontSize: 13, lineHeight: 18 },
+  countPill: { fontSize: 13, lineHeight: 18 },
 });

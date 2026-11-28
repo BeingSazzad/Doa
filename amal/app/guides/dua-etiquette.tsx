@@ -1,7 +1,8 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { EditorialBanner } from '../../src/components/EditorialBanner';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { FONT_FAMILIES, RADII, SPACING } from '../../src/theme/tokens';
+import { FONT_FAMILIES, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 
 const ETIQUETTE_ITEMS = [
@@ -39,7 +40,15 @@ export default function DuaEtiquetteGuideScreen() {
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <ScreenHeader title="দোয়ার আদব ও শর্ত" subtitle="কুরআন ও সহীহ হাদীসের আলোকে" />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <View style={styles.bannerWrap}>
+          <EditorialBanner
+            image={require('../../assets/images/banner-quran-lantern.jpg')}
+            eyebrow="সুন্নাহভিত্তিক গাইড"
+            title="দোয়া করার আদব ও শর্ত"
+            subtitle="কুরআন ও সহীহ হাদীসের আলোকে দোয়া কবুলের সঠিক পথ"
+          />
+        </View>
+        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
           {ETIQUETTE_ITEMS.map((item, idx) => (
             <View
               key={item.title}
@@ -70,10 +79,11 @@ export default function DuaEtiquetteGuideScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: SPACING.lg, paddingBottom: 32 },
-  listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
-  row: { padding: SPACING.lg, gap: 6 },
-  title: { fontSize: 15, lineHeight: 23 },
-  body: { fontSize: 14, lineHeight: 23 },
-  source: { fontSize: 12, lineHeight: 19 },
+  scroll: { paddingTop: SPACING.md, gap: SPACING.md, paddingBottom: 32 },
+  bannerWrap: { paddingHorizontal: SPACING.lg },
+  listPanel: { borderTopWidth: 1, borderBottomWidth: 1 },
+  row: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md + 2, gap: 5 },
+  title: { fontSize: 15, lineHeight: 22 },
+  body: { fontSize: 14, lineHeight: 22 },
+  source: { fontSize: 12, lineHeight: 18 },
 });

@@ -86,3 +86,16 @@ export const FONT_FAMILIES = {
 } as const;
 
 export const MIN_TOUCH_TARGET = 48;
+
+/** Balanced modern mobile typography scale calibrated for Anek Bangla optical sizing. */
+export const TYPOGRAPHY = {
+  heroDisplay: { fontSize: 24, lineHeight: 31 },
+  heroTimer: { fontSize: 21, lineHeight: 27 },
+  pageTitle: { fontSize: 20, lineHeight: 28 },
+  sectionTitle: { fontSize: 16, lineHeight: 23 },
+  rowTitle: { fontSize: 15, lineHeight: 22 },
+  body: { fontSize: 14, lineHeight: 21 },
+  secondary: { fontSize: 13, lineHeight: 19 },
+  caption: { fontSize: 12, lineHeight: 17 },
+  micro: { fontSize: 11, lineHeight: 16 },
+} as const;

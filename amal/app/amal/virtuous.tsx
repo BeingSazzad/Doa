@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Search } from 'lucide-react-native';
 import { DuaListItem } from '../../src/components/DuaListItem';
+import { EditorialBanner } from '../../src/components/EditorialBanner';
 import { EmptyState } from '../../src/components/EmptyState';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { DEED_COLLECTION_FILTERS } from '../../src/content';
@@ -122,6 +123,15 @@ export default function VirtuousDeedsScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.bannerWrap}>
+          <EditorialBanner
+            image={require('../../assets/images/banner-virtuous-arch.jpg')}
+            eyebrow="কুরআন ও সহীহ সুন্নাহ"
+            title="প্রতিদিনের ফজিলতপূর্ণ আমল"
+            subtitle="সহজ আমল, অশেষ সওয়াব—সহীহ দলীল, সংখ্যা ও শর্তসহ জানুন"
+          />
+        </View>
+
         <Text style={[styles.countText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
           {toBengaliDigits(items.length)}টি যাচাইকৃত আমল • দলীল ও শর্তসহ
         </Text>
@@ -168,19 +178,22 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   chip: {
-    minHeight: MIN_TOUCH_TARGET - 8,
+    minHeight: MIN_TOUCH_TARGET - 10,
     paddingHorizontal: SPACING.md,
     borderRadius: RADII.sm,
     borderWidth: 1,
     justifyContent: 'center',
   },
-  chipText: { fontSize: 14, lineHeight: 20 },
+  chipText: { fontSize: 13, lineHeight: 18 },
   scroll: {
     paddingTop: SPACING.md,
     gap: SPACING.md,
     paddingBottom: SPACING.xxxl,
   },
-  countText: { fontSize: 14, lineHeight: 20, paddingHorizontal: SPACING.lg },
+  bannerWrap: {
+    paddingHorizontal: SPACING.lg,
+  },
+  countText: { fontSize: 13, lineHeight: 19, paddingHorizontal: SPACING.lg },
   listPanel: {
     borderTopWidth: 1,
     borderBottomWidth: 1,
