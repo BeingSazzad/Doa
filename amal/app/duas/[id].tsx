@@ -205,7 +205,7 @@ export default function DuaDetailsScreen() {
                   <Play size={17} color={theme.primaryForeground} />
                 )}
                 <Text style={[styles.audioBtnText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                  {isThisPlaying ? 'তেলাওয়াত বিরতি দিন' : `আরবি তেলাওয়াত শুনুন (${audioAsset.reciterNameBn})`}
+                  {isThisPlaying ? 'তেলাওয়াত থামান' : 'তেলাওয়াত শুনুন'}
                 </Text>
               </PressableScale>
             ) : null}
