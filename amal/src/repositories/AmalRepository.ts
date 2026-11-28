@@ -1,4 +1,5 @@
 import { isReviewStatusVisible, type ContentVisibilityMode } from '../content';
+import { CURATED_RELATED_MAP, TOPIC_ORDER_INDEX } from '../content/curationMap';
 import type {
   AudioAsset,
   Category,
@@ -116,7 +117,17 @@ export function searchDuasRanked(
   }
 
   return scored
-    .sort((a, b) => b.score - a.score)
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (filters.categoryId) {
+        const aPrimary = a.dua.categoryIds[0] === filters.categoryId ? 0 : 1;
+        const bPrimary = b.dua.categoryIds[0] === filters.categoryId ? 0 : 1;
+        if (aPrimary !== bPrimary) return aPrimary - bPrimary;
+      }
+      const aOrder = TOPIC_ORDER_INDEX.get(a.dua.id) ?? 9999;
+      const bOrder = TOPIC_ORDER_INDEX.get(b.dua.id) ?? 9999;
+      return aOrder - bOrder;
+    })
     .map(({ dua, matchKind }) => ({ dua, matchKind }));
 }
 
@@ -286,30 +297,44 @@ export function getRelatedDuas(
   mode: ContentVisibilityMode = 'verified_demo',
   limit = 4
 ): Dua[] {
+  const curatedOrder = CURATED_RELATED_MAP[dua.id] ?? [];
+  const curatedIndex = new Map(curatedOrder.map((id, i) => [id, i]));
   const explicitSet = new Set(dua.relatedContentIds ?? []);
   const tagSet = new Set(dua.deedTags ?? []);
   const interestSet = new Set(dua.interestIds);
   const categorySet = new Set(dua.categoryIds);
 
+  const broadTags = new Set<DeedCollectionTag>(['daily', 'salah']);
+
   const scored = getVisibleDuas(snapshot, mode)
     .filter((candidate) => candidate.id !== dua.id)
     .map((candidate) => {
       let score = 0;
+      const cIdx = curatedIndex.get(candidate.id);
+      if (cIdx !== undefined) {
+        score += 300 - cIdx;
+      }
       if (explicitSet.has(candidate.id)) score += 100;
       if (candidate.relatedContentIds?.includes(dua.id)) score += 60;
       for (const tag of candidate.deedTags ?? []) {
-        if (tagSet.has(tag)) score += 20;
+        if (tagSet.has(tag)) {
+          score += broadTags.has(tag) ? 3 : 20;
+        }
       }
       for (const intId of candidate.interestIds) {
         if (interestSet.has(intId)) score += 10;
       }
       for (const catId of candidate.categoryIds) {
-        if (categorySet.has(catId)) score += 5;
+        if (categorySet.has(catId)) score += 6;
       }
+      if (candidate.categoryIds[0] === dua.categoryIds[0]) score += 4;
       return { candidate, score };
     })
-    .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score);
+    .filter((item) => item.score >= 15)
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return (TOPIC_ORDER_INDEX.get(a.candidate.id) ?? 9999) - (TOPIC_ORDER_INDEX.get(b.candidate.id) ?? 9999);
+    });
 
   return scored.slice(0, limit).map((item) => item.candidate);
 }

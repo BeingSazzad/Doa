@@ -16,6 +16,7 @@ import {
   getCategoriesWithCounts,
   getContextualDeedsForTime,
   getPersonalizedDuas,
+  getRelatedDuas,
   getVisibleDuas,
   searchDuas,
 } from '../src/repositories/AmalRepository';
@@ -163,5 +164,31 @@ describe('Islamic Content Integrity & Review Gate', () => {
     expect(duaIdSet.has('dua-witr-qunoot')).toBe(true);
     expect(duaIdSet.has('dua-istikhara')).toBe(true);
     expect(duaIdSet.has('dua-durood-ibrahim')).toBe(true);
+  });
+
+  test('orders category lists topically and keeps related duas strictly relevant', async () => {
+    const snap = await amalDb.init();
+    const dailyIds = searchDuas(snap, { categoryId: 'cat-daily' }, 'verified_demo').map((d) => d.id);
+    // Eating start and eating end sit adjacent in topical flow
+    const startFoodIdx = dailyIds.indexOf('dua-eating-start');
+    const afterFoodIdx = dailyIds.indexOf('dua-after-food');
+    expect(startFoodIdx).toBeGreaterThan(-1);
+    expect(afterFoodIdx).toBe(startFoodIdx + 1);
+
+    // Sleep items sit right next to each other
+    const sleep1 = dailyIds.indexOf('dua-before-sleep');
+    const sleep2 = dailyIds.indexOf('dua-sleep-aslamtu');
+    expect(sleep2).toBe(sleep1 + 1);
+
+    // Eating start related duas exclude unrelated mosque/sleep duas
+    const eatingStart = snap.duas.find((d) => d.id === 'dua-eating-start')!;
+    const eatingRelated = getRelatedDuas(snap, eatingStart, 'verified_demo', 4).map((d) => d.id);
+    expect(eatingRelated[0]).toBe('dua-after-food');
+    expect(eatingRelated).not.toContain('dua-mosque-enter-leave');
+
+    // Healing category remains focused cleanly on healing/patient care
+    const healingIds = searchDuas(snap, { categoryId: 'cat-healing' }, 'verified_demo').map((d) => d.id);
+    expect(healingIds).toHaveLength(4);
+    expect(healingIds).not.toContain('amal-orphan-widow-needy');
   });
 });

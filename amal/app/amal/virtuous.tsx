@@ -9,18 +9,10 @@ import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { DEED_COLLECTION_FILTERS } from '../../src/content';
 import { searchDuasRanked } from '../../src/repositories/AmalRepository';
 import { useAppStore } from '../../src/stores/useAppStore';
-import type { DeedCollectionTag, IslamicContentType } from '../../src/types/domain';
+import type { DeedCollectionTag } from '../../src/types/domain';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 import { toBengaliDigits } from '../../src/utils/bengali';
-
-const CONTENT_TYPE_LABELS: Record<IslamicContentType, string> = {
-  dua: 'দোয়া',
-  dhikr: 'জিকির',
-  action: 'আমল',
-  quran_amal: 'কুরআনের আমল',
-  social_deed: 'মানবিক আমল',
-};
 
 export default function VirtuousDeedsScreen() {
   const params = useLocalSearchParams<{ tag?: string }>();
@@ -150,7 +142,6 @@ export default function VirtuousDeedsScreen() {
                 key={item.id}
                 dua={item}
                 onPress={() => router.push(`/duas/${item.id}`)}
-                badgeLabel={CONTENT_TYPE_LABELS[item.contentType ?? 'dua']}
                 showDivider={idx < items.length - 1}
               />
             ))}
