@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { BookOpen, CalendarCheck, ShieldCheck } from 'lucide-react-native';
 import { useAppStore } from '../../src/stores/useAppStore';
@@ -20,14 +20,21 @@ export default function OnboardingWelcomeScreen() {
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.topRow}>
-          <Text
-            style={[
-              styles.brand,
-              { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold },
-            ]}
-          >
-            আমল • Amal
-          </Text>
+          <View style={styles.brandRow}>
+            <Image
+              source={require('../../assets/icon.png')}
+              style={styles.brandLogo}
+              accessibilityLabel="আমল অ্যাপ লোগো"
+            />
+            <Text
+              style={[
+                styles.brand,
+                { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold },
+              ]}
+            >
+              আমল • Amal
+            </Text>
+          </View>
           <Pressable
             onPress={() => void handleSkip()}
             style={styles.skipBtn}
@@ -151,7 +158,9 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { padding: SPACING.xl, gap: SPACING.xl },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  brand: { fontSize: 16, lineHeight: 24 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  brandLogo: { width: 36, height: 36, borderRadius: 10 },
+  brand: { fontSize: 17, lineHeight: 24 },
   skipBtn: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center', paddingHorizontal: 8 },
   skipText: { fontSize: 14, lineHeight: 22 },
   hero: { gap: SPACING.md, marginTop: SPACING.sm },

@@ -243,6 +243,83 @@ export async function cancelScheduledOsNotifications(
   }
 }
 
+/** Builds full list of non-OS-scheduled reminder records cleanly across unsupported/denied/test modes. */
+function buildStaticReminderRecords(
+  desiredFasting: DesiredFastingReminder[],
+  routines: DailyRoutine[],
+  prefs: UserPreferences,
+  now: Date,
+  status: ScheduledNotificationRecord['status'],
+  testMode = false
+): ScheduledNotificationRecord[] {
+  const createdAt = now.toISOString();
+  const records: ScheduledNotificationRecord[] = [];
+
+  for (const d of desiredFasting) {
+    records.push({
+      id: `notif-${d.referenceId}-${d.targetDate}-${d.offsetDays}-${d.triggerDate.getTime()}`,
+      osNotificationId: testMode ? `test-os-${d.targetDate}-${d.offsetDays}` : null,
+      kind: 'fasting',
+      referenceId: d.referenceId,
+      triggerAt: d.triggerDate.toISOString(),
+      targetDate: d.targetDate,
+      offsetDays: d.offsetDays,
+      route: d.route,
+      status,
+      createdAt,
+    });
+  }
+
+  if (prefs.notificationPreferences.amalEnabled) {
+    for (const routine of routines) {
+      if (!routine.isActive || !routine.reminderTimeHhmm) continue;
+      records.push({
+        id: `notif-amal-${routine.id}`,
+        osNotificationId: testMode ? `test-os-amal-${routine.id}` : null,
+        kind: 'amal',
+        referenceId: routine.id,
+        triggerAt: routine.reminderTimeHhmm,
+        targetDate: 'daily',
+        offsetDays: 0,
+        route: '/(tabs)/amal',
+        status,
+        createdAt,
+      });
+    }
+  }
+
+  if (prefs.notificationPreferences.prayerEndReminder20m ?? true) {
+    for (const dayOffset of [0, 1]) {
+      const targetDay = new Date(now.getTime() + dayOffset * 86400000);
+      const dayTimes = calculatePrayerTimesForLocation(prefs, targetDay);
+      const windows: { nameBn: string; endTime: Date }[] = [
+        { nameBn: 'ফজর', endTime: dayTimes.sunrise },
+        { nameBn: 'যোহর', endTime: dayTimes.asr },
+        { nameBn: 'আসর', endTime: dayTimes.maghrib },
+        { nameBn: 'মাগরিব', endTime: dayTimes.isha },
+      ];
+      for (const w of windows) {
+        const triggerDate = new Date(w.endTime.getTime() - 20 * 60000);
+        if (triggerDate.getTime() <= now.getTime()) continue;
+        records.push({
+          id: `notif-prayer-${w.nameBn}-${triggerDate.getTime()}`,
+          osNotificationId: testMode ? `test-os-prayer-${w.nameBn}-${dayOffset}` : null,
+          kind: 'prayer',
+          referenceId: `prayer-${w.nameBn}`,
+          triggerAt: triggerDate.toISOString(),
+          targetDate: toIsoDateInTimeZone(triggerDate, prefs.timezone),
+          offsetDays: 0,
+          route: '/tools/prayer-times',
+          status,
+          createdAt,
+        });
+      }
+    }
+  }
+
+  return records;
+}
+
 export async function syncAllNotificationsWithOS(
   plans: UserFastingPlan[],
   rules: FastingRule[],
@@ -258,63 +335,30 @@ export async function syncAllNotificationsWithOS(
   await cancelScheduledOsNotifications(existingRecords);
 
   const desiredFasting = buildConsolidatedFastingReminders(plans, rules, prefs, now);
-  const newRecords: ScheduledNotificationRecord[] = [];
-  const createdAt = now.toISOString();
 
   if (permissionState === 'unsupported') {
-    for (const d of desiredFasting) {
-      newRecords.push({
-        id: `notif-${d.referenceId}-${d.targetDate}-${d.offsetDays}-${d.triggerDate.getTime()}`,
-        osNotificationId: null,
-        kind: 'fasting',
-        referenceId: d.referenceId,
-        triggerAt: d.triggerDate.toISOString(),
-        targetDate: d.targetDate,
-        offsetDays: d.offsetDays,
-        route: d.route,
-        status: 'unsupported',
-        createdAt,
-      });
-    }
-    return { records: newRecords, permissionState };
+    return {
+      records: buildStaticReminderRecords(desiredFasting, routines, prefs, now, 'unsupported'),
+      permissionState,
+    };
   }
 
   if (permissionState !== 'granted') {
-    for (const d of desiredFasting) {
-      newRecords.push({
-        id: `notif-${d.referenceId}-${d.targetDate}-${d.offsetDays}-${d.triggerDate.getTime()}`,
-        osNotificationId: null,
-        kind: 'fasting',
-        referenceId: d.referenceId,
-        triggerAt: d.triggerDate.toISOString(),
-        targetDate: d.targetDate,
-        offsetDays: d.offsetDays,
-        route: d.route,
-        status: 'permission_denied',
-        createdAt,
-      });
-    }
-    return { records: newRecords, permissionState };
+    return {
+      records: buildStaticReminderRecords(desiredFasting, routines, prefs, now, 'permission_denied'),
+      permissionState,
+    };
   }
 
-  // Schedule on native (or deterministic test double)
   if (process.env.NODE_ENV === 'test') {
-    for (const d of desiredFasting) {
-      newRecords.push({
-        id: `notif-${d.referenceId}-${d.targetDate}-${d.offsetDays}-${d.triggerDate.getTime()}`,
-        osNotificationId: `test-os-${d.targetDate}-${d.offsetDays}`,
-        kind: 'fasting',
-        referenceId: d.referenceId,
-        triggerAt: d.triggerDate.toISOString(),
-        targetDate: d.targetDate,
-        offsetDays: d.offsetDays,
-        route: d.route,
-        status: 'scheduled',
-        createdAt,
-      });
-    }
-    return { records: newRecords, permissionState: 'granted' };
+    return {
+      records: buildStaticReminderRecords(desiredFasting, routines, prefs, now, 'scheduled', true),
+      permissionState: 'granted',
+    };
   }
+
+  const newRecords: ScheduledNotificationRecord[] = [];
+  const createdAt = now.toISOString();
 
   await ensureNotificationSetup();
   const Notifications = await import('expo-notifications');

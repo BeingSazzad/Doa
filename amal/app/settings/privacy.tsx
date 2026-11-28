@@ -27,6 +27,13 @@ export default function DataPrivacyScreen() {
 
   const handleDelete = () => {
     if (Platform.OS === 'web') {
+      const ok =
+        typeof window !== 'undefined'
+          ? window.confirm(
+              'সকল ব্যক্তিগত ডেটা মুছবেন? আপনার প্রিয় দোয়া, রোজার পরিকল্পনা ও তাসবিহ ইতিহাস মুছে যাবে।'
+            )
+          : true;
+      if (!ok) return;
       void deleteAllUserData().then(() =>
         setNotice('আপনার সকল ব্যক্তিগত তথ্য, প্রিয় তালিকা ও পরিকল্পনা মুছে ফেলা হয়েছে।')
       );

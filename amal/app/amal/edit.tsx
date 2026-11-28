@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { NoticeBanner } from '../../src/components/NoticeBanner';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { getVisibleDuas } from '../../src/repositories/AmalRepository';
+import { formatHhmm12Bn } from '../../src/services/PrayerTimeService';
 import { useAppStore } from '../../src/stores/useAppStore';
 import type { AmalTimeOfDay } from '../../src/types/domain';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
@@ -49,10 +51,29 @@ export default function AddOrEditAmalScreen() {
   const [reminderTime, setReminderTime] = useState(
     defaultRecurrence === 'fridays' ? '10:30' : defaultTimeOfDay === 'before_sleep' ? '22:00' : '06:30'
   );
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const normalizeHhmm = (raw: string): string | null => {
+    const m = raw.trim().match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    const h = Number(m[1]);
+    const min = Number(m[2]);
+    if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+    return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+  };
+  const parsedReminder = normalizeHhmm(reminderTime);
 
   const handleSave = async () => {
     const cleanTitle = titleBn.trim();
-    if (!cleanTitle) return;
+    if (!cleanTitle) {
+      setErrorMsg('অনুগ্রহ করে আমলের নাম লিখুন।');
+      return;
+    }
+    if (enableReminder && !parsedReminder) {
+      setErrorMsg('সঠিক রিমাইন্ডার সময় লিখুন (যেমন: 06:30 বা 21:30)।');
+      return;
+    }
+    setErrorMsg(null);
     const countNum = Math.max(1, parseInt(targetCountStr, 10) || 1);
     if (enableReminder) {
       await requestNotifications();
@@ -61,7 +82,7 @@ export default function AddOrEditAmalScreen() {
       duaId: linkedDua?.id ?? null,
       titleBn: cleanTitle,
       timeOfDay,
-      reminderTimeHhmm: enableReminder ? reminderTime.trim() || '06:30' : null,
+      reminderTimeHhmm: enableReminder ? parsedReminder ?? '06:30' : null,
       recurrence,
       targetCount: countNum,
       isSunnahPrescribed: Boolean(linkedDua?.prescribedCount && countNum === linkedDua.prescribedCount),
@@ -75,7 +96,8 @@ export default function AddOrEditAmalScreen() {
       style={[styles.root, { backgroundColor: theme.background }]}
     >
       <ScreenHeader title="দৈনিক আমল যোগ করুন" />
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        {errorMsg ? <NoticeBanner variant="error" message={errorMsg} /> : null}
         <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <Text style={[styles.label, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
             আমলের নাম
@@ -203,19 +225,26 @@ export default function AddOrEditAmalScreen() {
             />
           </View>
           {enableReminder ? (
-            <TextInput
-              value={reminderTime}
-              onChangeText={setReminderTime}
-              placeholder="06:30"
-              style={[
-                styles.input,
-                {
-                  borderColor: theme.border,
-                  color: theme.textPrimary,
-                  fontFamily: FONT_FAMILIES.latinMedium,
-                },
-              ]}
-            />
+            <View style={{ gap: 6 }}>
+              <TextInput
+                value={reminderTime}
+                onChangeText={setReminderTime}
+                placeholder="06:30"
+                style={[
+                  styles.input,
+                  {
+                    borderColor: theme.border,
+                    color: theme.textPrimary,
+                    fontFamily: FONT_FAMILIES.latinMedium,
+                  },
+                ]}
+              />
+              {parsedReminder ? (
+                <Text style={[styles.note, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                  নির্বাচিত সময়: {formatHhmm12Bn(parsedReminder)}
+                </Text>
+              ) : null}
+            </View>
           ) : null}
         </View>
       </ScrollView>

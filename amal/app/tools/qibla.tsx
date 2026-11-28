@@ -3,6 +3,7 @@ import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Compass } from 'lucide-react-native';
 import { NoticeBanner } from '../../src/components/NoticeBanner';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
+import { getCityDisplayBn } from '../../src/content/locations';
 import { calculatePrayerTimesForLocation } from '../../src/services/PrayerTimeService';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, RADII, SPACING } from '../../src/theme/tokens';
@@ -46,7 +47,7 @@ export default function QiblaDirectionScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
-      <ScreenHeader title="কিবলার দিক" subtitle={prefs.city === 'Dhaka' ? 'ঢাকা' : prefs.city} />
+      <ScreenHeader title="কিবলার দিক" subtitle={getCityDisplayBn(prefs.city)} />
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={[styles.compassCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <View

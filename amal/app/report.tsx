@@ -30,9 +30,14 @@ export default function ReportIncorrectInfoScreen() {
   const [issueType, setIssueType] = useState(ISSUE_TYPES[0]);
   const [description, setDescription] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSubmit = async () => {
-    if (!description.trim()) return;
+    if (!description.trim()) {
+      setErrorMsg('অনুগ্রহ করে সংশোধনীর বিস্তারিত বিবরণ লিখুন।');
+      return;
+    }
+    setErrorMsg(null);
     await submitReport({
       entityType: (params.entityType as ContentReport['entityType']) || 'other',
       entityId: params.entityId || 'general',
@@ -49,7 +54,8 @@ export default function ReportIncorrectInfoScreen() {
       style={[styles.root, { backgroundColor: theme.background }]}
     >
       <ScreenHeader title="ভুল তথ্য রিপোর্ট করুন" subtitle={params.title} />
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        {errorMsg ? <NoticeBanner variant="error" message={errorMsg} /> : null}
         {submitted ? (
           <NoticeBanner
             variant="success"

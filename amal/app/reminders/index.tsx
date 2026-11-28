@@ -5,6 +5,7 @@ import { Bell, Plus } from 'lucide-react-native';
 import { EmptyState } from '../../src/components/EmptyState';
 import { NoticeBanner } from '../../src/components/NoticeBanner';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
+import { formatHhmm12Bn, formatTimeBn } from '../../src/services/PrayerTimeService';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
@@ -80,8 +81,12 @@ export default function RemindersHubScreen() {
                     {n.kind === 'fasting'
                       ? `রোজার রিমাইন্ডার (${formatBengaliDate(n.targetDate)})`
                       : n.kind === 'prayer'
-                        ? `নামাজের ওয়াক্ত রিমাইন্ডার`
-                        : `দৈনিক আমল রিমাইন্ডার (${n.triggerAt})`}
+                        ? `নামাজের ওয়াক্ত রিমাইন্ডার — ${n.referenceId.replace('prayer-', '')} (${formatTimeBn(new Date(n.triggerAt), snapshot.userPreferences.timezone)})`
+                        : `দৈনিক আমল রিমাইন্ডার (${
+                            /^\d{2}:\d{2}$/.test(n.triggerAt)
+                              ? formatHhmm12Bn(n.triggerAt)
+                              : n.triggerAt
+                          })`}
                   </Text>
                   <Text style={[styles.rowSub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
                     {n.offsetDays > 0 ? `${toBengaliDigits(n.offsetDays)} দিন পূর্বে • ` : ''}

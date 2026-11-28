@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import { DuaListItem } from '../../../src/components/DuaListItem';
 import { EmptyState } from '../../../src/components/EmptyState';
+import { NoticeBanner } from '../../../src/components/NoticeBanner';
 import { ScreenHeader } from '../../../src/components/ScreenHeader';
 import { getVisibleDuas } from '../../../src/repositories/AmalRepository';
 import { useAppStore } from '../../../src/stores/useAppStore';
@@ -21,6 +22,7 @@ export default function CollectionDetailsScreen() {
 
   const collection = snapshot?.favoriteCollections.find((c) => c.id === id);
   const [nameInput, setNameInput] = useState(collection?.nameBn ?? '');
+  const [notice, setNotice] = useState<{ variant: 'success' | 'error'; msg: string } | null>(null);
 
   if (!snapshot || !collection) {
     return (
@@ -45,11 +47,25 @@ export default function CollectionDetailsScreen() {
     .filter((d): d is NonNullable<typeof d> => Boolean(d));
 
   const handleRename = async () => {
-    if (!nameInput.trim()) return;
-    await renameCollection(collection.id, nameInput);
+    if (!nameInput.trim()) {
+      setNotice({ variant: 'error', msg: 'সংগ্রহের নাম খালি রাখা যাবে না।' });
+      return;
+    }
+    await renameCollection(collection.id, nameInput.trim());
+    setNotice({ variant: 'success', msg: 'সংগ্রহের নাম সংরক্ষণ করা হয়েছে।' });
   };
 
   const handleDelete = () => {
+    if (Platform.OS === 'web') {
+      const ok =
+        typeof window !== 'undefined'
+          ? window.confirm('সংগ্রহ মুছবেন? প্রিয় দোয়াগুলো সংরক্ষিত থাকবে।')
+          : true;
+      if (ok) {
+        void deleteCollection(collection.id).then(() => router.back());
+      }
+      return;
+    }
     Alert.alert('সংগ্রহ মুছবেন?', 'সংগ্রহ মুছে ফেললেও প্রিয় দোয়াগুলো সংরক্ষিত থাকবে।', [
       { text: 'না', style: 'cancel' },
       {
@@ -73,6 +89,7 @@ export default function CollectionDetailsScreen() {
         }
       />
       <ScrollView contentContainerStyle={styles.scroll}>
+        {notice ? <NoticeBanner variant={notice.variant} message={notice.msg} /> : null}
         <View style={[styles.renameBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <Text style={[styles.label, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
             সংগ্রহের নাম পরিবর্তন করুন

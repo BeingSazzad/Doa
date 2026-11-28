@@ -54,7 +54,13 @@ export default function DigitalTasbihScreen() {
 
   const handleReset = () => {
     if (Platform.OS === 'web') {
-      void resetTasbih(activeSession.id, true);
+      const ok =
+        typeof window !== 'undefined'
+          ? window.confirm('তাসবিহ রিসেট করবেন? বর্তমান গণনা ইতিহাসে সংরক্ষণ করে শূন্য করা হবে।')
+          : true;
+      if (ok) {
+        void resetTasbih(activeSession.id, true);
+      }
       return;
     }
     Alert.alert('তাসবিহ রিসেট করবেন?', 'বর্তমান গণনা ইতিহাসে সংরক্ষণ করে শূন্য করা হবে।', [

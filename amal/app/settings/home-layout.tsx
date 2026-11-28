@@ -65,11 +65,21 @@ export default function HomeCustomizationScreen() {
                 {SECTION_LABELS[sec.key]}
               </Text>
               <View style={styles.controls}>
-                <Pressable onPress={() => void move(sec.key, 'up')} style={styles.arrowBtn} accessibilityLabel="উপরে নিন">
-                  <ArrowUp size={16} color={theme.textSecondary} />
+                <Pressable
+                  disabled={idx === 0}
+                  onPress={() => void move(sec.key, 'up')}
+                  style={[styles.arrowBtn, { opacity: idx === 0 ? 0.32 : 1 }]}
+                  accessibilityLabel="উপরে নিন"
+                >
+                  <ArrowUp size={18} color={theme.textSecondary} />
                 </Pressable>
-                <Pressable onPress={() => void move(sec.key, 'down')} style={styles.arrowBtn} accessibilityLabel="নিচে নিন">
-                  <ArrowDown size={16} color={theme.textSecondary} />
+                <Pressable
+                  disabled={idx === ordered.length - 1}
+                  onPress={() => void move(sec.key, 'down')}
+                  style={[styles.arrowBtn, { opacity: idx === ordered.length - 1 ? 0.32 : 1 }]}
+                  accessibilityLabel="নিচে নিন"
+                >
+                  <ArrowDown size={18} color={theme.textSecondary} />
                 </Pressable>
                 <Switch
                   value={sec.visible}
@@ -99,6 +109,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   label: { flex: 1, fontSize: 14, lineHeight: 22 },
-  controls: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  arrowBtn: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
+  controls: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  arrowBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });
