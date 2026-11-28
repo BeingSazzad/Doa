@@ -185,34 +185,6 @@ export default function DuaCategoriesScreen() {
               </Pressable>
             </View>
 
-            <View style={styles.shortcutRow}>
-              <Pressable
-                onPress={() => router.push('/tools/asmaul-husna' as never)}
-                style={[styles.shortcutBtn, { backgroundColor: theme.surfaceSubtle }]}
-              >
-                <Sparkles size={18} color={theme.primary} />
-                <Text
-                  numberOfLines={1}
-                  style={[styles.shortcutText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
-                >
-                  আসমাউল হুসনা (৯৯ নাম)
-                </Text>
-              </Pressable>
-
-              <Pressable
-                onPress={() => router.push('/guides/salah-guide' as never)}
-                style={[styles.shortcutBtn, { backgroundColor: theme.surfaceSubtle }]}
-              >
-                <Compass size={18} color={theme.primary} />
-                <Text
-                  numberOfLines={1}
-                  style={[styles.shortcutText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
-                >
-                  নামাজের আমল গাইড
-                </Text>
-              </Pressable>
-            </View>
-
             {/* Open Hairline-Divided 10 Primary Categories */}
             <View style={[styles.openList, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               {categories.map((cat, idx) => (

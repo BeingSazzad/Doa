@@ -13,10 +13,10 @@ import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import {
   Bell,
+  BookOpen,
   ChevronRight,
   Clock,
   Compass,
-  Heart,
   MapPin,
   Search,
   Sparkles,
@@ -96,9 +96,16 @@ export default function HomeScreen() {
       .filter((p) => p.targetDate >= todayIso)
       .sort((a, b) => a.targetDate.localeCompare(b.targetDate));
 
+    const seasonalFastCandidates = upcomingFasts.filter(
+      (item) =>
+        item.daysRemaining <= 30 &&
+        item.rule.ruleType !== 'weekly_recurring' &&
+        item.rule.ruleType !== 'monthly_recurring' &&
+        item.rule.ruleType !== 'alternate_day'
+    );
     const nextSavedPlan = savedPlans[0] ?? null;
     const nextSavedRule = nextSavedPlan ? ruleMap.get(nextSavedPlan.fastingRuleId) ?? null : null;
-    const nextFastFallback = !nextSavedPlan ? upcomingFasts[0] ?? null : null;
+    const nextFastFallback = !nextSavedPlan ? seasonalFastCandidates[0] ?? null : null;
 
     const visibleDuas = getVisibleDuas(snapshot, contentMode);
     const duaMap = new Map(visibleDuas.map((d) => [d.id, d]));
@@ -349,13 +356,13 @@ export default function HomeScreen() {
           />
           <QuickTile
             icon={<Sparkles size={19} color={theme.primary} />}
-            label="তাসবিহ"
-            onPress={() => router.push('/tasbih')}
+            label="৯৯ নাম"
+            onPress={() => router.push('/tools/asmaul-husna' as never)}
           />
           <QuickTile
-            icon={<Heart size={19} color={theme.primary} />}
-            label="প্রিয় দোয়া"
-            onPress={() => router.push('/favorites')}
+            icon={<BookOpen size={19} color={theme.primary} />}
+            label="বিশেষ আমল"
+            onPress={() => router.push('/amal/virtuous')}
           />
         </View>
 
