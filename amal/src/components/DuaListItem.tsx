@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { ChevronRight, Heart, Pause, Play } from 'lucide-react-native';
 import { useAudioStore } from '../stores/useAudioStore';
 import { useAppStore } from '../stores/useAppStore';
@@ -126,7 +127,12 @@ export function DuaListItem({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={isFav ? 'প্রিয় থেকে সরান' : 'প্রিয়তে রাখুন'}
-          onPress={() => void toggleFavorite(dua.id)}
+          onPress={() => {
+            if (Platform.OS !== 'web') {
+              void Haptics.selectionAsync();
+            }
+            void toggleFavorite(dua.id);
+          }}
           style={({ pressed }) => [
             styles.iconBtn,
             { backgroundColor: pressed ? theme.surfaceSubtle : 'transparent' },

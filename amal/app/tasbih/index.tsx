@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Alert,
+  Animated,
   Platform,
   Pressable,
   ScrollView,
@@ -13,8 +14,13 @@ import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { History, Plus, RotateCcw, Undo2, Vibrate } from 'lucide-react-native';
 import { ArabicVerseBlock } from '../../src/components/ArabicVerseBlock';
-import { AnimatedProgress, PressableScale } from '../../src/components/motion';
+import {
+  AnimatedProgress,
+  PressableScale,
+  useReducedMotion,
+} from '../../src/components/motion';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
+import { DURATION, EASE, USE_NATIVE_DRIVER } from '../../src/theme/motion';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
@@ -36,6 +42,8 @@ export default function DigitalTasbihScreen() {
   const [customTitle, setCustomTitle] = useState('');
   const [customArabic, setCustomArabic] = useState('');
   const [customTarget, setCustomTarget] = useState('100');
+  const reducedMotion = useReducedMotion();
+  const [countPopScale] = useState(() => new Animated.Value(1));
 
   const activeSession = sessions.find((s) => s.id === selectedId) ?? sessions[0];
   if (!activeSession) return null;
@@ -46,9 +54,36 @@ export default function DigitalTasbihScreen() {
       : 0;
 
   const handleTap = async () => {
+    const hitsTarget =
+      activeSession.targetCount !== null &&
+      activeSession.currentCount + 1 === activeSession.targetCount;
+
     if (hapticsEnabled && Platform.OS !== 'web') {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      if (hitsTarget) {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } else {
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
     }
+
+    if (!reducedMotion) {
+      countPopScale.setValue(1);
+      Animated.sequence([
+        Animated.timing(countPopScale, {
+          toValue: 1.09,
+          duration: DURATION.instant,
+          easing: EASE.emphasis,
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+        Animated.timing(countPopScale, {
+          toValue: 1,
+          duration: DURATION.quick,
+          easing: EASE.standard,
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+      ]).start();
+    }
+
     await incrementTasbih(activeSession.id);
   };
 
@@ -226,9 +261,18 @@ export default function DigitalTasbihScreen() {
             },
           ]}
         >
-          <Text style={[styles.countBig, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+          <Animated.Text
+            style={[
+              styles.countBig,
+              {
+                color: theme.primary,
+                fontFamily: FONT_FAMILIES.bengaliBold,
+                transform: [{ scale: countPopScale }],
+              },
+            ]}
+          >
             {toBengaliDigits(activeSession.currentCount)}
-          </Text>
+          </Animated.Text>
           <Text style={[styles.tapHint, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
             গণনা করতে এখানে ট্যাপ করুন
           </Text>

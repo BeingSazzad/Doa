@@ -1,6 +1,7 @@
-import React, { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import {
   Bell,
   CheckCircle2,
@@ -11,10 +12,11 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react-native';
-import { AnimatedProgress } from '../../src/components/motion';
+import { AnimatedProgress, FadeSlideIn, PressableScale } from '../../src/components/motion';
 import { EmptyState } from '../../src/components/EmptyState';
 import { formatHhmm12Bn } from '../../src/services/PrayerTimeService';
 import { useAppStore } from '../../src/stores/useAppStore';
+import { SCALE, STAGGER } from '../../src/theme/motion';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 import { formatBengaliDate, toBengaliDigits, toIsoDateInTimeZone } from '../../src/utils/bengali';
@@ -35,8 +37,13 @@ export default function MyAmalScreen() {
   const incrementAmal = useAppStore((s) => s.incrementAmalCompletion);
   const undoAmal = useAppStore((s) => s.undoAmalCompletion);
   const deleteRoutine = useAppStore((s) => s.deleteDailyRoutine);
+  const [refreshing, setRefreshing] = useState(false);
 
   const todayIso = toIsoDateInTimeZone(new Date(), snapshot?.userPreferences.timezone);
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => setRefreshing(false), 260);
+  }, []);
 
   const stats = useMemo(() => {
     if (!snapshot) return null;
@@ -86,10 +93,22 @@ export default function MyAmalScreen() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={theme.primary}
+            colors={[theme.primary]}
+          />
+        }
+      >
         {/* 2x2 Companion Bento Grid */}
-        <View style={styles.bentoGrid}>
-          <Pressable
+        <FadeSlideIn delay={STAGGER.perItem} style={styles.bentoGrid}>
+          <PressableScale
+            containerStyle={styles.bentoContainer}
+            scaleTo={SCALE.press}
             onPress={() => router.push('/favorites')}
             style={[styles.bentoCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
           >
@@ -102,9 +121,11 @@ export default function MyAmalScreen() {
             <Text style={[styles.bentoMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
               {toBengaliDigits(snapshot.favorites.length)}টি সংরক্ষিত
             </Text>
-          </Pressable>
+          </PressableScale>
 
-          <Pressable
+          <PressableScale
+            containerStyle={styles.bentoContainer}
+            scaleTo={SCALE.press}
             onPress={() => router.push('/tasbih')}
             style={[styles.bentoCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
           >
@@ -117,9 +138,11 @@ export default function MyAmalScreen() {
             <Text style={[styles.bentoMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
               গণনা ও জিকির
             </Text>
-          </Pressable>
+          </PressableScale>
 
-          <Pressable
+          <PressableScale
+            containerStyle={styles.bentoContainer}
+            scaleTo={SCALE.press}
             onPress={() => router.push('/reminders')}
             style={[styles.bentoCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
           >
@@ -132,9 +155,11 @@ export default function MyAmalScreen() {
             <Text style={[styles.bentoMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
               নামাজ ও আমল
             </Text>
-          </Pressable>
+          </PressableScale>
 
-          <Pressable
+          <PressableScale
+            containerStyle={styles.bentoContainer}
+            scaleTo={SCALE.press}
             onPress={() => router.push('/amal/virtuous')}
             style={[styles.bentoCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
           >
@@ -147,8 +172,8 @@ export default function MyAmalScreen() {
             <Text style={[styles.bentoMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
               জুমার দিন, জিকির ও সদকা
             </Text>
-          </Pressable>
-        </View>
+          </PressableScale>
+        </FadeSlideIn>
 
         <View style={styles.progressHeader}>
           <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
@@ -191,7 +216,12 @@ export default function MyAmalScreen() {
                 ]}
               >
                 <Pressable
-                  onPress={() => void incrementAmal(routine.id, todayIso)}
+                  onPress={() => {
+                    if (Platform.OS !== 'web') {
+                      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    }
+                    void incrementAmal(routine.id, todayIso);
+                  }}
                   style={styles.routineMain}
                   accessibilityRole="button"
                 >
@@ -319,8 +349,10 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: SPACING.sm,
   },
-  bentoCard: {
+  bentoContainer: {
     width: '48.5%',
+  },
+  bentoCard: {
     minHeight: 96,
     borderWidth: 1,
     borderRadius: RADII.md,

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Tabs } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { BookOpen, Calendar, CheckSquare, Home, MoreHorizontal } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AudioMiniPlayer } from '../../src/components/AudioMiniPlayer';
@@ -53,6 +54,9 @@ export default function TabsLayout() {
                 <Pressable
                   key={route.key}
                   onPress={() => {
+                    if (!focused && Platform.OS !== 'web') {
+                      void Haptics.selectionAsync();
+                    }
                     const event = emitter.emit({
                       type: 'tabPress',
                       target: route.key,
@@ -66,6 +70,12 @@ export default function TabsLayout() {
                   accessibilityState={{ selected: focused }}
                   style={styles.tabItem}
                 >
+                  <View
+                    style={[
+                      styles.activePill,
+                      { backgroundColor: focused ? theme.primary : 'transparent' },
+                    ]}
+                  />
                   {meta.renderIcon(color)}
                   <Text
                     numberOfLines={1}
@@ -120,6 +130,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
+    paddingTop: 2,
+  },
+  activePill: {
+    width: 24,
+    height: 3,
+    borderRadius: 2,
+    marginBottom: 2,
   },
   tabLabel: {
     fontSize: 11,

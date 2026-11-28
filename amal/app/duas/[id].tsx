@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
+import * as Haptics from 'expo-haptics';
 import {
   BellPlus,
   Bookmark,
@@ -20,7 +21,9 @@ import { ArabicVerseBlock } from '../../src/components/ArabicVerseBlock';
 import { DuaListItem } from '../../src/components/DuaListItem';
 import { EmptyState } from '../../src/components/EmptyState';
 import { EvidencePanel } from '../../src/components/EvidencePanel';
+import { FadeSlideIn, PressableScale } from '../../src/components/motion';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
+import { DURATION } from '../../src/theme/motion';
 import {
   getAudioAssetForDua,
   getDuaById,
@@ -123,6 +126,9 @@ export default function DuaDetailsScreen() {
       dua.howToBn ? `কীভাবে করবেন:\n${dua.howToBn}` : '',
     ].filter(Boolean);
     await Clipboard.setStringAsync(parts.join('\n\n'));
+    if (Platform.OS !== 'web') {
+      void Haptics.selectionAsync();
+    }
     setCopiedNotice(true);
     setTimeout(() => setCopiedNotice(false), 2000);
   };
@@ -188,12 +194,9 @@ export default function DuaDetailsScreen() {
 
             {/* 5. Audio Playback (only when verified recording exists) */}
             {audioAsset ? (
-              <Pressable
+              <PressableScale
                 onPress={() => void playDua(dua, audioAsset, downloaded)}
-                style={({ pressed }) => [
-                  styles.audioBtn,
-                  { backgroundColor: theme.primary, opacity: pressed ? 0.9 : 1 },
-                ]}
+                style={[styles.audioBtn, { backgroundColor: theme.primary }]}
                 accessibilityRole="button"
               >
                 {isThisPlaying ? (
@@ -204,7 +207,7 @@ export default function DuaDetailsScreen() {
                 <Text style={[styles.audioBtnText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                   {isThisPlaying ? 'তেলাওয়াত বিরতি দিন' : `আরবি তেলাওয়াত শুনুন (${audioAsset.reciterNameBn})`}
                 </Text>
-              </Pressable>
+              </PressableScale>
             ) : null}
 
             {/* 3. Bengali Pronunciation */}
@@ -395,7 +398,7 @@ export default function DuaDetailsScreen() {
             </Pressable>
 
             {showSecondary ? (
-              <View style={styles.disclosureBody}>
+              <FadeSlideIn duration={DURATION.base} style={styles.disclosureBody}>
                 {dua.contextBn ? (
                   <View style={styles.subField}>
                     <Text style={[styles.subLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
@@ -459,7 +462,7 @@ export default function DuaDetailsScreen() {
                     </View>
                   </View>
                 ) : null}
-              </View>
+              </FadeSlideIn>
             ) : null}
           </View>
         ) : null}

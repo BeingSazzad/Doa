@@ -6,6 +6,8 @@ import { useReducedMotion } from './useReducedMotion';
 export interface PressableScaleProps extends Omit<PressableProps, 'style' | 'children'> {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** Layout style for the outer Pressable wrapper (e.g. flex or width in grids). */
+  containerStyle?: StyleProp<ViewStyle>;
   /** How far to shrink on press. Defaults to SCALE.press (0.97). */
   scaleTo?: number;
   /** Press-in duration. Press-out always uses `quick` so release feels snappy. */
@@ -22,6 +24,7 @@ export interface PressableScaleProps extends Omit<PressableProps, 'style' | 'chi
 export function PressableScale({
   children,
   style,
+  containerStyle,
   scaleTo = SCALE.press,
   duration = DURATION.instant,
   disabled,
@@ -48,6 +51,7 @@ export function PressableScale({
   return (
     <Pressable
       {...rest}
+      style={containerStyle}
       disabled={disabled}
       onPressIn={(event) => {
         animateTo(scaleTo, duration);

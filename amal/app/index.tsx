@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { FadeSlideIn } from '../src/components/motion';
+import { DURATION } from '../src/theme/motion';
 import { useAppStore } from '../src/stores/useAppStore';
 import { FONT_FAMILIES } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
@@ -24,15 +26,20 @@ export default function SplashEntryScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.primary }]}>
-      <Text style={[styles.arabicMark, { fontFamily: FONT_FAMILIES.arabicBold }]}>
-        عَمَل
-      </Text>
-      <Text style={[styles.title, { fontFamily: FONT_FAMILIES.bengaliBold }]}>
-        আমল (Amal)
-      </Text>
-      <Text style={[styles.tagline, { fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-        ছোট ছোট আমল, সুন্দর হোক জীবন।
-      </Text>
+      <FadeSlideIn duration={DURATION.base} style={styles.logoWrap}>
+        <Image
+          source={require('../assets/splash-icon.png')}
+          style={styles.emblem}
+          resizeMode="contain"
+          accessibilityLabel="আমল অ্যাপ প্রতীক"
+        />
+        <Text style={[styles.title, { fontFamily: FONT_FAMILIES.bengaliBold }]}>
+          আমল (Amal)
+        </Text>
+        <Text style={[styles.tagline, { fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+          ছোট ছোট আমল, সুন্দর হোক জীবন।
+        </Text>
+      </FadeSlideIn>
     </View>
   );
 }
@@ -43,13 +50,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
+  },
+  logoWrap: {
+    alignItems: 'center',
     gap: 8,
   },
-  arabicMark: {
-    fontSize: 44,
-    color: '#C4A76B',
-    writingDirection: 'rtl',
-    letterSpacing: 0,
+  emblem: {
+    width: 96,
+    height: 96,
   },
   title: {
     fontSize: 28,

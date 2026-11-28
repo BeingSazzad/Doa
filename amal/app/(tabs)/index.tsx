@@ -1,6 +1,16 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ImageBackground,
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import {
   Bell,
   ChevronRight,
@@ -12,8 +22,10 @@ import {
   Sparkles,
 } from 'lucide-react-native';
 import { DuaListItem } from '../../src/components/DuaListItem';
+import { FadeSlideIn, PressableScale } from '../../src/components/motion';
 import { NoticeBanner } from '../../src/components/NoticeBanner';
 import { getCityDisplayBn } from '../../src/content/locations';
+import { SCALE } from '../../src/theme/motion';
 import {
   getContextualDeedsForTime,
   getPersonalizedDuas,
@@ -48,9 +60,17 @@ export default function HomeScreen() {
   const dismissCalendarNotice = useAppStore((s) => s.dismissCalendarNotice);
 
   const [nowTick, setNowTick] = useState(() => new Date());
+  const [refreshing, setRefreshing] = useState(false);
+
   useEffect(() => {
     const id = setInterval(() => setNowTick(new Date()), 1000);
     return () => clearInterval(id);
+  }, []);
+
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    setNowTick(new Date());
+    setTimeout(() => setRefreshing(false), 300);
   }, []);
 
   const todayIso = toIsoDateInTimeZone(nowTick, snapshot?.userPreferences.timezone);
@@ -135,6 +155,14 @@ export default function HomeScreen() {
     <ScrollView
       style={[styles.root, { backgroundColor: theme.background }]}
       contentContainerStyle={styles.outerScroll}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
+          tintColor={theme.primary}
+          colors={[theme.primary]}
+        />
+      }
     >
       {/* Top Emerald Mosque Hero (Home Only) */}
       <ImageBackground
@@ -211,12 +239,14 @@ export default function HomeScreen() {
       {/* Main Content Flow */}
       <View style={styles.bodyContent}>
         {/* Five Daily Prayers At-a-Glance Strip (12h Everyday Bengali) */}
-        <Pressable
-          onPress={() => router.push('/tools/prayer-times')}
-          accessibilityRole="button"
-          accessibilityLabel="পাঁচ ওয়াক্তের নামাজের সময়সূচি"
-          style={[styles.fivePrayerStrip, { backgroundColor: theme.surface, borderColor: theme.border }]}
-        >
+        <FadeSlideIn delay={0}>
+          <PressableScale
+            scaleTo={SCALE.pressSubtle}
+            onPress={() => router.push('/tools/prayer-times')}
+            accessibilityRole="button"
+            accessibilityLabel="পাঁচ ওয়াক্তের নামাজের সময়সূচি"
+            style={[styles.fivePrayerStrip, { backgroundColor: theme.surface, borderColor: theme.border }]}
+          >
           {fiveSlots.map((slot) => {
             const isActive = prayer.currentPrayerNameBn === slot.name;
             return (
@@ -272,7 +302,8 @@ export default function HomeScreen() {
               </View>
             );
           })}
-        </Pressable>
+          </PressableScale>
+        </FadeSlideIn>
 
         {/* Global Dua Search Trigger */}
         <Pressable
@@ -481,12 +512,19 @@ function QuickTile({
 }) {
   const theme = useTheme();
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [
+    <PressableScale
+      containerStyle={{ flex: 1 }}
+      scaleTo={SCALE.press}
+      onPress={() => {
+        if (Platform.OS !== 'web') {
+          void Haptics.selectionAsync();
+        }
+        onPress();
+      }}
+      style={[
         styles.quickTile,
         {
-          backgroundColor: pressed ? theme.surfaceSubtle : theme.surface,
+          backgroundColor: theme.surface,
           borderColor: theme.border,
         },
       ]}
@@ -496,7 +534,7 @@ function QuickTile({
       <Text style={[styles.quickLabel, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

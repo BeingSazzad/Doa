@@ -2,6 +2,7 @@ import React from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { BookOpen, CalendarCheck, ShieldCheck } from 'lucide-react-native';
+import { PressableScale } from '../../src/components/motion';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
@@ -100,7 +101,7 @@ export default function OnboardingWelcomeScreen() {
       </ScrollView>
 
       <View style={[styles.footer, { borderTopColor: theme.border, backgroundColor: theme.background }]}>
-        <Pressable
+        <PressableScale
           onPress={() => router.push('/onboarding/interests')}
           style={[styles.primaryBtn, { backgroundColor: theme.primary }]}
           accessibilityRole="button"
@@ -113,7 +114,7 @@ export default function OnboardingWelcomeScreen() {
           >
             শুরু করুন
           </Text>
-        </Pressable>
+        </PressableScale>
       </View>
     </View>
   );

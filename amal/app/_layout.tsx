@@ -177,6 +177,7 @@ export default function RootLayout() {
                   <Stack
                     screenOptions={{
                       headerShown: false,
+                      animation: Platform.OS === 'web' ? 'none' : 'slide_from_right',
                       contentStyle: { backgroundColor: theme.background },
                     }}
                   >
@@ -188,7 +189,10 @@ export default function RootLayout() {
                     <Stack.Screen name="(tabs)" />
                     <Stack.Screen
                       name="audio-player"
-                      options={{ presentation: 'modal' }}
+                      options={{
+                        presentation: 'modal',
+                        animation: Platform.OS === 'web' ? 'none' : 'fade_from_bottom',
+                      }}
                     />
                   </Stack>
                 </View>
