@@ -32,6 +32,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'android.permission.VIBRATE',
     ],
     predictiveBackGestureEnabled: true,
+    softwareKeyboardLayoutMode: 'pan',
   },
   web: {
     bundler: 'metro',

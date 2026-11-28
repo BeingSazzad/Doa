@@ -94,7 +94,9 @@ export default function MotionDemoScreen() {
 
         <View style={[styles.statusBox, { backgroundColor: theme.surfaceSubtle, borderColor: theme.border }]}>
           <Text style={[styles.statusText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-            Reduce motion: {reduced ? 'চালু — সব অ্যানিমেশন বন্ধ' : 'বন্ধ — অ্যানিমেশন সক্রিয়'}
+            {reduced
+              ? 'Reduce motion: চালু, সব অ্যানিমেশন বন্ধ'
+              : 'Reduce motion: বন্ধ, অ্যানিমেশন সক্রিয়'}
           </Text>
         </View>
       </ScrollView>

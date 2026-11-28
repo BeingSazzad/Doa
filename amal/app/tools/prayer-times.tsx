@@ -20,6 +20,8 @@ export default function PrayerTimesScreen() {
   const router = useRouter();
   const theme = useTheme();
   const prefs = useAppStore((s) => s.snapshot?.userPreferences);
+  const permission = useAppStore((s) => s.notificationPermission);
+  const requestNotifications = useAppStore((s) => s.requestNotifications);
   const updatePreferences = useAppStore((s) => s.updatePreferences);
 
   const [nowTick, setNowTick] = useState(() => new Date());
@@ -114,18 +116,26 @@ export default function PrayerTimesScreen() {
             </View>
             <Switch
               value={reminder20m}
-              onValueChange={(val) =>
-                void updatePreferences({
+              onValueChange={async (val) => {
+                if (val && permission !== 'granted') {
+                  await requestNotifications();
+                }
+                await updatePreferences({
                   notificationPreferences: {
                     ...prefs.notificationPreferences,
                     prayerEndReminder20m: val,
                   },
-                })
-              }
+                });
+              }}
               trackColor={{ false: theme.disabled, true: theme.primary }}
               thumbColor="#FFFFFF"
             />
           </View>
+          {reminder20m && permission === 'denied' ? (
+            <Text style={[styles.methodNote, { color: theme.warning, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+              নোটিফিকেশন অনুমতি বন্ধ আছে — ডিভাইস সেটিংস থেকে অনুমতি দিন।
+            </Text>
+          ) : null}
         </View>
 
         {/* Calculation Method & Madhhab */}

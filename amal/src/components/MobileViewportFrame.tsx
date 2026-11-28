@@ -1,12 +1,14 @@
 import React from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../theme/useTheme';
 import { FONT_FAMILIES } from '../theme/tokens';
 
 export function MobileViewportFrame({ children }: { children: React.ReactNode }) {
   const theme = useTheme();
+  const { width } = useWindowDimensions();
 
-  if (Platform.OS !== 'web') {
+  // On native mobile OR narrow mobile browsers / 420px app popups, render full-screen without chrome bezel
+  if (Platform.OS !== 'web' || width <= 520) {
     return (
       <View style={[styles.nativeRoot, { backgroundColor: theme.background }]}>
         {children}
@@ -28,7 +30,7 @@ export function MobileViewportFrame({ children }: { children: React.ReactNode })
             { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium },
           ]}
         >
-          Amal (আমল) — মোবাইল অ্যাপ প্রিভিউ (৪১২px ভিউপোর্ট) • নেটিভ অ্যালার্ম/কম্পাস অ্যান্ড্রয়েডে কার্যকর
+          Amal (আমল) — মোবাইল প্রিভিউ (৪১২px ভিউপোর্ট)
         </Text>
       </View>
       <View

@@ -13,6 +13,7 @@ import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { History, Plus, RotateCcw, Undo2, Vibrate } from 'lucide-react-native';
 import { ArabicVerseBlock } from '../../src/components/ArabicVerseBlock';
+import { AnimatedProgress, PressableScale } from '../../src/components/motion';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
@@ -193,14 +194,13 @@ export default function DigitalTasbihScreen() {
         {/* Progress Bar */}
         {activeSession.targetCount ? (
           <View style={styles.progressWrap}>
-            <View style={[styles.track, { backgroundColor: theme.surfaceSubtle }]}>
-              <View
-                style={[
-                  styles.fill,
-                  { backgroundColor: theme.primary, width: `${Math.round(progress * 100)}%` },
-                ]}
-              />
-            </View>
+            <AnimatedProgress
+              value={progress}
+              color={theme.primary}
+              trackColor={theme.surfaceSubtle}
+              height={8}
+              accessibilityLabel="তাসবিহ লক্ষ্য অগ্রগতি"
+            />
             <Text style={[styles.progressLabel, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
               লক্ষ্য: {toBengaliDigits(activeSession.currentCount)} / {toBengaliDigits(activeSession.targetCount)}
             </Text>
@@ -208,14 +208,14 @@ export default function DigitalTasbihScreen() {
         ) : null}
 
         {/* Ergonomic Large Tap Zone */}
-        <Pressable
+        <PressableScale
           onPress={() => void handleTap()}
           accessibilityRole="button"
           accessibilityLabel="তাসবিহ গণনা করতে ট্যাপ করুন"
-          style={({ pressed }) => [
+          style={[
             styles.tapZone,
             {
-              backgroundColor: pressed ? theme.surfaceSubtle : theme.surface,
+              backgroundColor: theme.surface,
               borderColor: theme.primary,
             },
           ]}
@@ -226,7 +226,7 @@ export default function DigitalTasbihScreen() {
           <Text style={[styles.tapHint, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
             গণনা করতে এখানে ট্যাপ করুন
           </Text>
-        </Pressable>
+        </PressableScale>
 
         {/* Controls */}
         <View style={styles.controlsRow}>
@@ -285,19 +285,17 @@ const styles = StyleSheet.create({
   iconBtn: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center' },
   scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 32 },
   chipRow: { gap: SPACING.sm },
-  chip: { minHeight: 40, paddingHorizontal: 14, borderRadius: RADII.sm, borderWidth: 1, justifyContent: 'center' },
+  chip: { minHeight: MIN_TOUCH_TARGET, paddingHorizontal: 14, borderRadius: RADII.sm, borderWidth: 1, justifyContent: 'center' },
   chipText: { fontSize: 13, lineHeight: 20 },
   customBox: { borderWidth: 1, borderRadius: RADII.md, padding: SPACING.md, gap: 8 },
   customHeading: { fontSize: 14 },
-  input: { borderWidth: 1, borderRadius: RADII.sm, paddingHorizontal: 12, minHeight: 42, fontSize: 14 },
-  saveCustomBtn: { minHeight: 44, borderRadius: RADII.sm, alignItems: 'center', justifyContent: 'center' },
+  input: { borderWidth: 1, borderRadius: RADII.sm, paddingHorizontal: 12, minHeight: 44, fontSize: 14 },
+  saveCustomBtn: { minHeight: MIN_TOUCH_TARGET, borderRadius: RADII.sm, alignItems: 'center', justifyContent: 'center' },
   saveCustomText: { fontSize: 14 },
   metaBlock: { gap: 4, alignItems: 'center' },
   meaning: { fontSize: 14, lineHeight: 22, textAlign: 'center' },
   ref: { fontSize: 12, lineHeight: 19, textAlign: 'center' },
   progressWrap: { gap: 4 },
-  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
-  fill: { height: 6 },
   progressLabel: { fontSize: 12, textAlign: 'center' },
   tapZone: {
     minHeight: 220,

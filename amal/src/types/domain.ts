@@ -285,7 +285,7 @@ export interface TasbihHistoryItem {
 export interface ScheduledNotificationRecord {
   id: string;
   osNotificationId: string | null;
-  kind: 'fasting' | 'amal';
+  kind: 'fasting' | 'amal' | 'prayer';
   referenceId: string;
   triggerAt: string;
   targetDate: string;

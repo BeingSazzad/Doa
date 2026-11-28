@@ -393,5 +393,53 @@ export async function syncAllNotificationsWithOS(
     }
   }
 
+  // Prayer-end 20-minute reminder notifications (for upcoming 2 days of mandatory prayers)
+  if (prefs.notificationPreferences.prayerEndReminder20m) {
+    const dayOffsets = [0, 1];
+    for (const dayOffset of dayOffsets) {
+      const targetDay = new Date(now.getTime() + dayOffset * 86400000);
+      const dayTimes = calculatePrayerTimesForLocation(prefs, targetDay);
+      const windows: Array<{ nameBn: string; endTime: Date }> = [
+        { nameBn: 'ফজর', endTime: dayTimes.sunrise },
+        { nameBn: 'যোহর', endTime: dayTimes.asr },
+        { nameBn: 'আসর', endTime: dayTimes.maghrib },
+        { nameBn: 'মাগরিব', endTime: dayTimes.isha },
+      ];
+      for (const w of windows) {
+        const triggerDate = new Date(w.endTime.getTime() - 20 * 60000);
+        if (triggerDate.getTime() <= now.getTime()) continue;
+        try {
+          const osId = await Notifications.scheduleNotificationAsync({
+            content: {
+              title: `${w.nameBn} ওয়াক্ত শেষ হতে ২০ মিনিট বাকি`,
+              body: `${w.nameBn} নামাজ আদায় না করে থাকলে এখনই আদায় করে নিন।`,
+              data: { route: '/tools/prayer-times' },
+              sound: true,
+            },
+            trigger: {
+              type: Notifications.SchedulableTriggerInputTypes.DATE,
+              date: triggerDate,
+              channelId: 'amal-reminders',
+            },
+          });
+          newRecords.push({
+            id: `notif-prayer-${w.nameBn}-${triggerDate.getTime()}`,
+            osNotificationId: osId,
+            kind: 'prayer',
+            referenceId: `prayer-${w.nameBn}`,
+            triggerAt: triggerDate.toISOString(),
+            targetDate: triggerDate.toISOString().slice(0, 10),
+            offsetDays: 0,
+            route: '/tools/prayer-times',
+            status: 'scheduled',
+            createdAt,
+          });
+        } catch {
+          // Skip failed scheduling without throwing
+        }
+      }
+    }
+  }
+
   return { records: newRecords, permissionState };
 }

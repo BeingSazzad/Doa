@@ -47,6 +47,14 @@ const RULES = [
   },
 ];
 
+/**
+ * Religious source text is governed by CONTENT-POLICY.md, not this checker:
+ * a vocative "!" inside a translated dua is scripture, not hype.
+ * Hype vocabulary is still policed there; punctuation rules are relaxed.
+ */
+const RELAXED_IN_CONTENT = new Set(['exclamation', 'em-dash']);
+const isContentPath = (rel) => rel.startsWith('src/content/');
+
 const files = [];
 function walk(dir) {
   let entries;
@@ -76,6 +84,8 @@ for (const file of files) {
     if (!line) return;
     // Skip comments — this file polices product copy, not engineering notes.
     if (/^(\/\/|\/\*|\*|#)/.test(line)) return;
+    // Explicit opt-out for a single line (e.g. a quoted original text).
+    if (line.includes('slop-ignore')) return;
 
     for (const rule of RULES) {
       rule.re.lastIndex = 0;
@@ -99,8 +109,13 @@ for (const file of files) {
   });
 }
 
-const errors = findings.filter((f) => f.severity === 'error');
-const warnings = findings.filter((f) => f.severity === 'warn');
+const relevant = findings.filter(
+  (f) => !(isContentPath(f.rel) && RELAXED_IN_CONTENT.has(f.label))
+);
+const relaxedCount = findings.length - relevant.length;
+
+const errors = relevant.filter((f) => f.severity === 'error');
+const warnings = relevant.filter((f) => f.severity === 'warn');
 
 const print = (list) =>
   list.forEach((f) => console.log(`  ${f.rel}:${f.line}  [${f.label}]  "${f.hit}"`));
@@ -114,7 +129,10 @@ if (warnings.length) {
   console.log(`${errors.length ? '\n' : ''}WARNINGS (${warnings.length}):`);
   print(warnings);
 }
-if (!findings.length) console.log('  clean — no slop patterns found.\n');
+if (!relevant.length) console.log('  clean — no slop patterns found.\n');
+if (relaxedCount) {
+  console.log(`  ${relaxedCount} punctuation hit(s) inside src/content/ relaxed (religious source text).\n`);
+}
 
 const failed = errors.length > 0 && !WARN_ONLY;
 console.log(

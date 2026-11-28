@@ -72,6 +72,26 @@ Neon or purple gradients · glassmorphism blur stacks · glow/aura on badges · 
 circle · five competing accent colours · emoji as UI icons (use `lucide-react-native`, stroke width
 consistent) · shadows on flat list rows · centred body text · text smaller than 12px.
 
+## Anti-slop — the visual half
+
+Load the global `antislop` core, `antislop-ui` and `antislop-layoutmobile` skills alongside this one.
+This section is the project-specific floor, not a replacement.
+
+A screen reads as AI-generated when it repeats a template instead of making a decision. The local tells:
+
+- **Icon inside a coloured circle, repeated in a row.** One such row per screen maximum, and only when
+  the icons encode a real category. Otherwise use the icon bare at `theme.textSecondary`.
+- **Every section a card.** If three consecutive blocks are bordered cards, at least one should be a
+  plain block with a divider.
+- **Symmetric three-column grids of tiny feature blurbs.** Prefer one strong statement, or an uneven
+  layout that follows the content's real hierarchy.
+- **Decorative pills and badges.** A badge must carry state (`আনুমানিক`, `৩ দিন বাকি`), never vibes.
+- **Gradient + glow on the primary action.** One flat `theme.primary` fill, no gradient, no shadow.
+- **Centred body text.** Bengali body copy is left-aligned; only hero titles and numerals centre.
+- **Uniform 12px radius on everything.** Follow the role: 8 chips, 12 rows, 16 sheets, full circles.
+
+Copy is policed separately by the `amal-copy` skill and `npm run check:slop`.
+
 ## New screen checklist
 
 - [ ] Colours and spacing come from `useTheme()` + `SPACING`/`RADII`, zero literals.

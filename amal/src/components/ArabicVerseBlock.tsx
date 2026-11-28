@@ -39,7 +39,7 @@ export function ArabicVerseBlock({
             color: theme.textPrimary,
             fontFamily: FONT_FAMILIES.arabicRegular,
             fontSize: effectiveSize,
-            lineHeight: Math.round(effectiveSize * 2.05),
+            lineHeight: Math.round(effectiveSize * 1.85),
           },
         ]}
       >
@@ -49,6 +49,7 @@ export function ArabicVerseBlock({
         <View style={styles.footerRow}>
           <Pressable
             onPress={onCopy}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
             accessibilityLabel="আরবি দোয়া কপি করুন"
             style={({ pressed }) => [
@@ -89,11 +90,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.xl,
     paddingBottom: SPACING.md,
-    shadowColor: '#0E241C',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 1,
   },
   arabic: {
     textAlign: 'center',

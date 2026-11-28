@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { NoticeBanner } from '../src/components/NoticeBanner';
 import { ScreenHeader } from '../src/components/ScreenHeader';
@@ -44,7 +44,10 @@ export default function ReportIncorrectInfoScreen() {
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.background }]}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={[styles.root, { backgroundColor: theme.background }]}
+    >
       <ScreenHeader title="ভুল তথ্য রিপোর্ট করুন" subtitle={params.title} />
       <ScrollView contentContainerStyle={styles.scroll}>
         {submitted ? (
@@ -139,7 +142,7 @@ export default function ReportIncorrectInfoScreen() {
           </View>
         ) : null}
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

@@ -237,6 +237,8 @@ async function seedCanonicalTablesSqlite(db: SQLite.SQLiteDatabase): Promise<voi
       ]
     );
 
+    // Clear stale category definitions cleanly (user favorites reference duas, not categories)
+    await db.runAsync('DELETE FROM categories');
     for (const c of CATEGORIES) {
       await db.runAsync(
         'INSERT OR REPLACE INTO categories (id, slug, name_bn, name_en, icon_name, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
@@ -244,6 +246,11 @@ async function seedCanonicalTablesSqlite(db: SQLite.SQLiteDatabase): Promise<voi
       );
     }
 
+    const interestKeepPlaceholders = INTERESTS.map(() => '?').join(',');
+    await db.runAsync(
+      `DELETE FROM interests WHERE id NOT IN (${interestKeepPlaceholders})`,
+      INTERESTS.map((i) => i.id)
+    );
     for (const i of INTERESTS) {
       await db.runAsync(
         'INSERT OR REPLACE INTO interests (id, slug, name_bn, name_en, description_bn) VALUES (?, ?, ?, ?, ?)',
@@ -501,13 +508,19 @@ async function readAllFromSqlite(db: SQLite.SQLiteDatabase): Promise<DatabaseSna
         selectedInterests: JSON.parse(String(prefsRow.selected_interests_json ?? '[]')),
         theme: (prefsRow.theme as UserPreferences['theme']) ?? 'light',
         arabicFontSize: Number(prefsRow.arabic_font_size ?? 26),
-        notificationPreferences: JSON.parse(String(prefsRow.notification_preferences_json)),
+        notificationPreferences: {
+          ...DEFAULT_USER_PREFERENCES.notificationPreferences,
+          ...JSON.parse(String(prefsRow.notification_preferences_json ?? '{}')),
+        },
         prayerCalculationMethod:
           (prefsRow.prayer_calculation_method as UserPreferences['prayerCalculationMethod']) ??
           'Karachi',
         prayerMadhhab:
           (prefsRow.prayer_madhhab as UserPreferences['prayerMadhhab']) ?? 'Hanafi',
-        homeSectionPreferences: JSON.parse(String(prefsRow.home_section_preferences_json)),
+        homeSectionPreferences: {
+          ...DEFAULT_USER_PREFERENCES.homeSectionPreferences,
+          ...JSON.parse(String(prefsRow.home_section_preferences_json ?? '{}')),
+        },
         updatedAt: String(prefsRow.updated_at ?? new Date().toISOString()),
       }
     : { ...DEFAULT_USER_PREFERENCES };
