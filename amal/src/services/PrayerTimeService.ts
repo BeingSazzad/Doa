@@ -20,9 +20,11 @@ export interface PrayerTimesSnapshot {
   iftar: Date;
   lastThirdOfNight: Date;
   middleOfNight: Date;
+  currentPrayerNameBn: string;
   nextPrayerNameBn: string;
   nextPrayerTime: Date;
   countdownLabelBn: string;
+  countdownDigitalBn: string;
   methodLabelBn: string;
   qiblaBearingDegrees: number;
 }
@@ -67,20 +69,35 @@ export function calculatePrayerTimesForLocation(
     { nameBn: 'ইশা', time: times.isha },
   ];
 
-  let next = schedule.find((item) => item.time.getTime() > now.getTime());
+  const nextIndex = schedule.findIndex((item) => item.time.getTime() > now.getTime());
+  let next = nextIndex >= 0 ? schedule[nextIndex] : undefined;
+  let currentPrayerNameBn = 'ইশা';
+
+  if (nextIndex > 0) {
+    currentPrayerNameBn = schedule[nextIndex - 1].nameBn;
+  } else if (nextIndex === 0) {
+    currentPrayerNameBn = 'তাহাজ্জুদ';
+  }
+
   if (!next) {
     const tomorrow = new Date(now.getTime() + 86400000);
     const tomorrowTimes = new PrayerTimes(coordinates, tomorrow, params);
     next = { nameBn: 'ফজর (আগামীকাল)', time: tomorrowTimes.fajr };
+    currentPrayerNameBn = 'ইশা';
   }
 
-  const diffMins = Math.max(0, Math.round((next.time.getTime() - now.getTime()) / 60000));
-  const hrs = Math.floor(diffMins / 60);
-  const mins = diffMins % 60;
+  const diffSecs = Math.max(0, Math.floor((next.time.getTime() - now.getTime()) / 1000));
+  const diffMins = Math.max(0, Math.round(diffSecs / 60));
+  const hrs = Math.floor(diffSecs / 3600);
+  const mins = Math.floor((diffSecs % 3600) / 60);
+  const secs = diffSecs % 60;
   const countdownLabelBn =
     hrs > 0
       ? `${toBengaliDigits(hrs)} ঘণ্টা ${toBengaliDigits(mins)} মিনিট বাকি`
       : `${toBengaliDigits(mins)} মিনিট বাকি`;
+
+  const pad2 = (n: number) => toBengaliDigits(String(n).padStart(2, '0'));
+  const countdownDigitalBn = `বাকি ${pad2(hrs)} : ${pad2(mins)} : ${pad2(secs)}`;
 
   return {
     fajr: times.fajr,
@@ -93,9 +110,11 @@ export function calculatePrayerTimesForLocation(
     iftar: times.maghrib,
     lastThirdOfNight: sunnah.lastThirdOfTheNight,
     middleOfNight: sunnah.middleOfTheNight,
+    currentPrayerNameBn,
     nextPrayerNameBn: next.nameBn,
     nextPrayerTime: next.time,
     countdownLabelBn,
+    countdownDigitalBn,
     methodLabelBn: `${METHOD_LABELS[prefs.prayerCalculationMethod]} • ${
       prefs.prayerMadhhab === 'Hanafi' ? 'হানাফি আসর' : 'শাফেয়ী/জমহুর আসর'
     }`,

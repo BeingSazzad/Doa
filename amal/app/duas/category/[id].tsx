@@ -6,7 +6,7 @@ import { EmptyState } from '../../../src/components/EmptyState';
 import { ScreenHeader } from '../../../src/components/ScreenHeader';
 import { searchDuas } from '../../../src/repositories/AmalRepository';
 import { useAppStore } from '../../../src/stores/useAppStore';
-import { RADII, SPACING } from '../../../src/theme/tokens';
+import { SPACING } from '../../../src/theme/tokens';
 import { useTheme } from '../../../src/theme/useTheme';
 import { toBengaliDigits } from '../../../src/utils/bengali';
 
@@ -26,6 +26,7 @@ export default function CategoryDuasScreen() {
       <ScreenHeader
         title={category?.nameBn ?? 'দোয়া তালিকা'}
         subtitle={`${toBengaliDigits(duas.length)}টি যাচাইকৃত দোয়া`}
+        variant="emerald"
       />
       <ScrollView contentContainerStyle={styles.scroll}>
         {duas.length === 0 ? (
@@ -36,13 +37,14 @@ export default function CategoryDuasScreen() {
             onAction={() => router.push('/duas/search')}
           />
         ) : (
-          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={styles.cardStack}>
             {duas.map((dua, idx) => (
               <DuaListItem
                 key={dua.id}
                 dua={dua}
+                cardMode
+                badgeIndex={idx}
                 onPress={() => router.push(`/duas/${dua.id}`)}
-                showDivider={idx < duas.length - 1}
               />
             ))}
           </View>
@@ -54,6 +56,6 @@ export default function CategoryDuasScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: SPACING.lg, paddingBottom: 28 },
-  listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
+  scroll: { padding: SPACING.lg, paddingBottom: 32 },
+  cardStack: { gap: 10 },
 });

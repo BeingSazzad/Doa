@@ -10,6 +10,7 @@ interface ScreenHeaderProps {
   subtitle?: string;
   showBack?: boolean;
   rightAction?: React.ReactNode;
+  variant?: 'emerald' | 'surface';
 }
 
 export function ScreenHeader({
@@ -17,15 +18,23 @@ export function ScreenHeader({
   subtitle,
   showBack = true,
   rightAction,
+  variant = 'emerald',
 }: ScreenHeaderProps) {
   const router = useRouter();
   const theme = useTheme();
+  const isEmerald = variant === 'emerald';
+  const headerBg = isEmerald ? '#0E533A' : theme.background;
+  const fgColor = isEmerald ? '#FFFFFF' : theme.textPrimary;
+  const subColor = isEmerald ? 'rgba(255,255,255,0.78)' : theme.textSecondary;
 
   return (
     <View
       style={[
         styles.container,
-        { backgroundColor: theme.background, borderBottomColor: theme.border },
+        {
+          backgroundColor: headerBg,
+          borderBottomColor: isEmerald ? '#0A402C' : theme.border,
+        },
       ]}
     >
       <View style={styles.leftRow}>
@@ -36,10 +45,16 @@ export function ScreenHeader({
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
             style={({ pressed }) => [
               styles.backBtn,
-              { backgroundColor: pressed ? theme.surfaceSubtle : 'transparent' },
+              {
+                backgroundColor: pressed
+                  ? isEmerald
+                    ? 'rgba(255,255,255,0.14)'
+                    : theme.surfaceSubtle
+                  : 'transparent',
+              },
             ]}
           >
-            <ArrowLeft size={22} color={theme.textPrimary} />
+            <ArrowLeft size={22} color={fgColor} />
           </Pressable>
         ) : null}
         <View style={styles.titleBlock}>
@@ -47,7 +62,7 @@ export function ScreenHeader({
             numberOfLines={1}
             style={[
               styles.title,
-              { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold },
+              { color: fgColor, fontFamily: FONT_FAMILIES.bengaliBold },
             ]}
           >
             {title}
@@ -57,7 +72,7 @@ export function ScreenHeader({
               numberOfLines={1}
               style={[
                 styles.subtitle,
-                { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular },
+                { color: subColor, fontFamily: FONT_FAMILIES.bengaliRegular },
               ]}
             >
               {subtitle}
@@ -78,7 +93,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     borderBottomWidth: 1,
-    minHeight: 56,
+    minHeight: 58,
   },
   leftRow: {
     flexDirection: 'row',
@@ -107,5 +122,6 @@ const styles = StyleSheet.create({
   rightSlot: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 2,
   },
 });

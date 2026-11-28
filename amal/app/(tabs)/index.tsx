@@ -1,18 +1,23 @@
-import React, { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   Bell,
   BookOpen,
   Calendar,
   CheckCircle2,
+  ChevronRight,
   Circle,
-  Compass,
+  Clock,
   Heart,
-  Settings,
+  Moon,
   Sparkles,
 } from 'lucide-react-native';
 import { DuaListItem } from '../../src/components/DuaListItem';
+import {
+  LanternBannerArtwork,
+  MosqueHeroArtwork,
+} from '../../src/components/MosqueHeroArtwork';
 import { NoticeBanner } from '../../src/components/NoticeBanner';
 import {
   getPersonalizedDuas,
@@ -41,16 +46,22 @@ export default function HomeScreen() {
   const contentMode = useAppStore((s) => s.contentMode);
   const calendarNotice = useAppStore((s) => s.calendarUpdateNoticeBn);
   const dismissCalendarNotice = useAppStore((s) => s.dismissCalendarNotice);
+  const updatePreferences = useAppStore((s) => s.updatePreferences);
   const incrementAmal = useAppStore((s) => s.incrementAmalCompletion);
   const undoAmal = useAppStore((s) => s.undoAmalCompletion);
 
-  const todayIso = toIsoDateLocal(new Date());
+  const [nowTick, setNowTick] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNowTick(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const todayIso = toIsoDateLocal(nowTick);
 
   const derived = useMemo(() => {
     if (!snapshot) return null;
     const prefs = snapshot.userPreferences;
     const bdHijri = getBangladeshHijriDate(todayIso, snapshot.calendarOverrides, prefs.country);
-    const prayer = calculatePrayerTimesForLocation(prefs);
 
     const visibleRules = getVisibleFastingRules(snapshot, contentMode);
     const ruleMap = new Map(visibleRules.map((r) => [r.id, r]));
@@ -72,7 +83,6 @@ export default function HomeScreen() {
     const nextSavedRule = nextSavedPlan ? ruleMap.get(nextSavedPlan.fastingRuleId) ?? null : null;
     const nextFastFallback = !nextSavedPlan ? upcomingFasts[0] ?? null : null;
 
-    // Exclude the fast already highlighted in "My Next Fast" from the upcoming preview list
     const excludedDate = nextSavedPlan?.targetDate ?? nextFastFallback?.occurrence.localGregorianDate;
     const excludedRuleId = nextSavedPlan?.fastingRuleId ?? nextFastFallback?.rule.id;
     const upcomingPreview = upcomingFasts
@@ -98,10 +108,8 @@ export default function HomeScreen() {
         Boolean(x.dua)
       );
 
-    const favoriteIdSet = new Set(snapshot.favorites.map((f) => f.duaId));
-    const recommendedDuas = getPersonalizedDuas(snapshot, contentMode)
-      .filter((d) => !favoriteIdSet.has(d.id))
-      .slice(0, 4);
+    const recommendedDuas = getPersonalizedDuas(snapshot, contentMode).slice(0, 4);
+    const dailySpotlightDua = visibleDuas[new Date().getDate() % Math.max(1, visibleDuas.length)] ?? visibleDuas[0];
 
     const activeRoutines = snapshot.dailyRoutines.filter((r) => r.isActive).slice(0, 4);
     const completionMap = new Map(
@@ -117,13 +125,13 @@ export default function HomeScreen() {
     return {
       prefs,
       bdHijri,
-      prayer,
       nextSavedPlan,
       nextSavedRule,
       nextFastFallback,
       upcomingPreview,
       favoriteDuas,
       recommendedDuas,
+      dailySpotlightDua,
       activeRoutines,
       completionMap,
       sections,
@@ -135,20 +143,85 @@ export default function HomeScreen() {
   const {
     prefs,
     bdHijri,
-    prayer,
     nextSavedPlan,
     nextSavedRule,
     nextFastFallback,
     upcomingPreview,
     favoriteDuas,
     recommendedDuas,
+    dailySpotlightDua,
     activeRoutines,
     completionMap,
     sections,
   } = derived;
 
+  const prayer = calculatePrayerTimesForLocation(prefs, nowTick);
+
+  const toggleReminderSwitch = (val: boolean) => {
+    void updatePreferences({
+      notificationPreferences: {
+        ...prefs.notificationPreferences,
+        amalEnabled: val,
+      },
+    });
+  };
+
   const renderSection = (key: (typeof sections)[number]['key']) => {
     switch (key) {
+      case 'quick_access':
+        return (
+          <View key={key} style={styles.quickGrid}>
+            <QuickTile
+              icon={<Clock size={22} color="#0E533A" />}
+              label="নামাজ"
+              onPress={() => router.push('/tools/prayer-times')}
+            />
+            <QuickTile
+              icon={<Moon size={22} color="#0E533A" />}
+              label="রোজা"
+              onPress={() => router.push('/(tabs)/fasting')}
+            />
+            <QuickTile
+              icon={<BookOpen size={22} color="#0E533A" />}
+              label="দোয়া"
+              onPress={() => router.push('/(tabs)/duas')}
+            />
+            <QuickTile
+              icon={<Sparkles size={22} color="#0E533A" />}
+              label="জিকির"
+              onPress={() => router.push('/tasbih')}
+            />
+          </View>
+        );
+
+      case 'for_you':
+        return (
+          <View key={key} style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                জনপ্রিয় ও আপনার জন্য দোয়া
+              </Text>
+              <Pressable onPress={() => router.push('/(tabs)/duas')} style={styles.seeAllBtn}>
+                <Text style={[styles.sectionAction, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                  সব দেখুন
+                </Text>
+                <ChevronRight size={15} color={theme.primary} />
+              </Pressable>
+            </View>
+            <View style={styles.cardStack}>
+              {recommendedDuas.map((dua, idx) => (
+                <DuaListItem
+                  key={dua.id}
+                  dua={dua}
+                  cardMode
+                  badgeIndex={idx}
+                  onPress={() => router.push(`/duas/${dua.id}`)}
+                />
+              ))}
+            </View>
+          </View>
+        );
+
       case 'next_fast': {
         if (nextSavedPlan && nextSavedRule) {
           const daysLeft = diffDaysIso(todayIso, nextSavedPlan.targetDate);
@@ -168,13 +241,14 @@ export default function HomeScreen() {
                 <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                   আমার পরবর্তী রোজা
                 </Text>
-                <Pressable onPress={() => router.push('/(tabs)/fasting?tab=plan')}>
-                  <Text style={[styles.sectionAction, { color: theme.secondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                    পরিকল্পনা দেখুন
+                <Pressable onPress={() => router.push('/(tabs)/fasting?tab=plan')} style={styles.seeAllBtn}>
+                  <Text style={[styles.sectionAction, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                    পরিকল্পনা
                   </Text>
+                  <ChevronRight size={15} color={theme.primary} />
                 </Pressable>
               </View>
-              <View style={[styles.panel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+              <View style={[styles.elevatedCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
                 <View style={styles.fastTopRow}>
                   <View style={styles.fastMetaCol}>
                     <Text style={[styles.fastName, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
@@ -197,7 +271,7 @@ export default function HomeScreen() {
                   রিমাইন্ডার:{' '}
                   {scheduledCount > 0
                     ? `${toBengaliDigits(scheduledCount)}টি সক্রিয় রিমাইন্ডার`
-                    : 'অবস্থা দেখতে পরিকল্পনা খুলুন'}
+                    : 'রিমাইন্ডার দেখতে পরিকল্পনা খুলুন'}
                 </Text>
                 <View style={styles.fastBtnRow}>
                   <Pressable
@@ -229,8 +303,14 @@ export default function HomeScreen() {
                 <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                   নিকটতম নফল রোজা
                 </Text>
+                <Pressable onPress={() => router.push('/(tabs)/fasting')} style={styles.seeAllBtn}>
+                  <Text style={[styles.sectionAction, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                    সব দেখুন
+                  </Text>
+                  <ChevronRight size={15} color={theme.primary} />
+                </Pressable>
               </View>
-              <View style={[styles.panel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+              <View style={[styles.elevatedCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
                 <View style={styles.fastTopRow}>
                   <View style={styles.fastMetaCol}>
                     <Text style={[styles.fastName, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
@@ -280,32 +360,6 @@ export default function HomeScreen() {
         return null;
       }
 
-      case 'quick_access':
-        return (
-          <View key={key} style={styles.quickGrid}>
-            <QuickTile
-              icon={<BookOpen size={18} color={theme.primary} />}
-              label="সব দোয়া"
-              onPress={() => router.push('/(tabs)/duas')}
-            />
-            <QuickTile
-              icon={<Calendar size={18} color={theme.primary} />}
-              label="নফল রোজা"
-              onPress={() => router.push('/(tabs)/fasting')}
-            />
-            <QuickTile
-              icon={<Sparkles size={18} color={theme.primary} />}
-              label="তাসবিহ"
-              onPress={() => router.push('/tasbih')}
-            />
-            <QuickTile
-              icon={<Compass size={18} color={theme.primary} />}
-              label="দৈনিক আমল"
-              onPress={() => router.push('/(tabs)/amal')}
-            />
-          </View>
-        );
-
       case 'favorite_duas':
         return (
           <View key={key} style={styles.section}>
@@ -313,10 +367,11 @@ export default function HomeScreen() {
               <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                 আমার প্রিয় দোয়া
               </Text>
-              <Pressable onPress={() => router.push('/favorites')}>
-                <Text style={[styles.sectionAction, { color: theme.secondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+              <Pressable onPress={() => router.push('/favorites')} style={styles.seeAllBtn}>
+                <Text style={[styles.sectionAction, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
                   সব প্রিয় ({toBengaliDigits(favoriteDuas.length)})
                 </Text>
+                <ChevronRight size={15} color={theme.primary} />
               </Pressable>
             </View>
 
@@ -327,47 +382,22 @@ export default function HomeScreen() {
               >
                 <Heart size={18} color={theme.textSecondary} />
                 <Text style={[styles.emptyCompactText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                  এখনো কোনো দোয়া প্রিয়তে রাখা হয়নি। দোয়া লাইব্রেরি থেকে প্রিয়তে যোগ করলে এখানে দ্রুত পাবেন।
+                  প্রিয় দোয়া এখনো যুক্ত হয়নি। দোয়া বিভাগ থেকে পছন্দের দোয়া সংরক্ষণ করুন।
                 </Text>
               </Pressable>
             ) : (
-              <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                {favoriteDuas.slice(0, 4).map(({ dua }, idx) => (
+              <View style={styles.cardStack}>
+                {favoriteDuas.slice(0, 3).map(({ dua }, idx) => (
                   <DuaListItem
                     key={dua.id}
                     dua={dua}
+                    cardMode
+                    badgeIndex={idx + 4}
                     onPress={() => router.push(`/duas/${dua.id}`)}
-                    showDivider={idx < Math.min(favoriteDuas.length, 4) - 1}
                   />
                 ))}
               </View>
             )}
-          </View>
-        );
-
-      case 'for_you':
-        return (
-          <View key={key} style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                আপনার জন্য
-              </Text>
-              <Pressable onPress={() => router.push('/settings/personalization')}>
-                <Text style={[styles.sectionAction, { color: theme.secondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                  আগ্রহ পরিবর্তন
-                </Text>
-              </Pressable>
-            </View>
-            <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              {recommendedDuas.map((dua, idx) => (
-                <DuaListItem
-                  key={dua.id}
-                  dua={dua}
-                  onPress={() => router.push(`/duas/${dua.id}`)}
-                  showDivider={idx < recommendedDuas.length - 1}
-                />
-              ))}
-            </View>
           </View>
         );
 
@@ -379,10 +409,11 @@ export default function HomeScreen() {
               <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                 আসন্ন নফল রোজা
               </Text>
-              <Pressable onPress={() => router.push('/(tabs)/fasting')}>
-                <Text style={[styles.sectionAction, { color: theme.secondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+              <Pressable onPress={() => router.push('/(tabs)/fasting')} style={styles.seeAllBtn}>
+                <Text style={[styles.sectionAction, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
                   সব দেখুন
                 </Text>
+                <ChevronRight size={15} color={theme.primary} />
               </Pressable>
             </View>
             <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -398,6 +429,9 @@ export default function HomeScreen() {
                     },
                   ]}
                 >
+                  <View style={[styles.miniCircle, { backgroundColor: theme.surfaceSubtle }]}>
+                    <Calendar size={16} color={theme.primary} />
+                  </View>
                   <View style={styles.upcomingText}>
                     <Text style={[styles.upcomingTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
                       {item.rule.titleBn}
@@ -406,7 +440,7 @@ export default function HomeScreen() {
                       {item.occurrence.hijriDateLabel} • {formatBengaliDate(item.occurrence.localGregorianDate)}
                     </Text>
                   </View>
-                  <Text style={[styles.upcomingDays, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                  <Text style={[styles.upcomingDays, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                     {formatCountdownBn(item.daysRemaining)}
                   </Text>
                 </Pressable>
@@ -422,10 +456,11 @@ export default function HomeScreen() {
               <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                 আজকের আমল
               </Text>
-              <Pressable onPress={() => router.push('/(tabs)/amal')}>
-                <Text style={[styles.sectionAction, { color: theme.secondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                  পরিচালনা করুন
+              <Pressable onPress={() => router.push('/(tabs)/amal')} style={styles.seeAllBtn}>
+                <Text style={[styles.sectionAction, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                  পরিচালনা
                 </Text>
+                <ChevronRight size={15} color={theme.primary} />
               </Pressable>
             </View>
             <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -483,70 +518,119 @@ export default function HomeScreen() {
       style={[styles.root, { backgroundColor: theme.background }]}
       contentContainerStyle={styles.scroll}
     >
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerTextCol}>
-          <Text style={[styles.greeting, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-            আসসালামু আলাইকুম
-          </Text>
-          <Text style={[styles.dateText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-            {formatBengaliDate(todayIso)} • {getBengaliWeekday(todayIso)}
-          </Text>
-          <Text style={[styles.hijriText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-            {bdHijri.formattedBn} ({bdHijri.dateStatus === 'confirmed' ? 'স্থানীয়ভাবে নিশ্চিত' : 'আনুমানিক — চাঁদ দেখার সাপেক্ষে'})
-          </Text>
-        </View>
-
-        <View style={styles.headerIcons}>
+      {/* Atmospheric Mosque Sunset Hero */}
+      <View style={styles.heroContainer}>
+        <MosqueHeroArtwork />
+        <View style={styles.heroTopBar}>
+          <View style={styles.heroGreetingCol}>
+            <Text style={[styles.heroGreeting, { fontFamily: FONT_FAMILIES.bengaliBold }]}>
+              আসসালামু আলাইকুম
+            </Text>
+            <Text style={[styles.heroSub, { fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+              আজকের দিনটিও হোক আল্লাহর সন্তুষ্টির জন্য
+            </Text>
+            <View style={styles.heroDatePill}>
+              <Text style={[styles.heroDateText, { fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                {bdHijri.formattedBn} • {formatBengaliDate(todayIso)}
+              </Text>
+            </View>
+          </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="নোটিফিকেশন ও রিমাইন্ডার"
             onPress={() => router.push('/reminders')}
-            style={styles.iconBtn}
+            style={styles.heroBellBtn}
           >
-            <Bell size={20} color={theme.textPrimary} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="সেটিংস"
-            onPress={() => router.push('/(tabs)/more')}
-            style={styles.iconBtn}
-          >
-            <Settings size={20} color={theme.textPrimary} />
+            <Bell size={20} color="#FFFFFF" />
           </Pressable>
         </View>
       </View>
 
-      {/* Prayer Strip */}
-      <Pressable
-        onPress={() => router.push('/tools/prayer-times')}
-        style={[styles.prayerStrip, { backgroundColor: theme.surface, borderColor: theme.border }]}
-      >
-        <View style={styles.prayerLeft}>
-          <Text style={[styles.prayerLabel, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-            পরবর্তী ওয়াক্ত ({prefs.city === 'Dhaka' ? 'ঢাকা' : prefs.city})
-          </Text>
-          <Text style={[styles.prayerVal, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-            {prayer.nextPrayerNameBn} — {formatTimeBn(prayer.nextPrayerTime, prefs.timezone)}
-          </Text>
+      {/* Overlapping Floating White Prayer Card */}
+      <View style={styles.bodyPad}>
+        <View style={[styles.prayerCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <Pressable
+            onPress={() => router.push('/tools/prayer-times')}
+            style={({ pressed }) => [styles.prayerMainRow, { opacity: pressed ? 0.8 : 1 }]}
+          >
+            <View style={[styles.prayerIconBox, { backgroundColor: theme.surfaceSubtle }]}>
+              <Moon size={22} color="#0E533A" />
+            </View>
+            <View style={styles.prayerInfoCol}>
+              <Text style={[styles.prayerSmallLabel, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                এখনকার নামাজ ({prayer.currentPrayerNameBn}) • {prefs.city === 'Dhaka' ? 'ঢাকা' : prefs.city}
+              </Text>
+              <Text style={[styles.prayerBigTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                {prayer.nextPrayerNameBn} এর সময় আসছে
+              </Text>
+              <Text style={[styles.prayerCountdown, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                {prayer.countdownDigitalBn}
+              </Text>
+            </View>
+            <ChevronRight size={20} color={theme.textMuted} />
+          </Pressable>
+
+          <View style={[styles.hairline, { backgroundColor: theme.border }]} />
+
+          <Pressable onPress={() => router.push('/tools/prayer-times')} style={styles.prayerNextRow}>
+            <Text style={[styles.prayerNextText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+              পরবর্তী: {prayer.nextPrayerNameBn} — {formatTimeBn(prayer.nextPrayerTime, prefs.timezone)}
+            </Text>
+          </Pressable>
+
+          <View style={[styles.hairline, { backgroundColor: theme.border }]} />
+
+          <View style={styles.prayerToggleRow}>
+            <View style={styles.prayerToggleLeft}>
+              <Bell size={16} color={theme.primary} />
+              <Text style={[styles.prayerToggleText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                দৈনিক আমলের রিমাইন্ডার সক্রিয় রাখুন
+              </Text>
+            </View>
+            <Switch
+              value={prefs.notificationPreferences.amalEnabled}
+              onValueChange={toggleReminderSwitch}
+              trackColor={{ false: theme.disabled, true: '#0E533A' }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
         </View>
-        <Text style={[styles.prayerCountdown, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-          {prayer.countdownLabelBn}
-        </Text>
-      </Pressable>
 
-      {calendarNotice ? (
-        <NoticeBanner variant="info" message={calendarNotice} onDismiss={dismissCalendarNotice} />
-      ) : null}
+        {calendarNotice ? (
+          <NoticeBanner variant="info" message={calendarNotice} onDismiss={dismissCalendarNotice} />
+        ) : null}
 
-      <NoticeBanner
-        variant="warning"
-        message="উৎস যাচাইকৃত ডেমো ডেটাসেট (আলেম পর্যালোচনা মুলতবি)। প্রতিটি দোয়ার নিচে মূল কুরআন-হাদীসের লিংক রয়েছে।"
-        actionLabel="নীতিমালা দেখুন"
-        onAction={() => router.push('/settings/about')}
-      />
+        {sections.map((s) => renderSection(s.key))}
 
-      {sections.map((s) => renderSection(s.key))}
+        {/* Featured Today's Dua Banner (with glowing lantern + Quran SVG) */}
+        {dailySpotlightDua ? (
+          <Pressable
+            onPress={() => router.push(`/duas/${dailySpotlightDua.id}`)}
+            style={({ pressed }) => [styles.spotlightBanner, { opacity: pressed ? 0.92 : 1 }]}
+          >
+            <LanternBannerArtwork />
+            <View style={styles.spotlightTextCol}>
+              <Text style={[styles.spotlightTitle, { fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                আজকের দোয়া
+              </Text>
+              <Text numberOfLines={2} style={[styles.spotlightSub, { fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                {dailySpotlightDua.titleBn}
+              </Text>
+            </View>
+            <View style={styles.spotlightArrow}>
+              <ChevronRight size={18} color="#FFFFFF" />
+            </View>
+          </Pressable>
+        ) : null}
+
+        {/* Honest Content Policy Notice */}
+        <NoticeBanner
+          variant="info"
+          message="উৎস যাচাইকৃত ডেমো ডেটাসেট (আলেম পর্যালোচনা মুলতবি)। প্রতিটি দোয়ায় মূল কুরআন-হাদীস রেফারেন্স যুক্ত আছে।"
+          actionLabel="নীতিমালা"
+          onAction={() => router.push('/settings/about')}
+        />
+      </View>
     </ScrollView>
   );
 }
@@ -573,7 +657,7 @@ function QuickTile({
       ]}
       accessibilityRole="button"
     >
-      {icon}
+      <View style={[styles.quickIconBg, { backgroundColor: theme.surfaceSubtle }]}>{icon}</View>
       <Text style={[styles.quickLabel, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
         {label}
       </Text>
@@ -583,47 +667,179 @@ function QuickTile({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: SPACING.lg, gap: SPACING.lg, paddingBottom: 28 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 },
-  headerTextCol: { flex: 1, gap: 2 },
-  greeting: { fontSize: 21, lineHeight: 32 },
-  dateText: { fontSize: 14, lineHeight: 22 },
-  hijriText: { fontSize: 12, lineHeight: 20 },
-  headerIcons: { flexDirection: 'row', alignItems: 'center' },
-  iconBtn: {
-    width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
+  scroll: { paddingBottom: 32 },
+  heroContainer: {
+    height: 184,
+    position: 'relative',
+    justifyContent: 'flex-start',
+    paddingTop: 18,
+    paddingHorizontal: SPACING.lg,
+  },
+  heroTopBar: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  heroGreetingCol: {
+    flex: 1,
+    gap: 2,
+  },
+  heroGreeting: {
+    color: '#FFFFFF',
+    fontSize: 23,
+    lineHeight: 33,
+  },
+  heroSub: {
+    color: 'rgba(255,255,255,0.88)',
+    fontSize: 13,
+    lineHeight: 20,
+  },
+  heroDatePill: {
+    marginTop: 6,
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(7, 49, 34, 0.56)',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
+  },
+  heroDateText: {
+    color: '#F6E8BA',
+    fontSize: 11,
+    lineHeight: 17,
+  },
+  heroBellBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(255,255,255,0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  prayerStrip: {
-    borderWidth: 1,
-    borderRadius: RADII.md,
+  bodyPad: {
     paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
+    gap: SPACING.lg,
+    marginTop: -44,
+  },
+  prayerCard: {
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: SPACING.md,
+    gap: 10,
+    shadowColor: '#0E241C',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    elevation: 4,
+  },
+  prayerMainRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+  },
+  prayerIconBox: {
+    width: 50,
+    height: 50,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  prayerInfoCol: {
+    flex: 1,
+    gap: 1,
+  },
+  prayerSmallLabel: {
+    fontSize: 11,
+    lineHeight: 17,
+  },
+  prayerBigTitle: {
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  prayerCountdown: {
+    fontSize: 14,
+    lineHeight: 22,
+  },
+  hairline: {
+    height: 1,
+  },
+  prayerNextRow: {
+    paddingVertical: 2,
+  },
+  prayerNextText: {
+    fontSize: 13,
+    lineHeight: 20,
+  },
+  prayerToggleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
   },
-  prayerLeft: { flex: 1, gap: 2 },
-  prayerLabel: { fontSize: 12, lineHeight: 19 },
-  prayerVal: { fontSize: 14, lineHeight: 22 },
-  prayerCountdown: { fontSize: 12, lineHeight: 19 },
+  prayerToggleLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
+  },
+  prayerToggleText: {
+    fontSize: 13,
+    lineHeight: 20,
+    flex: 1,
+  },
+  quickGrid: { flexDirection: 'row', gap: 10 },
+  quickTile: {
+    flex: 1,
+    minHeight: 82,
+    borderWidth: 1,
+    borderRadius: RADII.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    paddingVertical: 10,
+    paddingHorizontal: 4,
+    shadowColor: '#0E241C',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 1,
+  },
+  quickIconBg: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickLabel: { fontSize: 12, lineHeight: 18, textAlign: 'center' },
   section: { gap: SPACING.sm },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sectionTitle: { fontSize: 16, lineHeight: 25 },
-  sectionAction: { fontSize: 13, lineHeight: 20, paddingVertical: 4 },
-  panel: {
+  sectionTitle: { fontSize: 17, lineHeight: 26 },
+  seeAllBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 4 },
+  sectionAction: { fontSize: 13, lineHeight: 20 },
+  cardStack: { gap: 10 },
+  elevatedCard: {
     borderWidth: 1,
-    borderRadius: RADII.md,
+    borderRadius: RADII.lg,
     padding: SPACING.lg,
     gap: SPACING.md,
+    shadowColor: '#0E241C',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 1,
   },
   listPanel: {
     borderWidth: 1,
-    borderRadius: RADII.md,
+    borderRadius: RADII.lg,
     overflow: 'hidden',
+    shadowColor: '#0E241C',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 1,
   },
   fastTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 },
   fastMetaCol: { flex: 1, gap: 3 },
@@ -637,7 +853,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: MIN_TOUCH_TARGET - 4,
     borderWidth: 1,
-    borderRadius: RADII.sm,
+    borderRadius: RADII.md,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 10,
@@ -646,28 +862,15 @@ const styles = StyleSheet.create({
   solidBtn: {
     flex: 1,
     minHeight: MIN_TOUCH_TARGET - 4,
-    borderRadius: RADII.sm,
+    borderRadius: RADII.md,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 10,
   },
   solidBtnText: { fontSize: 13, lineHeight: 20 },
-  quickGrid: { flexDirection: 'row', gap: SPACING.sm },
-  quickTile: {
-    flex: 1,
-    minHeight: 70,
-    borderWidth: 1,
-    borderRadius: RADII.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-  },
-  quickLabel: { fontSize: 12, lineHeight: 18, textAlign: 'center' },
   emptyCompact: {
     borderWidth: 1,
-    borderRadius: RADII.md,
+    borderRadius: RADII.lg,
     padding: SPACING.lg,
     flexDirection: 'row',
     alignItems: 'center',
@@ -677,10 +880,16 @@ const styles = StyleSheet.create({
   upcomingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: SPACING.lg,
+    paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.md,
-    gap: 10,
+    gap: 12,
+  },
+  miniCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   upcomingText: { flex: 1, gap: 2 },
   upcomingTitle: { fontSize: 14, lineHeight: 22 },
@@ -689,7 +898,7 @@ const styles = StyleSheet.create({
   amalRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: SPACING.lg,
+    paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.md,
     gap: SPACING.md,
     minHeight: 56,
@@ -697,4 +906,28 @@ const styles = StyleSheet.create({
   amalText: { flex: 1, gap: 2 },
   amalTitle: { fontSize: 14, lineHeight: 22 },
   amalSub: { fontSize: 12, lineHeight: 19 },
+  spotlightBanner: {
+    backgroundColor: '#0E533A',
+    borderRadius: RADII.lg,
+    padding: SPACING.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+    shadowColor: '#073122',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.14,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  spotlightTextCol: { flex: 1, gap: 2 },
+  spotlightTitle: { color: '#FFFFFF', fontSize: 17, lineHeight: 26 },
+  spotlightSub: { color: 'rgba(255,255,255,0.84)', fontSize: 12, lineHeight: 19 },
+  spotlightArrow: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });
