@@ -492,6 +492,15 @@ async function seedDefaultUserTablesSqlite(db: SQLite.SQLiteDatabase): Promise<v
   });
 }
 
+function safeParseJson<T>(raw: unknown, fallback: T): T {
+  if (typeof raw !== 'string' || !raw.trim()) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
 async function readAllFromSqlite(db: SQLite.SQLiteDatabase): Promise<DatabaseSnapshot> {
   const prefsRow = await db.getFirstAsync<Record<string, unknown>>(
     'SELECT * FROM user_preferences WHERE id = 1'
@@ -505,12 +514,15 @@ async function readAllFromSqlite(db: SQLite.SQLiteDatabase): Promise<DatabaseSna
         latitude: Number(prefsRow.latitude ?? 23.8103),
         longitude: Number(prefsRow.longitude ?? 90.4125),
         timezone: String(prefsRow.timezone ?? 'Asia/Dhaka'),
-        selectedInterests: JSON.parse(String(prefsRow.selected_interests_json ?? '[]')),
+        selectedInterests: safeParseJson(prefsRow.selected_interests_json, DEFAULT_USER_PREFERENCES.selectedInterests),
         theme: (prefsRow.theme as UserPreferences['theme']) ?? 'light',
         arabicFontSize: Number(prefsRow.arabic_font_size ?? 26),
         notificationPreferences: {
           ...DEFAULT_USER_PREFERENCES.notificationPreferences,
-          ...JSON.parse(String(prefsRow.notification_preferences_json ?? '{}')),
+          ...safeParseJson(
+            prefsRow.notification_preferences_json,
+            DEFAULT_USER_PREFERENCES.notificationPreferences
+          ),
         },
         prayerCalculationMethod:
           (prefsRow.prayer_calculation_method as UserPreferences['prayerCalculationMethod']) ??
@@ -519,7 +531,10 @@ async function readAllFromSqlite(db: SQLite.SQLiteDatabase): Promise<DatabaseSna
           (prefsRow.prayer_madhhab as UserPreferences['prayerMadhhab']) ?? 'Hanafi',
         homeSectionPreferences: {
           ...DEFAULT_USER_PREFERENCES.homeSectionPreferences,
-          ...JSON.parse(String(prefsRow.home_section_preferences_json ?? '{}')),
+          ...safeParseJson(
+            prefsRow.home_section_preferences_json,
+            DEFAULT_USER_PREFERENCES.homeSectionPreferences
+          ),
         },
         updatedAt: String(prefsRow.updated_at ?? new Date().toISOString()),
       }

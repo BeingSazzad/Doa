@@ -60,6 +60,11 @@ export default function NotificationSettingsScreen() {
             value={np.amalEnabled}
             onChange={(v) => updateNp({ amalEnabled: v })}
           />
+          <ToggleRow
+            label="নামাজের ওয়াক্ত রিমাইন্ডার"
+            value={np.prayerEndReminder20m ?? true}
+            onChange={(v) => updateNp({ prayerEndReminder20m: v })}
+          />
         </View>
       </ScrollView>
     </View>

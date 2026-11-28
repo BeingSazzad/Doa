@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, StyleProp, ViewStyle } from 'react-native';
 import { DURATION, EASE, OFFSET, USE_NATIVE_DRIVER } from '../../theme/motion';
 import { useReducedMotion } from './useReducedMotion';
@@ -28,7 +28,7 @@ export function FadeSlideIn({
   style,
 }: FadeSlideInProps) {
   const reduced = useReducedMotion();
-  const progress = useRef(new Animated.Value(0)).current;
+  const [progress] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (reduced) {

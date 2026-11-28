@@ -7,7 +7,7 @@ import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme
 import { useTheme } from '../../src/theme/useTheme';
 import { toBengaliDigits } from '../../src/utils/bengali';
 
-const THEMES: Array<{ key: 'light' | 'dark' | 'system'; label: string }> = [
+const THEMES: { key: 'light' | 'dark' | 'system'; label: string }[] = [
   { key: 'light', label: 'লাইট থিম' },
   { key: 'dark', label: 'ডার্ক থিম' },
   { key: 'system', label: 'সিস্টেম অনুযায়ী' },

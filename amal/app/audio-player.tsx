@@ -14,7 +14,7 @@ import { useTheme } from '../src/theme/useTheme';
 import { formatDurationMs, toBengaliDigits } from '../src/utils/bengali';
 
 const SPEEDS: PlaybackSpeed[] = [0.5, 0.75, 1.0];
-const REPEAT_TARGETS: Array<{ value: number; label: string }> = [
+const REPEAT_TARGETS: { value: number; label: string }[] = [
   { value: 1, label: '১ বার' },
   { value: 3, label: '৩ বার' },
   { value: 7, label: '৭ বার' },

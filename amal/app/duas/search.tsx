@@ -13,7 +13,7 @@ import { toBengaliDigits } from '../../src/utils/bengali';
 
 type FilterChipKey = 'all' | 'quranic' | 'hadith' | 'favorites' | 'audio' | 'daily_amal';
 
-const FILTERS: Array<{ key: FilterChipKey; label: string }> = [
+const FILTERS: { key: FilterChipKey; label: string }[] = [
   { key: 'all', label: 'সব' },
   { key: 'quranic', label: 'কুরআনিক' },
   { key: 'hadith', label: 'হাদীস' },

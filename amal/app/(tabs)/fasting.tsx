@@ -22,7 +22,7 @@ import {
   formatCountdownBn,
   getBengaliWeekday,
   toBengaliDigits,
-  toIsoDateLocal,
+  toIsoDateInTimeZone,
 } from '../../src/utils/bengali';
 import { getBangladeshHijriDate, HIJRI_MONTHS_BN } from '../../src/utils/hijri';
 
@@ -46,7 +46,7 @@ export default function FastingScreen() {
   );
   const [upcomingFilter, setUpcomingFilter] = useState<UpcomingFilter>('all');
 
-  const todayIso = toIsoDateLocal(new Date());
+  const todayIso = toIsoDateInTimeZone(new Date(), snapshot?.userPreferences.timezone);
 
   const data = useMemo(() => {
     if (!snapshot) return null;

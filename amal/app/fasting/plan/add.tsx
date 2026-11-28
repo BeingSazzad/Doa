@@ -17,7 +17,7 @@ import {
   formatBengaliDate,
   getBengaliWeekday,
   toBengaliDigits,
-  toIsoDateLocal,
+  toIsoDateInTimeZone,
 } from '../../../src/utils/bengali';
 
 export default function AddToFastingPlanScreen() {
@@ -29,7 +29,7 @@ export default function AddToFastingPlanScreen() {
   const saveFastingPlan = useAppStore((s) => s.saveFastingPlan);
   const requestNotifications = useAppStore((s) => s.requestNotifications);
 
-  const todayIso = toIsoDateLocal(new Date());
+  const todayIso = toIsoDateInTimeZone(new Date(), snapshot?.userPreferences.timezone);
   const rule = useMemo(() => {
     if (!snapshot || !params.ruleId) return null;
     return getVisibleFastingRules(snapshot, contentMode).find((r) => r.id === params.ruleId) ?? null;

@@ -90,8 +90,10 @@ export default function RootLayout() {
   }, [bootstrap]);
 
   useEffect(() => {
-    runBootstrap();
-  }, [runBootstrap]);
+    void bootstrap().catch(() => {
+      setBootError('অফলাইন ডেটাবেস চালু করতে সমস্যা হয়েছে।');
+    });
+  }, [bootstrap]);
 
   useEffect(() => {
     if (Platform.OS === 'web') return;

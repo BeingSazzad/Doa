@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Animated, Pressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
 import { DURATION, EASE, SCALE, USE_NATIVE_DRIVER } from '../../theme/motion';
 import { useReducedMotion } from './useReducedMotion';
@@ -29,7 +29,7 @@ export function PressableScale({
   onPressOut,
   ...rest
 }: PressableScaleProps) {
-  const scale = useRef(new Animated.Value(1)).current;
+  const [scale] = useState(() => new Animated.Value(1));
   const reduced = useReducedMotion();
 
   const animateTo = useCallback(

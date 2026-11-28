@@ -19,7 +19,7 @@ import type {
   UserFastingPlan,
   UserPreferences,
 } from '../types/domain';
-import { toIsoDateLocal } from '../utils/bengali';
+import { DEFAULT_TIMEZONE, toIsoDateInTimeZone } from '../utils/bengali';
 import { getBangladeshHijriDate, isProhibitedFastingHijriDate } from '../utils/hijri';
 
 interface SaveFastingPlanInput {
@@ -367,7 +367,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
           continue;
         }
 
-        const todayIso = toIsoDateLocal(new Date());
+        const todayIso = toIsoDateInTimeZone(new Date(), draft.userPreferences.timezone);
         const status: FastingPlanStatus =
           targetDate === todayIso ? 'today' : targetDate > todayIso ? 'upcoming' : 'planned';
 
@@ -606,18 +606,21 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     set({ snapshot: cloneSnap(synced), notificationPermission: syncRes.permissionState });
   },
 
-  incrementAmalCompletion: async (routineId, dateIso = toIsoDateLocal(new Date())) => {
+  incrementAmalCompletion: async (routineId, dateIso) => {
+    const resolvedDate =
+      dateIso ??
+      toIsoDateInTimeZone(new Date(), get().snapshot?.userPreferences.timezone ?? DEFAULT_TIMEZONE);
     const updated = await amalDb.mutate((draft) => {
       const routine = draft.dailyRoutines.find((r) => r.id === routineId);
       if (!routine) return;
       let comp = draft.amalCompletions.find(
-        (c) => c.routineId === routineId && c.completionDate === dateIso
+        (c) => c.routineId === routineId && c.completionDate === resolvedDate
       );
       if (!comp) {
         comp = {
-          id: `comp-${routineId}-${dateIso}`,
+          id: `comp-${routineId}-${resolvedDate}`,
           routineId,
-          completionDate: dateIso,
+          completionDate: resolvedDate,
           currentCount: 0,
           isCompleted: false,
           completedAt: null,
@@ -632,10 +635,13 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     set({ snapshot: cloneSnap(updated) });
   },
 
-  undoAmalCompletion: async (routineId, dateIso = toIsoDateLocal(new Date())) => {
+  undoAmalCompletion: async (routineId, dateIso) => {
+    const resolvedDate =
+      dateIso ??
+      toIsoDateInTimeZone(new Date(), get().snapshot?.userPreferences.timezone ?? DEFAULT_TIMEZONE);
     const updated = await amalDb.mutate((draft) => {
       const comp = draft.amalCompletions.find(
-        (c) => c.routineId === routineId && c.completionDate === dateIso
+        (c) => c.routineId === routineId && c.completionDate === resolvedDate
       );
       if (!comp) return;
       comp.currentCount = Math.max(0, comp.currentCount - 1);

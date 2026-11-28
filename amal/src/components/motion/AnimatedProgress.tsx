@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, StyleProp, View, ViewStyle } from 'react-native';
 import { DURATION, EASE, clamp01 } from '../../theme/motion';
 import { useReducedMotion } from './useReducedMotion';
@@ -33,7 +33,7 @@ export function AnimatedProgress({
 }: AnimatedProgressProps) {
   const reduced = useReducedMotion();
   const [trackWidth, setTrackWidth] = useState(0);
-  const progress = useRef(new Animated.Value(clamp01(value))).current;
+  const [progress] = useState(() => new Animated.Value(clamp01(value)));
 
   useEffect(() => {
     const target = clamp01(value);

@@ -79,7 +79,9 @@ export default function RemindersHubScreen() {
                   <Text style={[styles.rowTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
                     {n.kind === 'fasting'
                       ? `রোজার রিমাইন্ডার (${formatBengaliDate(n.targetDate)})`
-                      : `দৈনিক আমল রিমাইন্ডার (${n.triggerAt})`}
+                      : n.kind === 'prayer'
+                        ? `নামাজের ওয়াক্ত রিমাইন্ডার`
+                        : `দৈনিক আমল রিমাইন্ডার (${n.triggerAt})`}
                   </Text>
                   <Text style={[styles.rowSub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
                     {n.offsetDays > 0 ? `${toBengaliDigits(n.offsetDays)} দিন পূর্বে • ` : ''}

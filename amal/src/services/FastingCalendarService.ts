@@ -5,7 +5,7 @@ import type {
   FastingRule,
   UserFastingPlan,
 } from '../types/domain';
-import { addDaysIso, diffDaysIso, parseIsoDateLocal, toBengaliDigits, toIsoDateLocal } from '../utils/bengali';
+import { addDaysIso, diffDaysIso, parseIsoDateLocal, toBengaliDigits, toIsoDateInTimeZone } from '../utils/bengali';
 import {
   getBangladeshHijriDate,
   HIJRI_MONTHS_BN,
@@ -25,15 +25,16 @@ export interface UpcomingFastingItem {
 export function generateUpcomingFastingOccurrences(
   rules: FastingRule[],
   overrides: CalendarOverride[],
-  fromIso: string = toIsoDateLocal(new Date()),
+  fromIso?: string,
   horizonDays = 120,
   country = 'BD',
   timezone = 'Asia/Dhaka'
 ): UpcomingFastingItem[] {
+  const startIso = fromIso ?? toIsoDateInTimeZone(new Date(), timezone);
   const results: UpcomingFastingItem[] = [];
 
   for (let offset = 0; offset <= horizonDays; offset++) {
-    const isoDate = addDaysIso(fromIso, offset);
+    const isoDate = addDaysIso(startIso, offset);
     const parsed = parseIsoDateLocal(isoDate);
     if (!parsed) continue;
     const weekday = parsed.getDay();
@@ -100,7 +101,7 @@ export function generateUpcomingFastingOccurrences(
       results.push({
         occurrence,
         rule,
-        daysRemaining: diffDaysIso(fromIso, isoDate),
+        daysRemaining: diffDaysIso(startIso, isoDate),
       });
     }
   }
@@ -117,10 +118,10 @@ export function generateUpcomingFastingOccurrences(
 export function getEligibleDatesForFlexibleRule(
   rule: FastingRule,
   overrides: CalendarOverride[],
-  fromIso: string = toIsoDateLocal(new Date()),
+  fromIso: string = toIsoDateInTimeZone(new Date(), 'Asia/Dhaka'),
   country = 'BD'
-): Array<{ isoDate: string; hijriLabel: string; dateStatus: DateStatus }> {
-  const items: Array<{ isoDate: string; hijriLabel: string; dateStatus: DateStatus }> = [];
+): { isoDate: string; hijriLabel: string; dateStatus: DateStatus }[] {
+  const items: { isoDate: string; hijriLabel: string; dateStatus: DateStatus }[] = [];
   for (let offset = 0; offset <= 365; offset++) {
     const isoDate = addDaysIso(fromIso, offset);
     const hijri = getBangladeshHijriDate(isoDate, overrides, country);

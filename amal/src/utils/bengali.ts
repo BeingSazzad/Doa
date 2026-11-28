@@ -61,6 +61,64 @@ export function parseIsoDateLocal(isoDate: string): Date | null {
   return date;
 }
 
+export const DEFAULT_TIMEZONE = 'Asia/Dhaka';
+
+export function getDatePartsInTimeZone(
+  date: Date = new Date(),
+  timezone: string = DEFAULT_TIMEZONE
+): { year: number; month: number; day: number; hour: number; minute: number; second: number } {
+  if (timezone === 'Asia/Dhaka') {
+    const shifted = new Date(date.getTime() + 6 * 3600000);
+    return {
+      year: shifted.getUTCFullYear(),
+      month: shifted.getUTCMonth() + 1,
+      day: shifted.getUTCDate(),
+      hour: shifted.getUTCHours(),
+      minute: shifted.getUTCMinutes(),
+      second: shifted.getUTCSeconds(),
+    };
+  }
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).formatToParts(date);
+    const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+    return {
+      year: get('year'),
+      month: get('month'),
+      day: get('day'),
+      hour: get('hour') % 24,
+      minute: get('minute'),
+      second: get('second'),
+    };
+  } catch {
+    const shifted = new Date(date.getTime() + 6 * 3600000);
+    return {
+      year: shifted.getUTCFullYear(),
+      month: shifted.getUTCMonth() + 1,
+      day: shifted.getUTCDate(),
+      hour: shifted.getUTCHours(),
+      minute: shifted.getUTCMinutes(),
+      second: shifted.getUTCSeconds(),
+    };
+  }
+}
+
+export function toIsoDateInTimeZone(
+  date: Date = new Date(),
+  timezone: string = DEFAULT_TIMEZONE
+): string {
+  const { year, month, day } = getDatePartsInTimeZone(date, timezone);
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
 export function toIsoDateLocal(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');

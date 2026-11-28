@@ -53,7 +53,7 @@ export function searchDuasRanked(
   const tokens = filters.query ? expandQueryTokens(filters.query) : [];
   const rawQueryNorm = filters.query ? normalizeSearchText(filters.query) : '';
 
-  const scored: Array<{ dua: Dua; score: number; matchKind: 'sunnah_direct' | 'general_relevant' }> = [];
+  const scored: { dua: Dua; score: number; matchKind: 'sunnah_direct' | 'general_relevant' }[] = [];
 
   for (const dua of getVisibleDuas(snapshot, mode)) {
     if (filters.categoryId && !dua.categoryIds.includes(filters.categoryId)) continue;
@@ -174,7 +174,7 @@ export function getVisibleIslamicEvents(
 export function getCategoriesWithCounts(
   snapshot: DatabaseSnapshot,
   mode: ContentVisibilityMode = 'verified_demo'
-): Array<Category & { duaCount: number }> {
+): (Category & { duaCount: number })[] {
   const visible = getVisibleDuas(snapshot, mode);
   return [...snapshot.categories]
     .sort((a, b) => a.sortOrder - b.sortOrder)

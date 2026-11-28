@@ -7,11 +7,11 @@ import { AudioMiniPlayer } from '../../src/components/AudioMiniPlayer';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 
-const TAB_ITEMS: Array<{
+const TAB_ITEMS: {
   name: string;
   label: string;
   renderIcon: (color: string) => React.ReactNode;
-}> = [
+}[] = [
   { name: 'index', label: 'হোম', renderIcon: (c) => <Home size={20} color={c} /> },
   { name: 'duas', label: 'দোয়া', renderIcon: (c) => <BookOpen size={20} color={c} /> },
   { name: 'fasting', label: 'রোজা', renderIcon: (c) => <Calendar size={20} color={c} /> },

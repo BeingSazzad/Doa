@@ -21,7 +21,7 @@ import {
   formatCountdownBn,
   getBengaliWeekday,
   toBengaliDigits,
-  toIsoDateLocal,
+  toIsoDateInTimeZone,
 } from '../../src/utils/bengali';
 
 export default function FastingDetailsScreen() {
@@ -31,7 +31,7 @@ export default function FastingDetailsScreen() {
   const snapshot = useAppStore((s) => s.snapshot);
   const contentMode = useAppStore((s) => s.contentMode);
 
-  const todayIso = toIsoDateLocal(new Date());
+  const todayIso = toIsoDateInTimeZone(new Date(), snapshot?.userPreferences.timezone);
 
   const detail = useMemo(() => {
     if (!snapshot) return null;

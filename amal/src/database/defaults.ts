@@ -21,7 +21,7 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
     amalEnabled: true,
     defaultTwoDaysBefore: true,
     defaultOneDayBefore: true,
-    prayerEndReminder20m: false,
+    prayerEndReminder20m: true,
   },
   prayerCalculationMethod: 'Karachi',
   prayerMadhhab: 'Hanafi',

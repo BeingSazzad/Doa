@@ -6,7 +6,7 @@ import type {
   UserFastingPlan,
   UserPreferences,
 } from '../types/domain';
-import { addDaysIso, parseIsoDateLocal, toBengaliDigits } from '../utils/bengali';
+import { addDaysIso, parseIsoDateLocal, toBengaliDigits, toIsoDateInTimeZone } from '../utils/bengali';
 import { calculatePrayerTimesForLocation } from './PrayerTimeService';
 
 export type NotificationPermissionState = 'granted' | 'denied' | 'undetermined' | 'unsupported';
@@ -124,14 +124,23 @@ export function buildConsolidatedFastingReminders(
 
     const addOffsetReminder = (offsetDays: number, hour: number, minute: number, title: string, body: string) => {
       const reminderDateIso = addDaysIso(targetDate, -offsetDays);
-      const base = parseIsoDateLocal(reminderDateIso);
-      if (!base) return;
-      base.setHours(hour, minute, 0, 0);
-      if (base.getTime() <= now.getTime()) return; // Never schedule in the past
+      let trigger: Date | null = null;
+      if (!prefs.timezone || prefs.timezone === 'Asia/Dhaka') {
+        const hh = String(hour).padStart(2, '0');
+        const mm = String(minute).padStart(2, '0');
+        trigger = new Date(`${reminderDateIso}T${hh}:${mm}:00+06:00`);
+      } else {
+        const base = parseIsoDateLocal(reminderDateIso);
+        if (base) {
+          base.setHours(hour, minute, 0, 0);
+          trigger = base;
+        }
+      }
+      if (!trigger || Number.isNaN(trigger.getTime()) || trigger.getTime() <= now.getTime()) return;
       desired.push({
         targetDate,
         offsetDays,
-        triggerDate: base,
+        triggerDate: trigger,
         title,
         body,
         route: `/fasting/${primaryPlan.fastingRuleId}`,
@@ -394,12 +403,12 @@ export async function syncAllNotificationsWithOS(
   }
 
   // Prayer-end 20-minute reminder notifications (for upcoming 2 days of mandatory prayers)
-  if (prefs.notificationPreferences.prayerEndReminder20m) {
+  if (prefs.notificationPreferences.prayerEndReminder20m ?? true) {
     const dayOffsets = [0, 1];
     for (const dayOffset of dayOffsets) {
       const targetDay = new Date(now.getTime() + dayOffset * 86400000);
       const dayTimes = calculatePrayerTimesForLocation(prefs, targetDay);
-      const windows: Array<{ nameBn: string; endTime: Date }> = [
+      const windows: { nameBn: string; endTime: Date }[] = [
         { nameBn: 'ফজর', endTime: dayTimes.sunrise },
         { nameBn: 'যোহর', endTime: dayTimes.asr },
         { nameBn: 'আসর', endTime: dayTimes.maghrib },
@@ -411,8 +420,8 @@ export async function syncAllNotificationsWithOS(
         try {
           const osId = await Notifications.scheduleNotificationAsync({
             content: {
-              title: `${w.nameBn} ওয়াক্ত শেষ হতে ২০ মিনিট বাকি`,
-              body: `${w.nameBn} নামাজ আদায় না করে থাকলে এখনই আদায় করে নিন।`,
+              title: `${w.nameBn} ওয়াক্ত শেষ হচ্ছে`,
+              body: `${w.nameBn} নামাজ আদায় না করে থাকলে এখনই পড়ে নিন, ২০ মিনিট বাকি।`,
               data: { route: '/tools/prayer-times' },
               sound: true,
             },
@@ -428,7 +437,7 @@ export async function syncAllNotificationsWithOS(
             kind: 'prayer',
             referenceId: `prayer-${w.nameBn}`,
             triggerAt: triggerDate.toISOString(),
-            targetDate: triggerDate.toISOString().slice(0, 10),
+            targetDate: toIsoDateInTimeZone(triggerDate, prefs.timezone),
             offsetDays: 0,
             route: '/tools/prayer-times',
             status: 'scheduled',

@@ -7,9 +7,9 @@ import { calculatePrayerTimesForLocation, formatTimeBn } from '../../src/service
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
-import { formatBengaliDate, toIsoDateLocal } from '../../src/utils/bengali';
+import { formatBengaliDate, toIsoDateInTimeZone } from '../../src/utils/bengali';
 
-const METHODS: Array<{ key: 'Karachi' | 'MuslimWorldLeague' | 'UmmAlQura' | 'Egyptian'; label: string }> = [
+const METHODS: { key: 'Karachi' | 'MuslimWorldLeague' | 'UmmAlQura' | 'Egyptian'; label: string }[] = [
   { key: 'Karachi', label: 'করাচি (বাংলাদেশ)' },
   { key: 'MuslimWorldLeague', label: 'MWL' },
   { key: 'UmmAlQura', label: 'উম্মুল কুরা' },
@@ -32,7 +32,7 @@ export default function PrayerTimesScreen() {
 
   if (!prefs) return null;
   const prayer = calculatePrayerTimesForLocation(prefs, nowTick);
-  const todayIso = toIsoDateLocal(nowTick);
+  const todayIso = toIsoDateInTimeZone(nowTick, prefs.timezone);
 
   const rows = [
     { name: 'সেহরির শেষ ও ফজর শুরু', time: prayer.fajr },
@@ -44,13 +44,14 @@ export default function PrayerTimesScreen() {
     { name: 'রাতের শেষ তৃতীয়াংশ (তাহাজ্জুদ)', time: prayer.lastThirdOfNight },
   ];
 
-  const reminder20m = Boolean(prefs.notificationPreferences.prayerEndReminder20m);
+  const reminder20m = prefs.notificationPreferences.prayerEndReminder20m ?? true;
+  const tzLabel = prefs.timezone === 'Asia/Dhaka' ? 'GMT+6' : prefs.timezone;
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <ScreenHeader
         title="নামাজের সময়সূচি"
-        subtitle={`${prefs.city === 'Dhaka' ? 'ঢাকা' : prefs.city} • ${formatBengaliDate(todayIso)}`}
+        subtitle={`${prefs.city === 'Dhaka' ? 'ঢাকা' : prefs.city} • ${formatBengaliDate(todayIso)} • ${tzLabel}`}
         rightAction={
           <Pressable
             onPress={() => router.push('/tools/qibla')}
@@ -107,11 +108,11 @@ export default function PrayerTimesScreen() {
               <View style={styles.toggleTitleRow}>
                 <Bell size={16} color={theme.primary} />
                 <Text style={[styles.cardTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                  ওয়াক্ত শেষের ২০ মিনিট আগে রিমাইন্ডার
+                  নামাজের ওয়াক্ত রিমাইন্ডার
                 </Text>
               </View>
               <Text style={[styles.methodNote, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                চলমান নামাজের সময় শেষ হওয়ার ২০ মিনিট পূর্বে সতর্কবার্তা পাবেন (ডিভাইস অনুমতির সাপেক্ষে)।
+                ওয়াক্ত শেষ হওয়ার ২০ মিনিট আগে জানানো হবে।
               </Text>
             </View>
             <Switch

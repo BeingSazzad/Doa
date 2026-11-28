@@ -15,7 +15,7 @@ import { EmptyState } from '../../src/components/EmptyState';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
-import { formatBengaliDate, toBengaliDigits, toIsoDateLocal } from '../../src/utils/bengali';
+import { formatBengaliDate, toBengaliDigits, toIsoDateInTimeZone } from '../../src/utils/bengali';
 
 const TIME_LABELS: Record<string, string> = {
   morning: 'সকাল',
@@ -34,7 +34,7 @@ export default function MyAmalScreen() {
   const undoAmal = useAppStore((s) => s.undoAmalCompletion);
   const deleteRoutine = useAppStore((s) => s.deleteDailyRoutine);
 
-  const todayIso = toIsoDateLocal(new Date());
+  const todayIso = toIsoDateInTimeZone(new Date(), snapshot?.userPreferences.timezone);
 
   const stats = useMemo(() => {
     if (!snapshot) return null;

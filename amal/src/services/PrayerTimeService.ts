@@ -7,7 +7,7 @@ import {
   SunnahTimes,
 } from 'adhan';
 import type { UserPreferences } from '../types/domain';
-import { toBengaliDigits } from '../utils/bengali';
+import { DEFAULT_TIMEZONE, getDatePartsInTimeZone, toBengaliDigits } from '../utils/bengali';
 
 export interface PrayerTimesSnapshot {
   fajr: Date;
@@ -42,10 +42,11 @@ export function calculatePrayerTimesForLocation(
   prefs: Pick<
     UserPreferences,
     'latitude' | 'longitude' | 'prayerCalculationMethod' | 'prayerMadhhab'
-  >,
+  > & { timezone?: string },
   now: Date = new Date()
 ): PrayerTimesSnapshot {
   const coordinates = new Coordinates(prefs.latitude, prefs.longitude);
+  const timezone = prefs.timezone || DEFAULT_TIMEZONE;
 
   let params = CalculationMethod.Karachi();
   if (prefs.prayerCalculationMethod === 'MuslimWorldLeague') {
@@ -59,10 +60,15 @@ export function calculatePrayerTimesForLocation(
   params.madhab =
     prefs.prayerMadhhab === 'Hanafi' ? Madhab.Hanafi : Madhab.Shafi;
 
-  const times = new PrayerTimes(coordinates, now, params);
+  // Resolve calendar date in GMT+6 (or configured timezone) so OS timezone never shifts today's prayer schedule
+  const { year, month, day } = getDatePartsInTimeZone(now, timezone);
+  const targetDay = new Date(year, month - 1, day, 12, 0, 0, 0);
+  const tomorrow = new Date(year, month - 1, day + 1, 12, 0, 0, 0);
+
+  const times = new PrayerTimes(coordinates, targetDay, params);
   const sunnah = new SunnahTimes(times);
 
-  const schedule: Array<{ nameBn: string; time: Date; isPrayer: boolean }> = [
+  const schedule: { nameBn: string; time: Date; isPrayer: boolean }[] = [
     { nameBn: 'ফজর', time: times.fajr, isPrayer: true },
     { nameBn: 'সূর্যোদয়', time: times.sunrise, isPrayer: false },
     { nameBn: 'যোহর', time: times.dhuhr, isPrayer: true },
@@ -71,7 +77,6 @@ export function calculatePrayerTimesForLocation(
     { nameBn: 'ইশা', time: times.isha, isPrayer: true },
   ];
 
-  const tomorrow = new Date(now.getTime() + 86400000);
   const tomorrowTimes = new PrayerTimes(coordinates, tomorrow, params);
 
   const nextIndex = schedule.findIndex((item) => item.time.getTime() > now.getTime());
@@ -144,24 +149,9 @@ export function calculatePrayerTimesForLocation(
   };
 }
 
-export function formatTimeBn(date: Date, timezone = 'Asia/Dhaka'): string {
-  try {
-    const formatted = new Intl.DateTimeFormat('en-US', {
-      timeZone: timezone,
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    }).format(date);
-    return toBengaliDigits(
-      formatted
-        .replace('AM', 'পূর্বাহ্ণ')
-        .replace('PM', 'অপরাহ্ণ')
-    );
-  } catch {
-    const h = date.getHours();
-    const m = String(date.getMinutes()).padStart(2, '0');
-    const period = h >= 12 ? 'অপরাহ্ণ' : 'পূর্বাহ্ণ';
-    const hour12 = h % 12 === 0 ? 12 : h % 12;
-    return `${toBengaliDigits(hour12)}:${toBengaliDigits(m)} ${period}`;
-  }
+export function formatTimeBn(date: Date, timezone = DEFAULT_TIMEZONE): string {
+  const { hour, minute } = getDatePartsInTimeZone(date, timezone);
+  const period = hour >= 12 ? 'অপরাহ্ণ' : 'পূর্বাহ্ণ';
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${toBengaliDigits(hour12)}:${toBengaliDigits(String(minute).padStart(2, '0'))} ${period}`;
 }

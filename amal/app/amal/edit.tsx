@@ -8,7 +8,7 @@ import type { AmalTimeOfDay } from '../../src/types/domain';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 
-const TIME_OPTIONS: Array<{ key: AmalTimeOfDay; label: string }> = [
+const TIME_OPTIONS: { key: AmalTimeOfDay; label: string }[] = [
   { key: 'morning', label: 'সকাল' },
   { key: 'evening', label: 'সন্ধ্যা' },
   { key: 'after_salah', label: 'নামাজের পর' },

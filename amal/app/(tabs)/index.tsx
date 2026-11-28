@@ -27,8 +27,7 @@ import {
   formatBengaliDate,
   formatCountdownBn,
   getBengaliWeekday,
-  toBengaliDigits,
-  toIsoDateLocal,
+  toIsoDateInTimeZone,
 } from '../../src/utils/bengali';
 import { getBangladeshHijriDate } from '../../src/utils/hijri';
 
@@ -46,7 +45,7 @@ export default function HomeScreen() {
     return () => clearInterval(id);
   }, []);
 
-  const todayIso = toIsoDateLocal(nowTick);
+  const todayIso = toIsoDateInTimeZone(nowTick, snapshot?.userPreferences.timezone);
 
   const derived = useMemo(() => {
     if (!snapshot) return null;
