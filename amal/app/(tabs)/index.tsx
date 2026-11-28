@@ -435,7 +435,10 @@ export default function HomeScreen() {
           {favoriteDuas.length === 0 ? (
             <Pressable
               onPress={() => router.push('/(tabs)/duas')}
-              style={[styles.compactEmptyRow, { borderColor: theme.border }]}
+              style={[
+                styles.compactEmptyRow,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
             >
               <Text style={[styles.compactEmptyText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
                 প্রিয় দোয়া এখনো যোগ করা হয়নি — দোয়া লাইব্রেরি থেকে সংরক্ষণ করুন।
@@ -681,7 +684,9 @@ const styles = StyleSheet.create({
   },
   seeAllText: { fontSize: 13, lineHeight: 18 },
   compactEmptyRow: {
-    borderBottomWidth: 1,
+    borderWidth: 1,
+    borderRadius: RADII.lg,
+    paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     flexDirection: 'row',
     alignItems: 'center',

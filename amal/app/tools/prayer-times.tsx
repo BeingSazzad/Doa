@@ -83,17 +83,13 @@ export default function PrayerTimesScreen() {
   });
 
   const rows = [
-    { name: 'সেহরির শেষ ও ফজর শুরু', time: prayer.fajr },
+    { name: 'ফজর (সেহরির শেষ)', time: prayer.fajr },
     { name: 'সূর্যোদয় (ফজর শেষ)', time: prayer.sunrise },
-    { name: 'ইশরাক ও চাশত শুরু (নিষিদ্ধ শেষ)', time: prayer.ishraqStart },
-    { name: 'যাওয়াল শুরু (চাশত শেষ)', time: prayer.zawalStart },
-    { name: 'যোহর শুরু', time: prayer.dhuhr },
-    { name: 'আসর শুরু', time: prayer.asr },
-    { name: 'আসরের মাকরূহ-পূর্ব শেষ সময়', time: prayer.asrPreferredEnd },
-    { name: 'মাগরিব শুরু ও ইফতার', time: prayer.maghrib },
-    { name: 'ইশা শুরু', time: prayer.isha },
-    { name: 'ইশার উত্তম শেষ সময় (মধ্যরাত)', time: prayer.middleOfNight },
-    { name: 'রাতের শেষ তৃতীয়াংশ (তাহাজ্জুদ)', time: prayer.lastThirdOfNight },
+    { name: 'যোহর', time: prayer.dhuhr },
+    { name: `আসর (শেষ ${formatTimeBn(prayer.asrPreferredEnd, prefs.timezone)})`, time: prayer.asr },
+    { name: 'মাগরিব (ইফতার)', time: prayer.maghrib },
+    { name: `ইশা (উত্তম সময় ${formatTimeBn(prayer.middleOfNight, prefs.timezone)} পর্যন্ত)`, time: prayer.isha },
+    { name: 'তাহাজ্জুদ (শেষ রাত)', time: prayer.lastThirdOfNight },
   ];
 
   const reminder20m = prefs.notificationPreferences.prayerEndReminder20m ?? true;

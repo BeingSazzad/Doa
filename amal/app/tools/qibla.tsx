@@ -183,13 +183,13 @@ export default function QiblaDirectionScreen() {
         {/* Primary Qibla Compass Card with Calm Emerald Mihrab Arch */}
         <View style={[styles.heroCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <View style={styles.archHeader} pointerEvents="none">
-            <Svg width="100%" height={78} viewBox="0 0 360 78" preserveAspectRatio="none">
+            <Svg width="100%" height={112} viewBox="0 0 360 112" preserveAspectRatio="none">
               <Path
-                d="M0 0 H360 V48 Q260 48 180 12 Q100 48 0 48 Z"
+                d="M0 0 H360 V78 Q260 78 180 34 Q100 78 0 78 Z"
                 fill={theme.primary}
               />
               <Path
-                d="M0 48 Q100 48 180 12 Q260 48 360 48"
+                d="M0 78 Q100 78 180 34 Q260 78 360 78"
                 fill="none"
                 stroke={theme.accent}
                 strokeWidth={2}
@@ -197,45 +197,49 @@ export default function QiblaDirectionScreen() {
             </Svg>
           </View>
 
-          <View style={styles.readoutBlock}>
-            <Text style={[styles.degreeBig, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-              {toBengaliDigits(qiblaDeg)}°
-            </Text>
-            <Text style={[styles.bearingSubtitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-              কিবলা কোণ: {toBengaliDigits(qiblaDeg)}° (উত্তর থেকে ঘড়ির কাঁটার দিকে)
-            </Text>
-            <View
-              style={[
-                styles.statusBadge,
-                {
-                  backgroundColor: isAligned ? theme.success : theme.surfaceSubtle,
-                  borderColor: isAligned ? theme.success : theme.border,
-                },
-              ]}
-            >
-              <Compass size={14} color={isAligned ? '#FFFFFF' : theme.primary} />
-              <Text
-                numberOfLines={1}
+          <View style={styles.contentStage}>
+            <View style={styles.readoutBlock}>
+              <Text style={[styles.degreeBig, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                {toBengaliDigits(qiblaDeg)}°
+              </Text>
+              <Text style={[styles.bearingSubtitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                কিবলা কোণ: {toBengaliDigits(qiblaDeg)}° (উত্তর থেকে ঘড়ির কাঁটার দিকে)
+              </Text>
+              <View
                 style={[
-                  styles.statusBadgeText,
+                  styles.statusBadge,
                   {
-                    color: isAligned ? '#FFFFFF' : theme.primary,
-                    fontFamily: FONT_FAMILIES.bengaliSemiBold,
+                    backgroundColor: isAligned ? theme.success : theme.surfaceSubtle,
+                    borderColor: isAligned ? theme.success : theme.border,
                   },
                 ]}
               >
-                {headingDeg !== null
-                  ? `${formatTurnInstructionBn(deltaFromAhead)} • ${toBengaliDigits(headingDeg)}°`
-                  : `${directionBn} দিক • উত্তর থেকে ${toBengaliDigits(qiblaDeg)}°`}
-              </Text>
+                <Compass size={14} color={isAligned ? '#FFFFFF' : theme.primary} />
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.statusBadgeText,
+                    {
+                      color: isAligned ? '#FFFFFF' : theme.primary,
+                      fontFamily: FONT_FAMILIES.bengaliSemiBold,
+                    },
+                  ]}
+                >
+                  {headingDeg !== null
+                    ? `${formatTurnInstructionBn(deltaFromAhead)} • ${toBengaliDigits(headingDeg)}°`
+                    : `${directionBn} দিক • উত্তর থেকে ${toBengaliDigits(qiblaDeg)}°`}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.dialStage}>
+              <QiblaCompass
+                qiblaDeg={qiblaDeg}
+                headingDeg={headingDeg}
+                isAligned={isAligned}
+              />
             </View>
           </View>
-
-          <QiblaCompass
-            qiblaDeg={qiblaDeg}
-            headingDeg={headingDeg}
-            isAligned={isAligned}
-          />
         </View>
       </ScrollView>
     </View>
@@ -244,7 +248,7 @@ export default function QiblaDirectionScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: SPACING.xxxl },
+  scroll: { flexGrow: 1, padding: SPACING.lg, paddingBottom: SPACING.xl },
   headerGpsBtn: {
     width: 40,
     height: 40,
@@ -253,17 +257,29 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   heroCard: {
+    flex: 1,
     borderWidth: 1,
     borderRadius: RADII.lg,
     overflow: 'hidden',
     alignItems: 'center',
-    paddingBottom: SPACING.xl,
-    gap: SPACING.sm,
+  },
+  contentStage: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACING.xl,
+    paddingTop: SPACING.sm,
+    paddingBottom: SPACING.lg,
+  },
+  dialStage: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   archHeader: {
     width: '100%',
-    height: 78,
-    marginBottom: -SPACING.sm,
+    height: 112,
   },
   readoutBlock: {
     alignItems: 'center',
