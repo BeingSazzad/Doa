@@ -69,8 +69,8 @@ export function generateUpcomingFastingOccurrences(
           }
         }
       } else if (rule.ruleType === 'alternate_day') {
-        // Show upcoming alternate days starting from tomorrow so "today" isn't assumed before Suhoor
-        if (offset >= 1 && offset <= 14 && offset % 2 === 1) {
+        // Sawm Dawud is a deliberate lifelong alternating cadence — only generate dates when queried explicitly for that rule, never flood general Upcoming feed
+        if (rules.length === 1 && offset >= 1 && offset <= 14 && offset % 2 === 1) {
           matches = true;
         }
       }

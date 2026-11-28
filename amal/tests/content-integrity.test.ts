@@ -73,8 +73,9 @@ describe('Islamic Content Integrity & Review Gate', () => {
   test('consolidates into exact 10 primary categories with lifestyle collections and Banglish search', async () => {
     const snap = await amalDb.init();
     expect(CATEGORIES).toHaveLength(10);
+    expect(DUAS.length).toBeGreaterThanOrEqual(38);
     const catCounts = getCategoriesWithCounts(snap, 'verified_demo');
-    expect(catCounts.every((c) => c.duaCount >= 2)).toBe(true);
+    expect(catCounts.every((c) => c.duaCount >= 3)).toBe(true);
     expect(LIFESTYLE_PROFILES).toHaveLength(8);
 
     expect(searchDuas(snap, { query: 'আমার টেনশন হচ্ছে' }).some((d) => d.id === 'dua-debt-anxiety-bukhari')).toBe(true);

@@ -46,7 +46,10 @@ export const HIJRI_MONTHS_EN: readonly string[] = [
  * Kuwaiti / Islamic tabular calendar conversion (astronomical mathematical baseline).
  * Always treated as 'estimated' unless matched by a confirmed local CalendarOverride.
  */
-export function gregorianToTabularHijri(isoDate: string): { year: number; month: number; day: number } {
+export function gregorianToTabularHijri(
+  isoDate: string,
+  country = 'BD'
+): { year: number; month: number; day: number } {
   const date = parseIsoDateLocal(isoDate) ?? new Date();
   const y = date.getFullYear();
   const m = date.getMonth() + 1;
@@ -59,10 +62,10 @@ export function gregorianToTabularHijri(isoDate: string): { year: number; month:
     d -
     32075;
 
-  // Bangladesh moon-sighting typically aligns ~1 day after astronomical Umm al-Qura tabular anchor.
-  // We apply a -1 day regional tabular baseline offset and explicitly mark it as 'estimated'
-  // unless an official CalendarOverride confirms the exact month start.
-  jd -= 1;
+  // Regional moon-sighting baseline: South Asia/Bangladesh typically observes ~1 day after Umm al-Qura tabular anchor.
+  if (country === 'BD') {
+    jd -= 1;
+  }
 
   const l = jd - 1948440 + 10632;
   const n = Math.floor((l - 1) / 10631);
@@ -165,7 +168,7 @@ export function getBangladeshHijriDate(
     }
   }
 
-  const tabular = gregorianToTabularHijri(isoDate);
+  const tabular = gregorianToTabularHijri(isoDate, country);
   const monthNameBn = HIJRI_MONTHS_BN[tabular.month - 1] ?? '';
   const monthNameEn = HIJRI_MONTHS_EN[tabular.month - 1] ?? '';
   return {

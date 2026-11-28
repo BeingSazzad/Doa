@@ -10,6 +10,7 @@ A native, offline-first Bengali Islamic companion built with **React Native**, *
 - [PRD.md](./PRD.md) — Complete product requirements and 41-screen inventory
 - [UX-FLOWS.md](./UX-FLOWS.md) — End-to-end user journeys
 - [DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md) — Color tokens, Bengali/Arabic typography, and component craft rules
+- [amal/MOTION.md](./amal/MOTION.md) — Motion tokens, animation primitives, and per-screen motion rules
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — Modular feature-sliced architecture and native services
 - [DATABASE.md](./DATABASE.md) — SQLite schema, relationships, and persistence guarantees
 - [CONTENT-POLICY.md](./CONTENT-POLICY.md) — Islamic authenticity rules, evidence schema, and review gate

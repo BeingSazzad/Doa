@@ -38,7 +38,7 @@ export const LIFESTYLE_PROFILES: LifestyleProfile[] = [
     nameBn: 'শিক্ষার্থী',
     subtitleBn: 'মনোযোগ, উপকারী জ্ঞান ও পরীক্ষার প্রস্তুতি',
     interestIds: ['int-knowledge', 'int-career'],
-    duaIds: ['dua-knowledge-increase', 'dua-musa-clarity', 'dua-morning-rizq-ilm'],
+    duaIds: ['dua-useful-knowledge-tirmidhi', 'dua-knowledge-increase', 'dua-musa-clarity', 'dua-morning-rizq-ilm'],
   },
   {
     id: 'life-homemaker',
@@ -54,7 +54,7 @@ export const LIFESTYLE_PROFILES: LifestyleProfile[] = [
     nameBn: 'ব্যবসায়ী',
     subtitleBn: 'হালাল বরকত, ঋণ থেকে মুক্তি ও আমানতদারিতা',
     interestIds: ['int-rizq', 'int-debt', 'int-career'],
-    duaIds: ['dua-halal-rizq-debt', 'dua-debt-anxiety-bukhari', 'dua-morning-rizq-ilm'],
+    duaIds: ['dua-halal-rizq-debt', 'dua-debt-anxiety-bukhari', 'dua-morning-rizq-ilm', 'dua-eating-start'],
   },
   {
     id: 'life-jobseeker',
@@ -62,7 +62,7 @@ export const LIFESTYLE_PROFILES: LifestyleProfile[] = [
     nameBn: 'চাকরিপ্রার্থী',
     subtitleBn: 'উত্তম কাজের তাওফিক, ধৈর্য ও মানসিক দৃঢ়তা',
     interestIds: ['int-career', 'int-peace', 'int-rizq'],
-    duaIds: ['dua-musa-clarity', 'dua-yunus', 'dua-morning-rizq-ilm'],
+    duaIds: ['dua-musa-khairin-faqir', 'dua-musa-clarity', 'dua-distress-ya-hayyu', 'dua-yunus'],
   },
   {
     id: 'life-unmarried',
@@ -70,7 +70,7 @@ export const LIFESTYLE_PROFILES: LifestyleProfile[] = [
     nameBn: 'অবিবাহিত',
     subtitleBn: 'পবিত্রতা, নেক জীবনসঙ্গী ও আত্মশুদ্ধি',
     interestIds: ['int-family', 'int-iman'],
-    duaIds: ['dua-family-qurratu-ayun', 'dua-steadfast-iman', 'dua-sayyidul-istighfar'],
+    duaIds: ['dua-huda-tuqa-muslim', 'dua-musa-khairin-faqir', 'dua-family-qurratu-ayun', 'dua-steadfast-iman'],
   },
   {
     id: 'life-parents',
@@ -78,7 +78,7 @@ export const LIFESTYLE_PROFILES: LifestyleProfile[] = [
     nameBn: 'বাবা-মা',
     subtitleBn: 'সন্তানের হিদায়াত, বদনজর থেকে সুরক্ষা ও পরিবারের কল্যাণ',
     interestIds: ['int-family', 'int-protection'],
-    duaIds: ['dua-family-qurratu-ayun', 'dua-children-protection', 'dua-parents-mercy'],
+    duaIds: ['dua-family-qurratu-ayun', 'dua-children-protection', 'dua-parents-mercy', 'dua-janazah-deceased'],
   },
   {
     id: 'life-elderly',
@@ -86,6 +86,6 @@ export const LIFESTYLE_PROFILES: LifestyleProfile[] = [
     nameBn: 'বয়স্ক ব্যক্তি',
     subtitleBn: 'সুস্থতা, তওবা-ইস্তিগফার ও আখিরাতের কল্যাণ',
     interestIds: ['int-health', 'int-forgiveness', 'int-akhirah'],
-    duaIds: ['dua-shifa-bukhari', 'dua-ayyub-illness', 'dua-sayyidul-istighfar', 'dua-rabbana-atina'],
+    duaIds: ['dua-shifa-bukhari', 'dua-visit-sick-abu-dawud', 'dua-istighfar-zalamtu', 'dua-aslih-li-dini'],
   },
 ];

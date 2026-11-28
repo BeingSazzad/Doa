@@ -36,6 +36,7 @@ export default function FastingScreen() {
   const snapshot = useAppStore((s) => s.snapshot);
   const contentMode = useAppStore((s) => s.contentMode);
   const lastCalendarUpdatedAt = useAppStore((s) => s.lastCalendarUpdatedAt);
+  const updatePreferences = useAppStore((s) => s.updatePreferences);
   const updateFastingPlanStatus = useAppStore((s) => s.updateFastingPlanStatus);
   const applyCalendarOverride = useAppStore((s) => s.applyCalendarOverride);
 
@@ -120,6 +121,7 @@ export default function FastingScreen() {
 
   const {
     prefs,
+    rules,
     ruleMap,
     events,
     filteredUpcoming,
@@ -419,20 +421,81 @@ export default function FastingScreen() {
                 গ্রেগরিয়ান: {formatBengaliDate(todayIso)} • {getBengaliWeekday(todayIso)}
               </Text>
               <Text style={[styles.calMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                উৎস ও অবস্থা: {bdHijriToday.dateSource} ({bdHijriToday.dateStatus === 'confirmed' ? 'নিশ্চিত' : 'আনুমানিক'})
+                উৎস ও অবস্থা: {bdHijriToday.dateSource} ({bdHijriToday.dateStatus === 'confirmed' ? 'নিশ্চিত' : 'আনুমানিক'}) • আপডেট: {lastCalendarUpdatedAt.slice(0, 10)}
               </Text>
-              <Text style={[styles.calMeta, { color: theme.textMuted, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                হিজরি দিন মাগরিবের (সূর্যাস্তের) পর থেকে গণনা শুরু হয়। সর্বশেষ আপডেট: {lastCalendarUpdatedAt.slice(0, 10)}
-              </Text>
+
+              {/* Global vs Regional Moon-Sighting Selector */}
+              <View style={styles.tabBar}>
+                {(
+                  [
+                    { key: 'BD', label: 'বাংলাদেশ (স্থানীয় চাঁদ)' },
+                    { key: 'GLOBAL', label: 'আন্তর্জাতিক / সৌদি হিজরি' },
+                  ] as const
+                ).map((reg) => {
+                  const active = (prefs.country === 'BD' ? 'BD' : 'GLOBAL') === reg.key;
+                  return (
+                    <Pressable
+                      key={reg.key}
+                      onPress={() => void updatePreferences({ country: reg.key })}
+                      style={[
+                        styles.segBtn,
+                        {
+                          backgroundColor: active ? theme.surfaceSubtle : theme.background,
+                          borderColor: active ? theme.primary : theme.border,
+                        },
+                      ]}
+                    >
+                      <Text
+                        numberOfLines={1}
+                        style={[
+                          styles.segText,
+                          {
+                            color: active ? theme.primary : theme.textSecondary,
+                            fontFamily: active ? FONT_FAMILIES.bengaliBold : FONT_FAMILIES.bengaliMedium,
+                          },
+                        ]}
+                      >
+                        {reg.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
 
               <Pressable
                 onPress={() => void handleApplySampleConfirmation()}
                 style={[styles.confirmBtn, { borderColor: theme.primary }]}
               >
                 <Text style={[styles.confirmBtnText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                  চলতি মাসের স্থানীয় তারিখ নিশ্চিত করুন (ক্যালেন্ডার আপডেট)
+                  চলতি মাসের তারিখ নিশ্চিত করুন (ক্যালেন্ডার আপডেট)
                 </Text>
               </Pressable>
+            </View>
+
+            <Text style={[styles.sectionHeading, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+              সকল সুন্নাহ ও নফল রোজার নিয়ম (বিশ্বব্যাপী)
+            </Text>
+            <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+              {rules.map((r, idx) => (
+                <Pressable
+                  key={r.id}
+                  onPress={() => router.push(`/fasting/${r.id}`)}
+                  style={[
+                    styles.eventRow,
+                    {
+                      borderBottomColor: theme.border,
+                      borderBottomWidth: idx < rules.length - 1 ? 1 : 0,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.eventTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                    {r.titleBn}
+                  </Text>
+                  <Text style={[styles.eventSub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                    {r.classificationBn}
+                  </Text>
+                </Pressable>
+              ))}
             </View>
 
             <NoticeBanner

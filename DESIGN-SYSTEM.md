@@ -75,7 +75,7 @@ All primary text/background pairs maintain **WCAG 2.1 AA** contrast (`>= 4.5:1` 
 - **Touch Targets:** Minimum `48px × 48px` (minimum `44px` absolute floor) for all buttons, tab items, audio controls, and list actions.
 - **Corner Radii:** `8px` (small chips/inputs), `12px` (rows/containers), `16px` (bottom sheets/dialogs), `9999px` (circular icon buttons & Tasbih tap ring).
 - **Elevation / Borders:** Prefer `1px solid border` over drop shadows; reserve subtle elevation solely for sticky audio mini-player and modal sheets.
-- **Reduced Motion:** Respect `AccessibilityInfo.isReduceMotionEnabled()` and disable non-essential Reanimated transitions when enabled.
+- **Reduced Motion:** Respect `AccessibilityInfo.isReduceMotionEnabled()` and disable non-essential transitions when enabled. Every motion value (duration, easing, distance) and the per-screen rules live in [`amal/MOTION.md`](./amal/MOTION.md) — see also `amal/src/theme/motion.ts`.
 
 ---
 

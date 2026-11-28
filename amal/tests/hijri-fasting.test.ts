@@ -31,6 +31,7 @@ describe('Bangladesh Hijri Calendar & Fasting Rules', () => {
     );
 
     expect(occurrences.length).toBeGreaterThan(10);
+    expect(occurrences.some((item) => item.rule.id === 'fast-dawud')).toBe(false);
     for (let i = 1; i < occurrences.length; i++) {
       expect(
         occurrences[i].occurrence.localGregorianDate >=
