@@ -103,13 +103,14 @@ export function searchDuasRanked(
     if (!matchesAll) continue;
 
     const directHits = effectiveTokens.filter((tok) => tokenMatchesHaystack(tok, titleAndKeywords)).length;
+    const rawExactHits = effectiveTokens.filter((tok) => titleAndKeywords.includes(tok)).length;
     const isDirect =
       directHits === effectiveTokens.length &&
       Boolean(dua.prescribedTimingBn || dua.prescribedCount || dua.isQuranic || directHits > 0);
 
     scored.push({
       dua,
-      score: directHits * 3 + (dua.prescribedTimingBn ? 1 : 0),
+      score: rawExactHits * 5 + directHits * 3 + (dua.prescribedTimingBn ? 1 : 0),
       matchKind: directHits >= Math.max(1, Math.ceil(effectiveTokens.length / 2)) && isDirect
         ? 'sunnah_direct'
         : 'general_relevant',

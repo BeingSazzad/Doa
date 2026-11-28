@@ -22,18 +22,21 @@ export function normalizeSearchText(text: string): string {
 }
 
 const STOP_WORDS = new Set([
-  'আমার', 'আমি', 'জন্য', 'করার', 'হচ্ছে', 'করছে', 'কি', 'কী', 'পড়ব', 'পড়ার', 'পাওয়ার', 'কোন', 'থেকে', 'দোয়া', 'আমল',
-  'amar', 'ami', 'er', 'jonno', 'jonyo', 'ar', 'ki', 'doa', 'dua', 'howar', 'korar', 'korbo', 'for', 'the', 'of', 'is', 'to', 'a', 'my',
+  'আমার', 'আমি', 'জন্য', 'করার', 'হচ্ছে', 'করছে', 'হয়', 'কি', 'কী', 'পড়ব', 'পড়ার', 'পাওয়ার', 'কোন', 'থেকে', 'দোয়া', 'আমল',
+  'না', 'বসে', 'রাখার', 'হওয়ার', 'লাগে',
+  'amar', 'ami', 'er', 'jonno', 'jonyo', 'ar', 'ki', 'doa', 'dua', 'amal', 'howar', 'korar', 'korbo', 'for', 'the', 'of', 'is', 'to', 'a', 'my',
 ]);
 
 const SYNONYM_MAP: Record<string, string[]> = {
-  // Mental peace / Anxiety / Tension
+  // Mental peace / Anxiety / Tension / Focus
   'টেনশন': ['দুশ্চিন্তা', 'উদ্বেগ', 'anxiety', 'stress'],
   'tension': ['দুশ্চিন্তা', 'anxiety', 'stress'],
   'চিন্তা': ['দুশ্চিন্তা', 'anxiety'],
+  'মন': ['সহজ', 'দুশ্চিন্তা', 'জ্ঞান', 'clarity', 'focus'],
+  'কাজে': ['কাজ', 'সহজ', 'কর্মজীবন', 'রিজিক', 'career', 'clarity'],
   'ভয়': ['দুশ্চিন্তা', 'সুরক্ষা', 'anxiety', 'protection'],
   'হতাশা': ['দুশ্চিন্তা', 'anxiety', 'sadness'],
-  // Career / Work ease
+  // Career / Work ease / Rizq increase
   'kaj': ['কাজ', 'career', 'চাকরি', 'সহজ'],
   'কাজ': ['career', 'ব্যবসা', 'চাকরি', 'সহজ'],
   'easy': ['সহজ', 'clarity', 'ease'],
@@ -42,6 +45,11 @@ const SYNONYM_MAP: Record<string, string[]> = {
   'job': ['চাকরি', 'career', 'রিজিক'],
   'ব্যবসা': ['business', 'রিজিক', 'হালাল'],
   'business': ['ব্যবসা', 'রিজিক'],
+  'বৃদ্ধি': ['রিজিক', 'বরকত', 'জ্ঞান', 'উপকারী', 'rizq', 'knowledge'],
+  'বৃদ্ধির': ['রিজিক', 'বরকত', 'জ্ঞান', 'উপকারী', 'rizq', 'knowledge'],
+  'baranor': ['রিজিক', 'বরকত', 'জ্ঞান', 'হালাল', 'rizq'],
+  'barano': ['রিজিক', 'বরকত', 'জ্ঞান', 'হালাল', 'rizq'],
+  'বাড়ানোর': ['রিজিক', 'বরকত', 'জ্ঞান', 'হালাল'],
   // Health / Pain / Headache
   'মাথা': ['ব্যথা', 'রোগ', 'সুস্থতা', 'শিফা', 'pain', 'healing'],
   'ব্যথা': ['রোগ', 'সুস্থতা', 'শিফা', 'pain', 'healing'],
@@ -61,7 +69,9 @@ const SYNONYM_MAP: Record<string, string[]> = {
   'নেক': ['সৎ', 'জীবনসঙ্গী', 'সন্তান', 'righteous'],
   'সন্তান': ['children', 'পরিবার'],
   // Education / Knowledge / Memory
+  'পড়া': ['পড়াশোনা', 'জ্ঞান', 'শিক্ষা', 'কুরআন', 'knowledge', 'study'],
   'পড়াশোনা': ['জ্ঞান', 'শিক্ষা', 'knowledge', 'study'],
+  'মনে': ['জ্ঞান', 'শিক্ষা', 'বোধগম্য', 'clarity', 'knowledge'],
   'exam': ['পরীক্ষা', 'জ্ঞান', 'কাজ', 'সহজ'],
   'পরীক্ষা': ['জ্ঞান', 'শিক্ষা', 'কাজ', 'সহজ'],
   'স্মরণশক্তি': ['জ্ঞান', 'শিক্ষা', 'কাজ', 'clarity'],
@@ -70,13 +80,14 @@ const SYNONYM_MAP: Record<string, string[]> = {
   'রুকইয়াহ': ['সুরক্ষা', 'বদনজর', 'শিফা', 'protection', 'ruqyah'],
   'ruqyah': ['সুরক্ষা', 'রুকইয়াহ', 'protection'],
   'কুল': ['সুরক্ষা', 'রুকইয়াহ', 'three quls'],
-  'বদনজর': ['সুরক্ষা', 'রুকইয়াহ', 'evil eye'],
+  'বদনজর': ['তিন কুল', 'সুরক্ষা', 'সন্তানদের', 'রুকইয়াহ', 'evil eye'],
   'জিন': ['সুরক্ষা', 'শয়তান', 'রুকইয়াহ'],
   // Debt / Rizq / Forgiveness / Sleep / Travel
   'ঋণ': ['debt', 'রিজিক', 'হালাল'],
   'debt': ['ঋণ', 'রিজিক'],
-  'রিজিক': ['rizq', 'হালাল', 'বরকত'],
-  'rizq': ['রিজিক', 'হালাল'],
+  'রিজিক': ['rizq', 'হালাল', 'বরকত', 'উপকারী জ্ঞান'],
+  'rizq': ['রিজিক', 'হালাল', 'বরকত'],
+  'rizik': ['রিজিক', 'rizq', 'হালাল', 'বরকত'],
   'ক্ষমা': ['ইস্তিগফার', 'গুনাহ', 'forgiveness', 'tawbah'],
   'গুনাহ': ['ক্ষমা', 'ইস্তিগফার', 'forgiveness'],
   'ঘুম': ['sleep', 'ঘুমানো', 'রাত', 'দুঃস্বপ্ন'],

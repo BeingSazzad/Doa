@@ -126,4 +126,35 @@ describe('End-to-End Store Integration Flows', () => {
     expect(useAudioStore.getState().errorMessage).toContain('অডিও রেকর্ডিং এখনো যুক্ত হয়নি');
     await useAudioStore.getState().stop();
   });
+
+  test('Flow F: Edit fasting plan rejects invalid date and duplicate active targetDate', async () => {
+    const d1 = '2030-02-04';
+    const d2 = '2030-02-11';
+    await useAppStore.getState().saveFastingPlan({
+      fastingRuleId: 'fast-monday',
+      recurringMode: 'single',
+      dates: [d1, d2],
+      reminderSettings: {
+        twoDaysBefore: true,
+        oneDayBefore: false,
+        sevenDaysBefore: false,
+        suhoorReminder: false,
+        fajrReminder: false,
+        iftarReminder: false,
+        postIftarCompletionPrompt: false,
+      },
+    });
+    const plans = useAppStore.getState().snapshot!.userFastingPlans;
+    expect(plans).toHaveLength(2);
+
+    const invalidRes = await useAppStore
+      .getState()
+      .updateFastingPlanDatesAndReminders(plans[0].id, '2030-99-99', plans[0].reminderSettings);
+    expect(invalidRes.ok).toBe(false);
+
+    const dupRes = await useAppStore
+      .getState()
+      .updateFastingPlanDatesAndReminders(plans[0].id, d2, plans[0].reminderSettings);
+    expect(dupRes.ok).toBe(false);
+  });
 });

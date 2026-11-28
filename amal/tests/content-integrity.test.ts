@@ -191,4 +191,36 @@ describe('Islamic Content Integrity & Review Gate', () => {
     expect(healingIds).toHaveLength(4);
     expect(healingIds).not.toContain('amal-orphan-widow-needy');
   });
+
+  test('all 17 Section-12 Bengali and Banglish search queries return relevant verified results', async () => {
+    const snap = await amalDb.init();
+    const queries = [
+      'আমার টেনশন হচ্ছে',
+      'মাথাব্যথার দোয়া',
+      'কাজ সহজ হওয়ার দোয়া',
+      'নেক স্ত্রী পাওয়ার দোয়া',
+      'মৃত বাবার জন্য দোয়া',
+      'কাজে মন বসে না',
+      'পড়া মনে রাখার দোয়া',
+      'রিজিক বৃদ্ধির আমল',
+      'জুমার দিনের ফজিলত',
+      'নামাজের পর কী পড়ব',
+      'দোয়া কবুলের সময়',
+      'ঘুমানোর আগের দোয়া',
+      'বদনজর থেকে সুরক্ষা',
+      'kaj easy howar doa',
+      'tension er dua',
+      'rizik baranor amal',
+      'namajer por doa',
+    ];
+    for (const q of queries) {
+      const results = searchDuas(snap, { query: q }, 'verified_demo');
+      expect(results.length).toBeGreaterThan(0);
+    }
+
+    const evilEyeIds = searchDuas(snap, { query: 'বদনজর থেকে সুরক্ষা' }, 'verified_demo').map((d) => d.id);
+    expect(['dua-protection-morning-evening', 'dua-three-quls-protection', 'dua-children-protection']).toContain(
+      evilEyeIds[0]
+    );
+  });
 });

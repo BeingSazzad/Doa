@@ -150,4 +150,55 @@ describe('Bangladesh Hijri Calendar & Fasting Rules', () => {
 
     expect(countUniqueCompletedFastDates(plans)).toBe(1);
   });
+
+  test('calendar override preserves specific Hijri day on multi-day rules such as 10 Muharram Ashura', () => {
+    const ashuraRule = FASTING_RULES.find((r) => r.id === 'fast-ashura')!;
+    const preOccs = generateUpcomingFastingOccurrences([ashuraRule], [], '2026-06-01', 45, 'BD');
+    const tenthPre = preOccs.find((o) => o.occurrence.hijriDay === 10)!;
+    expect(tenthPre).toBeDefined();
+
+    const muharramOverride: CalendarOverride = {
+      id: `ov-bd-${tenthPre.occurrence.hijriYear}-1`,
+      country: 'BD',
+      hijriYear: tenthPre.occurrence.hijriYear,
+      hijriMonth: 1,
+      gregorianStartDate: '2026-06-18',
+      monthLength: 30,
+      dateStatus: 'confirmed',
+      dateSource: 'ইসলামিক ফাউন্ডেশন বাংলাদেশ',
+      updatedAt: '2026-06-17T12:00:00.000Z',
+    };
+    const remapped = remapPlansForCalendarOverride(
+      [
+        {
+          id: 'p-ashura-10',
+          fastingRuleId: 'fast-ashura',
+          occurrenceId: tenthPre.occurrence.id,
+          recurringMode: 'single',
+          selectedDates: [tenthPre.occurrence.localGregorianDate],
+          targetDate: tenthPre.occurrence.localGregorianDate,
+          status: 'upcoming',
+          reminderSettings: {
+            twoDaysBefore: true,
+            oneDayBefore: true,
+            sevenDaysBefore: false,
+            suhoorReminder: false,
+            fajrReminder: false,
+            iftarReminder: false,
+            postIftarCompletionPrompt: false,
+          },
+          notes: null,
+          completedAt: null,
+          createdAt: '2026-06-01T00:00:00.000Z',
+          updatedAt: '2026-06-01T00:00:00.000Z',
+        },
+      ],
+      FASTING_RULES,
+      muharramOverride,
+      [muharramOverride]
+    );
+    const updatedHijri = getBangladeshHijriDate(remapped.updatedPlans[0].targetDate, [muharramOverride], 'BD');
+    expect(updatedHijri.month).toBe(1);
+    expect(updatedHijri.day).toBe(10);
+  });
 });

@@ -6,6 +6,7 @@ import { DuaListItem } from '../../src/components/DuaListItem';
 import { EmptyState } from '../../src/components/EmptyState';
 import { EvidencePanel } from '../../src/components/EvidencePanel';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
+import { getCityDisplayBn } from '../../src/content/locations';
 import {
   getEvidencesForIds,
   getVisibleDuas,
@@ -111,7 +112,7 @@ export default function FastingDetailsScreen() {
         {/* Suhoor & Iftar for User Location */}
         <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <Text style={[styles.cardLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-            স্থানীয় সেহরি ও ইফতারের সময় ({prefs.city === 'Dhaka' ? 'ঢাকা' : prefs.city})
+            স্থানীয় সেহরি ও ইফতারের সময় ({getCityDisplayBn(prefs.city)})
           </Text>
           <View style={styles.timesRow}>
             <View style={[styles.timeTile, { backgroundColor: theme.surfaceSubtle }]}>

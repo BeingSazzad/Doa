@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { create } from 'zustand';
 import type { ContentVisibilityMode } from '../content';
 import { amalDb, type DatabaseSnapshot } from '../database/AmalDatabase';
@@ -8,6 +9,7 @@ import {
   type LocationDetectResult,
 } from '../services/LocationService';
 import {
+  cancelScheduledOsNotifications,
   getNotificationPermissionState,
   requestNotificationPermission,
   syncAllNotificationsWithOS,
@@ -23,7 +25,7 @@ import type {
   UserFastingPlan,
   UserPreferences,
 } from '../types/domain';
-import { DEFAULT_TIMEZONE, toIsoDateInTimeZone } from '../utils/bengali';
+import { DEFAULT_TIMEZONE, parseIsoDateLocal, toIsoDateInTimeZone } from '../utils/bengali';
 import { getBangladeshHijriDate, isProhibitedFastingHijriDate } from '../utils/hijri';
 
 interface SaveFastingPlanInput {
@@ -461,6 +463,22 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   updateFastingPlanDatesAndReminders: async (planId, newTargetDate, reminderSettings) => {
     const currentSnap = get().snapshot;
     if (!currentSnap) return { ok: false, errorBn: 'ডেটাবেস প্রস্তুত নয়।' };
+    const existingPlan = currentSnap.userFastingPlans.find((p) => p.id === planId);
+    if (!existingPlan) return { ok: false, errorBn: 'রোজার পরিকল্পনাটি পাওয়া যায়নি।' };
+    if (!parseIsoDateLocal(newTargetDate)) {
+      return { ok: false, errorBn: 'সঠিক তারিখ দিন (ফরম্যাট: YYYY-MM-DD)।' };
+    }
+    const duplicate = currentSnap.userFastingPlans.find(
+      (p) =>
+        p.id !== planId &&
+        p.fastingRuleId === existingPlan.fastingRuleId &&
+        p.targetDate === newTargetDate &&
+        p.status !== 'cancelled'
+    );
+    if (duplicate) {
+      return { ok: false, errorBn: 'এই তারিখে একই রোজার পরিকল্পনা ইতিমধ্যেই সংরক্ষিত রয়েছে।' };
+    }
+
     const hijri = getBangladeshHijriDate(
       newTargetDate,
       currentSnap.calendarOverrides,
@@ -794,9 +812,25 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   deleteAllUserData: async () => {
     const existing = get().snapshot;
     if (existing) {
+      await cancelScheduledOsNotifications(existing.notifications);
       for (const dl of existing.audioDownloads) {
         await removeOfflineAudioFile(dl.localUri);
       }
+    }
+    try {
+      if (Platform.OS === 'web') {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.removeItem('amal_asmaul_husna_favs_v1');
+        }
+      } else if (process.env.NODE_ENV !== 'test') {
+        const { File, Paths } = await import('expo-file-system');
+        const file = new File(Paths.document, 'amal_asmaul_husna_favs_v1.json');
+        if (file.exists) {
+          file.delete();
+        }
+      }
+    } catch {
+      // Ignore cleanup errors for optional secondary saved-names cache
     }
     const resetSnap = await amalDb.resetAllUserData();
     set({

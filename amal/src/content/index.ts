@@ -50,19 +50,61 @@ export function validateSeedDataset(): void {
     EvidenceSchema.parse(ev);
     evidenceIds.add(ev.id);
   }
+  const categoryIds = new Set(CATEGORIES.map((c) => c.id));
+  const audioAssetIds = new Set(AUDIO_ASSETS.map((a) => a.id));
+  const duaIds = new Set<string>();
+
   for (const dua of DUAS) {
     DuaSchema.parse(dua);
+    duaIds.add(dua.id);
     for (const evId of dua.evidenceIds) {
       if (!evidenceIds.has(evId)) {
         throw new Error(`Missing evidence ${evId} referenced by dua ${dua.id}`);
       }
     }
+    for (const catId of dua.categoryIds) {
+      if (!categoryIds.has(catId)) {
+        throw new Error(`Missing category ${catId} referenced by dua ${dua.id}`);
+      }
+    }
+    if (dua.audioId && !audioAssetIds.has(dua.audioId)) {
+      throw new Error(`Missing audio ${dua.audioId} referenced by dua ${dua.id}`);
+    }
   }
+  const ruleIds = new Set<string>();
   for (const rule of FASTING_RULES) {
     FastingRuleSchema.parse(rule);
+    ruleIds.add(rule.id);
     for (const evId of rule.evidenceIds) {
       if (!evidenceIds.has(evId)) {
         throw new Error(`Missing evidence ${evId} referenced by fasting rule ${rule.id}`);
+      }
+    }
+  }
+  for (const ev of ISLAMIC_EVENTS) {
+    for (const evId of ev.evidenceIds) {
+      if (!evidenceIds.has(evId)) {
+        throw new Error(`Missing evidence ${evId} referenced by event ${ev.id}`);
+      }
+    }
+    if (ev.recommendedFastingRuleId && !ruleIds.has(ev.recommendedFastingRuleId)) {
+      throw new Error(`Missing fastingRule ${ev.recommendedFastingRuleId} referenced by event ${ev.id}`);
+    }
+  }
+  for (const sg of SALAH_GUIDES) {
+    for (const dId of sg.linkedDuaIds) {
+      if (!duaIds.has(dId)) {
+        throw new Error(`Missing dua ${dId} referenced by salah guide ${sg.id}`);
+      }
+    }
+  }
+  for (const hm of HIJRI_MONTH_GUIDES) {
+    if (hm.linkedFastingRuleId && !ruleIds.has(hm.linkedFastingRuleId)) {
+      throw new Error(`Missing fastingRule ${hm.linkedFastingRuleId} referenced by hijri month ${hm.monthNumber}`);
+    }
+    for (const dId of hm.linkedDuaIds ?? []) {
+      if (!duaIds.has(dId)) {
+        throw new Error(`Missing dua ${dId} referenced by hijri month ${hm.monthNumber}`);
       }
     }
   }

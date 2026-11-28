@@ -157,7 +157,8 @@ export function countUniqueCompletedFastDates(plans: UserFastingPlan[]): number 
 }
 
 /**
- * Recalculates active planned dates when a Bangladesh Hijri month override changes.
+ * Recalculates active planned dates when a Bangladesh Hijri month override changes,
+ * preserving each plan's specific Hijri day-of-month (even for multi-day or monthly rules).
  */
 export function remapPlansForCalendarOverride(
   plans: UserFastingPlan[],
@@ -166,6 +167,14 @@ export function remapPlansForCalendarOverride(
   allOverrides: CalendarOverride[]
 ): { updatedPlans: UserFastingPlan[]; changedPlanIds: string[] } {
   const ruleMap = new Map(rules.map((r) => [r.id, r]));
+  const priorOverrides = allOverrides.filter(
+    (o) =>
+      !(
+        o.country === override.country &&
+        o.hijriYear === override.hijriYear &&
+        o.hijriMonth === override.hijriMonth
+      )
+  );
   const changedPlanIds: string[] = [];
 
   const updatedPlans = plans.map((plan) => {
@@ -173,13 +182,23 @@ export function remapPlansForCalendarOverride(
       return plan;
     }
     const rule = ruleMap.get(plan.fastingRuleId);
-    if (!rule || rule.hijriMonth !== override.hijriMonth) {
+    if (!rule) return plan;
+
+    // Weekly and alternate-day plans anchor to weekday / interval, not Hijri day-of-month
+    if (rule.ruleType === 'weekly_recurring' || rule.ruleType === 'alternate_day') {
       return plan;
     }
 
-    // Recompute matching date in the overridden Hijri month
-    const targetDay = rule.hijriDays[0];
-    if (!targetDay) return plan;
+    const oldHijri = getBangladeshHijriDate(plan.targetDate, priorOverrides, override.country);
+    if (oldHijri.year !== override.hijriYear || oldHijri.month !== override.hijriMonth) {
+      return plan;
+    }
+
+    const targetDay =
+      rule.hijriDays.length === 1
+        ? rule.hijriDays[0]
+        : oldHijri.day;
+    if (!targetDay || targetDay > override.monthLength) return plan;
 
     const newDate = addDaysIso(override.gregorianStartDate, targetDay - 1);
     const hijriCheck = getBangladeshHijriDate(newDate, allOverrides, override.country);

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { ScreenHeader } from '../src/components/ScreenHeader';
 import { AnimatedProgress, FadeSlideIn, PressableScale, useReducedMotion } from '../src/components/motion';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../src/theme/tokens';
@@ -19,10 +20,20 @@ const ROWS = [
 ];
 
 export default function MotionDemoScreen() {
+  const router = useRouter();
   const theme = useTheme();
   const reduced = useReducedMotion();
   const [replayKey, setReplayKey] = useState(0);
   const [progress, setProgress] = useState(0.33);
+
+  const isDevAccessible = __DEV__ || Platform.OS === 'web';
+  useEffect(() => {
+    if (!isDevAccessible) {
+      router.replace('/(tabs)');
+    }
+  }, [isDevAccessible, router]);
+
+  if (!isDevAccessible) return null;
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>

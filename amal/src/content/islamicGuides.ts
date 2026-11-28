@@ -255,7 +255,7 @@ export const HIJRI_MONTH_GUIDES: HijriMonthGuideItem[] = [
     summaryBn: 'সম্মানিত (হারাম) মাসের বিধান',
     guidanceBn: 'জিলকদ চারটি হারাম মাসের একটি এবং হজের মাসগুলোর প্রথম মাস। এ মাসে আলাদা কোনো নির্দিষ্ট ওজিফা নেই; গুনাহ বর্জন ও সাধারণ সুন্নাহ আমলে মনোযোগী থাকা উচিত।',
     scholarlyNoteBn: 'সাধারণ সুন্নাহ হিসেবে সোম-বৃহস্পতি ও আইয়ামে বীজের রোজা পালন করা যায়।',
-    linkedFastingRuleId: 'fast-mon-thu',
+    linkedFastingRuleId: 'fast-monday',
   },
   {
     monthNumber: 12,

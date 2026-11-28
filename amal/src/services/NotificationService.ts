@@ -66,6 +66,14 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
   return 'denied';
 }
 
+function isoToTargetNoonDate(isoDate: string): Date | null {
+  const parsed = parseIsoDateLocal(isoDate);
+  if (!parsed) return null;
+  return new Date(
+    Date.UTC(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), 6, 0, 0, 0)
+  );
+}
+
 export interface DesiredFastingReminder {
   targetDate: string;
   offsetDays: number;
@@ -176,7 +184,7 @@ export function buildConsolidatedFastingReminders(
       );
     }
 
-    const fastingDateObj = parseIsoDateLocal(targetDate);
+    const fastingDateObj = isoToTargetNoonDate(targetDate);
     if (fastingDateObj) {
       const prayer = calculatePrayerTimesForLocation(prefs, fastingDateObj);
       if (mergedSettings.suhoorReminder) {
@@ -289,8 +297,10 @@ function buildStaticReminderRecords(
   }
 
   if (prefs.notificationPreferences.prayerEndReminder20m ?? true) {
+    const baseIso = toIsoDateInTimeZone(now, prefs.timezone);
     for (const dayOffset of [0, 1]) {
-      const targetDay = new Date(now.getTime() + dayOffset * 86400000);
+      const targetDay = isoToTargetNoonDate(addDaysIso(baseIso, dayOffset));
+      if (!targetDay) continue;
       const dayTimes = calculatePrayerTimesForLocation(prefs, targetDay);
       const windows: { nameBn: string; endTime: Date }[] = [
         { nameBn: 'ফজর', endTime: dayTimes.sunrise },
@@ -458,9 +468,11 @@ export async function syncAllNotificationsWithOS(
 
   // Prayer-end 20-minute reminder notifications (for upcoming 2 days of mandatory prayers)
   if (prefs.notificationPreferences.prayerEndReminder20m ?? true) {
+    const baseIso = toIsoDateInTimeZone(now, prefs.timezone);
     const dayOffsets = [0, 1];
     for (const dayOffset of dayOffsets) {
-      const targetDay = new Date(now.getTime() + dayOffset * 86400000);
+      const targetDay = isoToTargetNoonDate(addDaysIso(baseIso, dayOffset));
+      if (!targetDay) continue;
       const dayTimes = calculatePrayerTimesForLocation(prefs, targetDay);
       const windows: { nameBn: string; endTime: Date }[] = [
         { nameBn: 'ফজর', endTime: dayTimes.sunrise },

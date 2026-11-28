@@ -96,6 +96,13 @@ function createInitialSnapshot(): DatabaseSnapshot {
 export class AmalDatabase {
   private snapshot: DatabaseSnapshot | null = null;
   private initPromise: Promise<DatabaseSnapshot> | null = null;
+  private writeChain: Promise<unknown> = Promise.resolve();
+
+  private enqueueWrite<T>(task: () => Promise<T>): Promise<T> {
+    const next = this.writeChain.then(task, task);
+    this.writeChain = next.catch(() => {});
+    return next;
+  }
 
   async init(): Promise<DatabaseSnapshot> {
     if (this.snapshot) return this.snapshot;
@@ -144,36 +151,40 @@ export class AmalDatabase {
   }
 
   async mutate(mutator: (draft: DatabaseSnapshot) => void): Promise<DatabaseSnapshot> {
-    const snap = await this.init();
-    mutator(snap);
-    if (Platform.OS === 'web' || process.env.NODE_ENV === 'test') {
-      this.persistWebOrMemory();
+    return this.enqueueWrite(async () => {
+      const snap = await this.init();
+      mutator(snap);
+      if (Platform.OS === 'web' || process.env.NODE_ENV === 'test') {
+        this.persistWebOrMemory();
+        return snap;
+      }
+      await syncNativeUserTables(snap);
       return snap;
-    }
-    await syncNativeUserTables(snap);
-    return snap;
+    });
   }
 
   async resetAllUserData(): Promise<DatabaseSnapshot> {
-    const snap = await this.init();
-    snap.userPreferences = { ...DEFAULT_USER_PREFERENCES, updatedAt: new Date().toISOString() };
-    snap.favoriteCollections = [...DEFAULT_FAVORITE_COLLECTIONS];
-    snap.favorites = [];
-    snap.userFastingPlans = [];
-    snap.dailyRoutines = [...DEFAULT_DAILY_ROUTINES];
-    snap.amalCompletions = [];
-    snap.tasbihSessions = [...DEFAULT_TASBIH_SESSIONS];
-    snap.tasbihHistory = [];
-    snap.notifications = [];
-    snap.contentReports = [];
-    snap.audioDownloads = [];
+    return this.enqueueWrite(async () => {
+      const snap = await this.init();
+      snap.userPreferences = { ...DEFAULT_USER_PREFERENCES, updatedAt: new Date().toISOString() };
+      snap.favoriteCollections = [...DEFAULT_FAVORITE_COLLECTIONS];
+      snap.favorites = [];
+      snap.userFastingPlans = [];
+      snap.dailyRoutines = [...DEFAULT_DAILY_ROUTINES];
+      snap.amalCompletions = [];
+      snap.tasbihSessions = [...DEFAULT_TASBIH_SESSIONS];
+      snap.tasbihHistory = [];
+      snap.notifications = [];
+      snap.contentReports = [];
+      snap.audioDownloads = [];
 
-    if (Platform.OS === 'web' || process.env.NODE_ENV === 'test') {
-      this.persistWebOrMemory();
+      if (Platform.OS === 'web' || process.env.NODE_ENV === 'test') {
+        this.persistWebOrMemory();
+        return snap;
+      }
+      await syncNativeUserTables(snap);
       return snap;
-    }
-    await syncNativeUserTables(snap);
-    return snap;
+    });
   }
 
   private loadWebOrMemory(): DatabaseSnapshot | null {

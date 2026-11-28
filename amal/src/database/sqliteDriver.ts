@@ -481,6 +481,23 @@ async function seedCanonicalTablesSqlite(db: SQLite.SQLiteDatabase): Promise<voi
         ]
       );
     }
+
+    // Archive any previously seeded duas/events withdrawn from canonical seed dataset
+    // without breaking user favorites or custom routines referencing them
+    if (DUAS.length > 0) {
+      const keepDuaPlaceholders = DUAS.map(() => '?').join(',');
+      await db.runAsync(
+        `UPDATE duas SET review_status = 'archived' WHERE id NOT IN (${keepDuaPlaceholders})`,
+        DUAS.map((d) => d.id)
+      );
+    }
+    if (ISLAMIC_EVENTS.length > 0) {
+      const keepEventPlaceholders = ISLAMIC_EVENTS.map(() => '?').join(',');
+      await db.runAsync(
+        `DELETE FROM islamic_events WHERE id NOT IN (${keepEventPlaceholders})`,
+        ISLAMIC_EVENTS.map((e) => e.id)
+      );
+    }
   });
 }
 
@@ -585,37 +602,37 @@ async function readAllFromSqlite(db: SQLite.SQLiteDatabase): Promise<DatabaseSna
   );
   const userPreferences: UserPreferences = prefsRow
     ? {
-        onboardingCompleted: Boolean(prefsRow.onboarding_completed),
-        language: (prefsRow.language as 'bn' | 'en') ?? 'bn',
-        country: String(prefsRow.country ?? 'BD'),
-        city: String(prefsRow.city ?? 'Dhaka'),
-        latitude: Number(prefsRow.latitude ?? 23.8103),
-        longitude: Number(prefsRow.longitude ?? 90.4125),
-        timezone: String(prefsRow.timezone ?? 'Asia/Dhaka'),
-        selectedInterests: safeParseJson(prefsRow.selected_interests_json, DEFAULT_USER_PREFERENCES.selectedInterests),
-        theme: (prefsRow.theme as UserPreferences['theme']) ?? 'light',
-        arabicFontSize: Number(prefsRow.arabic_font_size ?? 20),
-        notificationPreferences: {
-          ...DEFAULT_USER_PREFERENCES.notificationPreferences,
-          ...safeParseJson(
-            prefsRow.notification_preferences_json,
-            DEFAULT_USER_PREFERENCES.notificationPreferences
-          ),
-        },
-        prayerCalculationMethod:
-          (prefsRow.prayer_calculation_method as UserPreferences['prayerCalculationMethod']) ??
-          'Karachi',
-        prayerMadhhab:
-          (prefsRow.prayer_madhhab as UserPreferences['prayerMadhhab']) ?? 'Hanafi',
-        homeSectionPreferences: {
-          ...DEFAULT_USER_PREFERENCES.homeSectionPreferences,
-          ...safeParseJson(
-            prefsRow.home_section_preferences_json,
-            DEFAULT_USER_PREFERENCES.homeSectionPreferences
-          ),
-        },
-        updatedAt: String(prefsRow.updated_at ?? new Date().toISOString()),
-      }
+      onboardingCompleted: Boolean(prefsRow.onboarding_completed),
+      language: (prefsRow.language as 'bn' | 'en') ?? 'bn',
+      country: String(prefsRow.country ?? 'BD'),
+      city: String(prefsRow.city ?? 'Dhaka'),
+      latitude: Number(prefsRow.latitude ?? 23.8103),
+      longitude: Number(prefsRow.longitude ?? 90.4125),
+      timezone: String(prefsRow.timezone ?? 'Asia/Dhaka'),
+      selectedInterests: safeParseJson(prefsRow.selected_interests_json, DEFAULT_USER_PREFERENCES.selectedInterests),
+      theme: (prefsRow.theme as UserPreferences['theme']) ?? 'light',
+      arabicFontSize: Number(prefsRow.arabic_font_size ?? 20),
+      notificationPreferences: {
+        ...DEFAULT_USER_PREFERENCES.notificationPreferences,
+        ...safeParseJson(
+          prefsRow.notification_preferences_json,
+          DEFAULT_USER_PREFERENCES.notificationPreferences
+        ),
+      },
+      prayerCalculationMethod:
+        (prefsRow.prayer_calculation_method as UserPreferences['prayerCalculationMethod']) ??
+        'Karachi',
+      prayerMadhhab:
+        (prefsRow.prayer_madhhab as UserPreferences['prayerMadhhab']) ?? 'Hanafi',
+      homeSectionPreferences: {
+        ...DEFAULT_USER_PREFERENCES.homeSectionPreferences,
+        ...safeParseJson(
+          prefsRow.home_section_preferences_json,
+          DEFAULT_USER_PREFERENCES.homeSectionPreferences
+        ),
+      },
+      updatedAt: String(prefsRow.updated_at ?? new Date().toISOString()),
+    }
     : { ...DEFAULT_USER_PREFERENCES };
 
   const favRows = await db.getAllAsync<Record<string, unknown>>(
