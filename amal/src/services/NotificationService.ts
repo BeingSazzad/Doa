@@ -307,6 +307,7 @@ function buildStaticReminderRecords(
         { nameBn: 'যোহর', endTime: dayTimes.asr },
         { nameBn: 'আসর', endTime: dayTimes.asrPreferredEnd },
         { nameBn: 'মাগরিব', endTime: dayTimes.isha },
+        { nameBn: 'ইশা (উত্তম সময়)', endTime: dayTimes.middleOfNight },
       ];
       for (const w of windows) {
         const triggerDate = new Date(w.endTime.getTime() - 20 * 60000);
@@ -479,6 +480,7 @@ export async function syncAllNotificationsWithOS(
         { nameBn: 'যোহর', endTime: dayTimes.asr },
         { nameBn: 'আসর', endTime: dayTimes.asrPreferredEnd },
         { nameBn: 'মাগরিব', endTime: dayTimes.isha },
+        { nameBn: 'ইশা (উত্তম সময়)', endTime: dayTimes.middleOfNight },
       ];
       for (const w of windows) {
         const triggerDate = new Date(w.endTime.getTime() - 20 * 60000);

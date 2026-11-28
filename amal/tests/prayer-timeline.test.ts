@@ -57,4 +57,31 @@ describe('Forbidden Prayer Window Deadlines', () => {
     expect(duringZawal.isForbiddenNow).toBe(true);
     expect(duringZawal.currentWindowEndTime.getTime()).toBe(duringZawal.dhuhr.getTime());
   });
+
+  test('ends Isha preferred window at Islamic midnight (Sahih Muslim 612) instead of next Fajr', () => {
+    const basePrefs = {
+      latitude: DEFAULT_USER_PREFERENCES.latitude,
+      longitude: DEFAULT_USER_PREFERENCES.longitude,
+      prayerCalculationMethod: DEFAULT_USER_PREFERENCES.prayerCalculationMethod,
+      prayerMadhhab: DEFAULT_USER_PREFERENCES.prayerMadhhab,
+      timezone: 'Asia/Dhaka',
+    };
+
+    const atIshaEvening = calculatePrayerTimesForLocation(basePrefs, new Date('2026-11-28T20:00:00+06:00'));
+    expect(atIshaEvening.currentPrayerNameBn).toBe('ইশা');
+    expect(atIshaEvening.isForbiddenNow).toBe(false);
+    expect(atIshaEvening.currentWindowEndTime.getTime()).toBe(atIshaEvening.middleOfNight.getTime());
+    expect(atIshaEvening.windowEndRemainingBn).toContain('মধ্যরাত');
+
+    // Between midnight and last third of night (00:15 AM next day)
+    const postMidnight = calculatePrayerTimesForLocation(basePrefs, new Date('2026-11-29T00:15:00+06:00'));
+    expect(postMidnight.isForbiddenNow).toBe(false);
+    expect(postMidnight.currentPrayerNameBn).toContain('জরুরি সময়');
+    expect(postMidnight.forbiddenNoticeBn).toContain('সহীহ মুসলিম ৬১২');
+
+    // During last third of night (02:30 AM next day)
+    const tahajjud = calculatePrayerTimesForLocation(basePrefs, new Date('2026-11-29T02:30:00+06:00'));
+    expect(tahajjud.isForbiddenNow).toBe(false);
+    expect(tahajjud.currentPrayerNameBn).toBe('শেষ রাত (তাহাজ্জুদ)');
+  });
 });

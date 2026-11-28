@@ -92,16 +92,23 @@ export default function PrayerTimesScreen() {
     { name: 'আসরের মাকরূহ-পূর্ব শেষ সময়', time: prayer.asrPreferredEnd },
     { name: 'মাগরিব শুরু ও ইফতার', time: prayer.maghrib },
     { name: 'ইশা শুরু', time: prayer.isha },
+    { name: 'ইশার উত্তম শেষ সময় (মধ্যরাত)', time: prayer.middleOfNight },
     { name: 'রাতের শেষ তৃতীয়াংশ (তাহাজ্জুদ)', time: prayer.lastThirdOfNight },
   ];
 
   const reminder20m = prefs.notificationPreferences.prayerEndReminder20m ?? true;
 
+  const shiftWeekBy = (deltaDays: number) => {
+    const nextIso = addDaysIso(activeIso, deltaDays);
+    setWeekOffsetDays((d) => d + deltaDays);
+    setSelectedIso(nextIso === todayIso ? null : nextIso);
+  };
+
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <ScreenHeader
         title="নামাজের সময়সূচি"
-        subtitle={`${getCityDisplayBn(prefs.city)} • ${formatBengaliDate(activeIso)}`}
+        subtitle={getCityDisplayBn(prefs.city)}
         rightAction={
           <Pressable
             onPress={() => router.push('/tools/qibla')}
@@ -117,16 +124,7 @@ export default function PrayerTimesScreen() {
         {/* 7-Day Date Strip with Prev/Next Navigation */}
         <View style={[styles.dateStripCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <View style={styles.dateHeaderBar}>
-            <Pressable
-              onPress={() => setWeekOffsetDays((d) => d - 7)}
-              accessibilityRole="button"
-              accessibilityLabel="আগের সপ্তাহ"
-              style={styles.weekArrowBtn}
-            >
-              <ChevronLeft size={18} color={theme.textPrimary} />
-            </Pressable>
-
-            <View style={styles.dateHeaderCenter}>
+            <View style={styles.dateHeaderLeft}>
               <Text
                 numberOfLines={1}
                 style={[styles.dateHeaderTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}
@@ -141,29 +139,41 @@ export default function PrayerTimesScreen() {
               </Text>
             </View>
 
-            {!isTodaySelected ? (
-              <Pressable
-                onPress={() => {
-                  setWeekOffsetDays(0);
-                  setSelectedIso(null);
-                }}
-                accessibilityRole="button"
-                style={[styles.todayResetPill, { backgroundColor: theme.surfaceSubtle }]}
-              >
-                <Text style={[styles.todayResetText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                  আজ
-                </Text>
-              </Pressable>
-            ) : null}
+            <View style={styles.dateHeaderActions}>
+              {!isTodaySelected || weekOffsetDays !== 0 ? (
+                <Pressable
+                  onPress={() => {
+                    setWeekOffsetDays(0);
+                    setSelectedIso(null);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel="আজকের তারিখে ফিরুন"
+                  style={[styles.todayResetPill, { backgroundColor: theme.surfaceSubtle, borderColor: theme.border }]}
+                >
+                  <Text style={[styles.todayResetText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                    আজ
+                  </Text>
+                </Pressable>
+              ) : null}
 
-            <Pressable
-              onPress={() => setWeekOffsetDays((d) => d + 7)}
-              accessibilityRole="button"
-              accessibilityLabel="পরের সপ্তাহ"
-              style={styles.weekArrowBtn}
-            >
-              <ChevronRight size={18} color={theme.textPrimary} />
-            </Pressable>
+              <Pressable
+                onPress={() => shiftWeekBy(-7)}
+                accessibilityRole="button"
+                accessibilityLabel="আগের সপ্তাহ"
+                style={[styles.weekArrowBtn, { backgroundColor: theme.background }]}
+              >
+                <ChevronLeft size={18} color={theme.textPrimary} />
+              </Pressable>
+
+              <Pressable
+                onPress={() => shiftWeekBy(7)}
+                accessibilityRole="button"
+                accessibilityLabel="পরের সপ্তাহ"
+                style={[styles.weekArrowBtn, { backgroundColor: theme.background }]}
+              >
+                <ChevronRight size={18} color={theme.textPrimary} />
+              </Pressable>
+            </View>
           </View>
 
           <View style={styles.sevenDayRow}>
@@ -425,33 +435,41 @@ const styles = StyleSheet.create({
   dateStripCard: {
     borderWidth: 1,
     borderRadius: RADII.md,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.sm + 2,
-    gap: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.md,
+    gap: SPACING.sm + 2,
   },
   dateHeaderBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.sm,
+  },
+  dateHeaderLeft: {
+    flex: 1,
+    gap: 1,
+  },
+  dateHeaderActions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
   weekArrowBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 34,
+    height: 34,
+    borderRadius: RADII.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dateHeaderCenter: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 1,
-  },
-  dateHeaderTitle: { fontSize: 13, lineHeight: 19 },
-  dateHeaderSub: { fontSize: 11, lineHeight: 16 },
+  dateHeaderTitle: { fontSize: 14, lineHeight: 20 },
+  dateHeaderSub: { fontSize: 12, lineHeight: 17 },
   todayResetPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: RADII.full,
+    height: 34,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderRadius: RADII.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   todayResetText: { fontSize: 12, lineHeight: 16 },
   sevenDayRow: {

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CheckCircle2, Clock, MoonStar, Plus, XCircle } from 'lucide-react-native';
+import { CheckCircle2, MoonStar, Plus, XCircle } from 'lucide-react-native';
 import { EmptyState } from '../../src/components/EmptyState';
 import {
   getVisibleFastingRules,
@@ -24,7 +24,7 @@ import {
 } from '../../src/utils/bengali';
 import { getBangladeshHijriDate, HIJRI_MONTHS_BN } from '../../src/utils/hijri';
 
-type FastingTab = 'upcoming' | 'plan' | 'calendar' | 'history';
+type FastingTab = 'upcoming' | 'plan' | 'calendar';
 type UpcomingFilter = 'all' | 'week' | 'month' | 'special' | 'recurring' | 'saved';
 
 export default function FastingScreen() {
@@ -36,9 +36,9 @@ export default function FastingScreen() {
   const updatePreferences = useAppStore((s) => s.updatePreferences);
   const updateFastingPlanStatus = useAppStore((s) => s.updateFastingPlanStatus);
 
-  const initialTab = (params.tab as FastingTab) || 'upcoming';
+  const normalizedInitial = params.tab === 'history' ? 'plan' : (params.tab as FastingTab) || 'upcoming';
   const [activeTab, setActiveTab] = useState<FastingTab>(
-    ['upcoming', 'plan', 'calendar', 'history'].includes(initialTab) ? initialTab : 'upcoming'
+    ['upcoming', 'plan', 'calendar'].includes(normalizedInitial) ? normalizedInitial : 'upcoming'
   );
   const [upcomingFilter, setUpcomingFilter] = useState<UpcomingFilter>('all');
 
@@ -147,7 +147,6 @@ export default function FastingScreen() {
               { key: 'upcoming', label: 'আসন্ন' },
               { key: 'plan', label: `পরিকল্পনা (${toBengaliDigits(activePlans.length)})` },
               { key: 'calendar', label: 'ক্যালেন্ডার' },
-              { key: 'history', label: 'ইতিহাস' },
             ] as const
           ).map((t) => {
             const active = activeTab === t.key;
@@ -273,6 +272,7 @@ export default function FastingScreen() {
                       <Pressable
                         accessibilityRole="button"
                         accessibilityLabel={isSaved ? 'পরিকল্পনায় রয়েছে' : 'রোজার পরিকল্পনায় যোগ করুন'}
+                        hitSlop={10}
                         onPress={() => {
                           if (isSaved) {
                             setActiveTab('plan');
@@ -290,15 +290,16 @@ export default function FastingScreen() {
                         style={({ pressed }) => [
                           styles.planBtn,
                           {
-                            backgroundColor: isSaved ? theme.surfaceSubtle : theme.primary,
-                            opacity: pressed ? 0.8 : 1,
+                            backgroundColor: isSaved ? theme.surfaceSubtle : theme.background,
+                            borderColor: isSaved ? theme.primary : theme.border,
+                            opacity: pressed ? 0.72 : 1,
                           },
                         ]}
                       >
                         {isSaved ? (
-                          <CheckCircle2 size={20} color={theme.primary} />
+                          <CheckCircle2 size={16} color={theme.primary} />
                         ) : (
-                          <Plus size={20} color={theme.primaryForeground} />
+                          <Plus size={16} color={theme.primary} />
                         )}
                       </Pressable>
                     </View>
@@ -310,83 +311,127 @@ export default function FastingScreen() {
         ) : null}
 
         {activeTab === 'plan' ? (
-          activePlans.length === 0 ? (
-            <EmptyState
-              title="কোনো রোজার পরিকল্পনা সংরক্ষিত নেই"
-              description="আসন্ন তালিকা থেকে যেকোনো নফল রোজা নির্বাচন করে আপনার পরিকল্পনায় যোগ করুন। সংরক্ষণ করলেই স্বয়ংক্রিয় ২ দিন ও ১ দিন আগের রিমাইন্ডার প্রস্তুত হবে।"
-              actionLabel="আসন্ন রোজা দেখুন"
-              onAction={() => setActiveTab('upcoming')}
-            />
-          ) : (
-            <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              {activePlans.map((plan, idx) => {
-                const rule = ruleMap.get(plan.fastingRuleId);
-                const daysLeft = diffDaysIso(todayIso, plan.targetDate);
-                const hijri = getBangladeshHijriDate(
-                  plan.targetDate,
-                  snapshot.calendarOverrides,
-                  prefs.country
-                );
-                const activeNotifs = snapshot.notifications.filter(
-                  (n) => n.referenceId === plan.id && n.status === 'scheduled'
-                ).length;
+          <>
+            {activePlans.length === 0 ? (
+              <EmptyState
+                title="কোনো রোজার পরিকল্পনা সংরক্ষিত নেই"
+                description="আসন্ন তালিকা থেকে যেকোনো নফল রোজা নির্বাচন করে পরিকল্পনায় যোগ করুন। সংরক্ষণ করলেই ২ দিন ও ১ দিন আগের রিমাইন্ডার প্রস্তুত হবে।"
+                actionLabel="আসন্ন রোজা দেখুন"
+                onAction={() => setActiveTab('upcoming')}
+              />
+            ) : (
+              <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+                {activePlans.map((plan, idx) => {
+                  const rule = ruleMap.get(plan.fastingRuleId);
+                  const daysLeft = diffDaysIso(todayIso, plan.targetDate);
+                  const hijri = getBangladeshHijriDate(
+                    plan.targetDate,
+                    snapshot.calendarOverrides,
+                    prefs.country
+                  );
+                  const activeNotifs = snapshot.notifications.filter(
+                    (n) => n.referenceId === plan.id && n.status === 'scheduled'
+                  ).length;
 
-                return (
-                  <View
-                    key={plan.id}
-                    style={[
-                      styles.planCard,
-                      {
-                        borderBottomColor: theme.border,
-                        borderBottomWidth: idx < activePlans.length - 1 ? 1 : 0,
-                      },
-                    ]}
-                  >
-                    <Pressable
-                      onPress={() => router.push(`/fasting/plan/${plan.id}`)}
-                      style={styles.planTop}
+                  return (
+                    <View
+                      key={plan.id}
+                      style={[
+                        styles.planCard,
+                        {
+                          borderBottomColor: theme.border,
+                          borderBottomWidth: idx < activePlans.length - 1 ? 1 : 0,
+                        },
+                      ]}
                     >
-                      <View style={styles.fastBody}>
-                        <Text style={[styles.fastTitle, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                      <Pressable
+                        onPress={() => router.push(`/fasting/plan/${plan.id}`)}
+                        style={styles.planTop}
+                      >
+                        <View style={styles.fastBody}>
+                          <Text style={[styles.fastTitle, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                            {rule?.titleBn ?? 'নফল রোজা'}
+                          </Text>
+                          <Text style={[styles.fastMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                            {hijri.formattedBn} • {formatBengaliDate(plan.targetDate)} ({getBengaliWeekday(plan.targetDate)})
+                          </Text>
+                          <Text style={[styles.fastMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+                            {formatCountdownBn(daysLeft)} •{' '}
+                            {activeNotifs > 0
+                              ? `${toBengaliDigits(activeNotifs)}টি রিমাইন্ডার নির্ধারিত`
+                              : 'রিমাইন্ডার অবস্থা দেখতে খুলুন'}
+                          </Text>
+                        </View>
+                      </Pressable>
+
+                      <View style={styles.planActionsRow}>
+                        <Pressable
+                          onPress={() => void updateFastingPlanStatus(plan.id, 'completed')}
+                          style={[styles.statusActionBtn, { borderColor: theme.success }]}
+                        >
+                          <CheckCircle2 size={15} color={theme.success} />
+                          <Text style={[styles.statusActionText, { color: theme.success, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                            রোজা সম্পন্ন
+                          </Text>
+                        </Pressable>
+                        <Pressable
+                          onPress={() => void updateFastingPlanStatus(plan.id, 'skipped')}
+                          style={[styles.statusActionBtn, { borderColor: theme.border }]}
+                        >
+                          <XCircle size={15} color={theme.textSecondary} />
+                          <Text style={[styles.statusActionText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                            বাদ দেওয়া হয়েছে
+                          </Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
+            )}
+
+            {historyPlans.length > 0 ? (
+              <View style={styles.sectionBlock}>
+                <Text style={[styles.sectionHeading, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                  পূর্ববর্তী রেকর্ড ({toBengaliDigits(uniqueCompletedCount)} দিন সম্পন্ন)
+                </Text>
+                <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+                  {historyPlans.map((plan, idx) => {
+                    const rule = ruleMap.get(plan.fastingRuleId);
+                    return (
+                      <Pressable
+                        key={plan.id}
+                        onPress={() => router.push(`/fasting/plan/${plan.id}`)}
+                        style={[
+                          styles.eventRow,
+                          {
+                            borderBottomColor: theme.border,
+                            borderBottomWidth: idx < historyPlans.length - 1 ? 1 : 0,
+                          },
+                        ]}
+                      >
+                        <Text style={[styles.eventTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
                           {rule?.titleBn ?? 'নফল রোজা'}
                         </Text>
-                        <Text style={[styles.fastMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                          {hijri.formattedBn} • {formatBengaliDate(plan.targetDate)} ({getBengaliWeekday(plan.targetDate)})
-                        </Text>
-                        <Text style={[styles.fastMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                          {formatCountdownBn(daysLeft)} •{' '}
-                          {activeNotifs > 0
-                            ? `${toBengaliDigits(activeNotifs)}টি রিমাইন্ডার নির্ধারিত`
-                            : 'রিমাইন্ডার অবস্থা দেখতে খুলুন'}
-                        </Text>
-                      </View>
-                    </Pressable>
-
-                    <View style={styles.planActionsRow}>
-                      <Pressable
-                        onPress={() => void updateFastingPlanStatus(plan.id, 'completed')}
-                        style={[styles.statusActionBtn, { borderColor: theme.success }]}
-                      >
-                        <CheckCircle2 size={15} color={theme.success} />
-                        <Text style={[styles.statusActionText, { color: theme.success, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                          রোজা সম্পন্ন
+                        <Text
+                          style={[
+                            styles.eventSub,
+                            {
+                              color: plan.status === 'completed' ? theme.success : theme.textSecondary,
+                              fontFamily: FONT_FAMILIES.bengaliMedium,
+                            },
+                          ]}
+                        >
+                          {formatBengaliDate(plan.targetDate)} •{' '}
+                          {plan.status === 'completed' ? 'সম্পন্ন হয়েছে' : 'বাদ দেওয়া হয়েছে'}
                         </Text>
                       </Pressable>
-                      <Pressable
-                        onPress={() => void updateFastingPlanStatus(plan.id, 'skipped')}
-                        style={[styles.statusActionBtn, { borderColor: theme.border }]}
-                      >
-                        <XCircle size={15} color={theme.textSecondary} />
-                        <Text style={[styles.statusActionText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                          বাদ দেওয়া হয়েছে
-                        </Text>
-                      </Pressable>
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
-          )
+                    );
+                  })}
+                </View>
+              </View>
+            ) : null}
+          </>
         ) : null}
 
         {activeTab === 'calendar' ? (
@@ -520,64 +565,6 @@ export default function FastingScreen() {
             </Pressable>
           </>
         ) : null}
-
-        {activeTab === 'history' ? (
-          <>
-            <View style={[styles.historyBanner, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <Clock size={18} color={theme.primary} />
-              <View style={styles.historyTextCol}>
-                <Text style={[styles.historyTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                  মোট সম্পন্ন রোজার দিন: {toBengaliDigits(uniqueCompletedCount)} দিন
-                </Text>
-                <Text style={[styles.historySub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-                  একই তারিখে একাধিক সুন্নাহ নিয়ত একত্রিত হলেও ক্যালেন্ডার দিন একবারই গণনা করা হয়।
-                </Text>
-              </View>
-            </View>
-
-            {historyPlans.length === 0 ? (
-              <EmptyState
-                title="রোজার ইতিহাস এখনো খালি"
-                description="কোনো পরিকল্পিত রোজা সম্পন্ন বা বাদ হিসেবে চিহ্নিত করলে ব্যক্তিগত রেকর্ড এখানে দেখাবে।"
-              />
-            ) : (
-              <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                {historyPlans.map((plan, idx) => {
-                  const rule = ruleMap.get(plan.fastingRuleId);
-                  return (
-                    <Pressable
-                      key={plan.id}
-                      onPress={() => router.push(`/fasting/plan/${plan.id}`)}
-                      style={[
-                        styles.eventRow,
-                        {
-                          borderBottomColor: theme.border,
-                          borderBottomWidth: idx < historyPlans.length - 1 ? 1 : 0,
-                        },
-                      ]}
-                    >
-                      <Text style={[styles.eventTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                        {rule?.titleBn ?? 'নফল রোজা'}
-                      </Text>
-                      <Text
-                        style={[
-                          styles.eventSub,
-                          {
-                            color: plan.status === 'completed' ? theme.success : theme.textSecondary,
-                            fontFamily: FONT_FAMILIES.bengaliMedium,
-                          },
-                        ]}
-                      >
-                        {formatBengaliDate(plan.targetDate)} •{' '}
-                        {plan.status === 'completed' ? 'সম্পন্ন হয়েছে' : 'বাদ দেওয়া হয়েছে'}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            )}
-          </>
-        ) : null}
       </ScrollView>
     </View>
   );
@@ -639,8 +626,9 @@ const styles = StyleSheet.create({
   fastTitle: { fontSize: 15, lineHeight: 22 },
   fastMeta: { fontSize: 13, lineHeight: 18 },
   planBtn: {
-    width: 42,
-    height: 42,
+    width: 34,
+    height: 34,
+    borderWidth: 1,
     borderRadius: RADII.full,
     alignItems: 'center',
     justifyContent: 'center',
@@ -697,15 +685,4 @@ const styles = StyleSheet.create({
   eventRow: { padding: SPACING.lg, gap: 3 },
   eventTitle: { fontSize: 15, lineHeight: 24 },
   eventSub: { fontSize: 12, lineHeight: 20 },
-  historyBanner: {
-    borderWidth: 1,
-    borderRadius: RADII.md,
-    padding: SPACING.lg,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-  },
-  historyTextCol: { flex: 1, gap: 2 },
-  historyTitle: { fontSize: 16, lineHeight: 25 },
-  historySub: { fontSize: 12, lineHeight: 20 },
 });

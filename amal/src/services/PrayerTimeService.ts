@@ -75,11 +75,13 @@ export function calculatePrayerTimesForLocation(
 
   // Resolve calendar date in GMT+6 (or configured timezone) so OS timezone never shifts today's prayer schedule
   const { year, month, day } = getDatePartsInTimeZone(now, timezone);
+  const yesterday = new Date(year, month - 1, day - 1, 12, 0, 0, 0);
   const targetDay = new Date(year, month - 1, day, 12, 0, 0, 0);
   const tomorrow = new Date(year, month - 1, day + 1, 12, 0, 0, 0);
 
   const times = new PrayerTimes(coordinates, targetDay, params);
   const sunnah = new SunnahTimes(times);
+  const yesterdaySunnah = new SunnahTimes(new PrayerTimes(coordinates, yesterday, params));
 
   const addMinutes = (date: Date, mins: number) => new Date(date.getTime() + mins * 60000);
   const ishraqStart = addMinutes(times.sunrise, 15);
@@ -118,8 +120,17 @@ export function calculatePrayerTimesForLocation(
   };
 
   if (nowMs < times.fajr.getTime()) {
-    currentPrayerNameBn = 'শেষ রাত (তাহাজ্জুদ)';
-    currentWindowEndTime = times.fajr;
+    if (nowMs < yesterdaySunnah.middleOfTheNight.getTime()) {
+      currentPrayerNameBn = 'ইশা';
+      currentWindowEndTime = yesterdaySunnah.middleOfTheNight;
+    } else if (nowMs < yesterdaySunnah.lastThirdOfTheNight.getTime()) {
+      currentPrayerNameBn = 'ইশার জরুরি সময়';
+      currentWindowEndTime = times.fajr;
+      forbiddenNoticeBn = 'সহীহ মুসলিম ৬১২ অনুযায়ী ইশার উত্তম সময় মধ্যরাতে শেষ হয়েছে; ওজর থাকলে ফজর পর্যন্ত আদায়যোগ্য।';
+    } else {
+      currentPrayerNameBn = 'শেষ রাত (তাহাজ্জুদ)';
+      currentWindowEndTime = times.fajr;
+    }
   } else if (nowMs < times.sunrise.getTime()) {
     currentPrayerNameBn = 'ফজর';
     currentWindowEndTime = times.sunrise;
@@ -150,8 +161,15 @@ export function calculatePrayerTimesForLocation(
   } else if (nowMs < times.isha.getTime()) {
     currentPrayerNameBn = 'মাগরিব';
     currentWindowEndTime = times.isha;
-  } else {
+  } else if (nowMs < sunnah.middleOfTheNight.getTime()) {
     currentPrayerNameBn = 'ইশা';
+    currentWindowEndTime = sunnah.middleOfTheNight;
+  } else if (nowMs < sunnah.lastThirdOfTheNight.getTime()) {
+    currentPrayerNameBn = 'ইশার জরুরি সময় (মধ্যরাত অতিক্রান্ত)';
+    currentWindowEndTime = tomorrowTimes.fajr;
+    forbiddenNoticeBn = 'সহীহ মুসলিম ৬১২ অনুযায়ী ইশার উত্তম সময় মধ্যরাতে শেষ হয়েছে; ওজর থাকলে ফজর পর্যন্ত আদায়যোগ্য।';
+  } else {
+    currentPrayerNameBn = 'শেষ রাত (তাহাজ্জুদ)';
     currentWindowEndTime = tomorrowTimes.fajr;
   }
 
@@ -164,9 +182,13 @@ export function calculatePrayerTimesForLocation(
   const countdownDigitalBn = `${pad2(hrs)} : ${pad2(mins)} : ${pad2(secs)}`;
   windowEndRemainingBn = isForbiddenNow
     ? `${currentPrayerNameBn} শেষ হতে ${formatDurationLabel(endDiffSecs)}`
-    : nowMs >= ishraqStart.getTime() && nowMs < zawalStart.getTime()
-      ? `যাওয়াল শুরুর আগে দুহার সময় ${formatDurationLabel(endDiffSecs)}`
-      : `${currentPrayerNameBn} ওয়াক্তের বৈধ সময় শেষ হতে ${formatDurationLabel(endDiffSecs)}`;
+    : currentPrayerNameBn === 'ইশা'
+      ? `ইশার উত্তম সময় (মধ্যরাত) শেষ হতে ${formatDurationLabel(endDiffSecs)}`
+      : currentPrayerNameBn.startsWith('ইশার জরুরি')
+        ? `ফজর শুরু (সর্বশেষ সীমা) হতে ${formatDurationLabel(endDiffSecs)}`
+        : nowMs >= ishraqStart.getTime() && nowMs < zawalStart.getTime()
+          ? `যাওয়াল শুরুর আগে দুহার সময় ${formatDurationLabel(endDiffSecs)}`
+          : `${currentPrayerNameBn} ওয়াক্তের বৈধ সময় শেষ হতে ${formatDurationLabel(endDiffSecs)}`;
 
   const startDiffMins = Math.max(0, Math.round((nextPrayerEntry.time.getTime() - nowMs) / 60000));
   const sHrs = Math.floor(startDiffMins / 60);
