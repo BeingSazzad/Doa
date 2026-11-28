@@ -175,19 +175,26 @@ export default function HomeScreen() {
         <View style={styles.headerRow}>
           <View style={styles.headerTextCol}>
             <View style={styles.titleDistrictRow}>
-              <Text style={[styles.greeting, { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliBold }]}>
-                আমল
-              </Text>
               <Pressable
                 onPress={() => router.push('/settings/personalization')}
-                style={styles.districtPill}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                  paddingVertical: 2,
+                  backgroundColor: 'transparent',
+                  borderWidth: 0,
+                }}
                 accessibilityRole="button"
                 accessibilityLabel="জেলা পরিবর্তন করুন"
               >
-                <MapPin size={13} color="#FFFFFF" />
+                <MapPin size={15} color="#FFFFFF" />
                 <Text
                   numberOfLines={1}
-                  style={[styles.districtPillText, { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliMedium }]}
+                  style={[
+                    styles.districtPillText,
+                    { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliBold, fontSize: 16 },
+                  ]}
                 >
                   {getCityDisplayBn(prefs.city)}
                 </Text>
@@ -435,7 +442,7 @@ export default function HomeScreen() {
               <ChevronRight size={16} color={theme.textMuted} />
             </Pressable>
           ) : (
-            <View style={[styles.plainList, { borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+            <View style={[styles.plainList, { borderColor: theme.border }]}>
               {favoriteDuas.slice(0, 3).map(({ dua }, idx) => (
                 <DuaListItem
                   key={dua.id}
@@ -461,7 +468,7 @@ export default function HomeScreen() {
               <ChevronRight size={15} color={theme.primary} />
             </Pressable>
           </View>
-          <View style={[styles.plainList, { borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+          <View style={[styles.plainList, { borderColor: theme.border }]}>
             {recommendedDuas.map((dua, idx) => (
               <DuaListItem
                 key={dua.id}
@@ -487,7 +494,7 @@ export default function HomeScreen() {
                 <ChevronRight size={15} color={theme.primary} />
               </Pressable>
             </View>
-            <View style={[styles.plainList, { borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+            <View style={[styles.plainList, { borderColor: theme.border }]}>
               {contextualHighlight.deeds.map((deed, idx) => (
                 <DuaListItem
                   key={deed.id}
@@ -694,9 +701,9 @@ const styles = StyleSheet.create({
   },
   compactEmptyText: { fontSize: 13, lineHeight: 20, flex: 1 },
   plainList: {
-    marginHorizontal: -SPACING.lg,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
+    borderWidth: 1,
+    borderRadius: RADII.lg,
+    overflow: 'hidden',
   },
   fastRowCard: {
     borderWidth: 1,

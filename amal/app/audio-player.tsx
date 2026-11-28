@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Download, Pause, Play, Repeat, RotateCcw, Trash2 } from 'lucide-react-native';
 import { ArabicVerseBlock } from '../src/components/ArabicVerseBlock';
@@ -268,12 +268,8 @@ export default function FullAudioPlayerScreen() {
                 ]}
               >
                 <Download size={16} color={theme.primary} />
-                <Text style={[styles.dlBtnText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                  {downloadBusy
-                    ? 'ডাউনলোড হচ্ছে...'
-                    : Platform.OS === 'web'
-                      ? 'নেটিভ অ্যাপে অফলাইন ডাউনলোড'
-                      : 'অফলাইনে শোনার জন্য ডাউনলোড করুন'}
+                <Text numberOfLines={1} style={[styles.dlBtnText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                  {downloadBusy ? 'ডাউনলোড হচ্ছে...' : 'অফলাইনে ডাউনলোড'}
                 </Text>
               </Pressable>
             )}

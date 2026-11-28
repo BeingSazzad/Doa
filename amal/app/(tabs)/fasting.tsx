@@ -469,8 +469,8 @@ export default function FastingScreen() {
                 onPress={() => void handleApplySampleConfirmation()}
                 style={[styles.confirmBtn, { borderColor: theme.primary }]}
               >
-                <Text style={[styles.confirmBtnText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                  চলতি মাসের তারিখ নিশ্চিত করুন (ক্যালেন্ডার আপডেট)
+                <Text numberOfLines={1} style={[styles.confirmBtnText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                  তারিখ নিশ্চিত করুন
                 </Text>
               </Pressable>
             </View>
@@ -630,9 +630,9 @@ const styles = StyleSheet.create({
   },
   filterText: { fontSize: 13, lineHeight: 18 },
   listPanel: {
-    marginHorizontal: -SPACING.lg,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
+    borderWidth: 1,
+    borderRadius: RADII.md,
+    overflow: 'hidden',
   },
   fastRow: {
     paddingHorizontal: SPACING.lg,

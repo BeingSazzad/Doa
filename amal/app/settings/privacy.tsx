@@ -79,8 +79,8 @@ export default function DataPrivacyScreen() {
           style={[styles.btn, { backgroundColor: theme.primary }]}
         >
           <Download size={18} color={theme.primaryForeground} />
-          <Text style={[styles.btnText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-            ব্যক্তিগত ডেটা এক্সপোর্ট করুন (JSON)
+          <Text numberOfLines={1} style={[styles.btnText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+            ডেটা এক্সপোর্ট (JSON)
           </Text>
         </Pressable>
 
@@ -89,8 +89,8 @@ export default function DataPrivacyScreen() {
           style={[styles.btnOutline, { borderColor: theme.error }]}
         >
           <Trash2 size={18} color={theme.error} />
-          <Text style={[styles.btnText, { color: theme.error, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-            সকল ব্যক্তিগত ডেটা মুছে ফেলুন
+          <Text numberOfLines={1} style={[styles.btnText, { color: theme.error, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+            সব ডেটা মুছে ফেলুন
           </Text>
         </Pressable>
       </ScrollView>

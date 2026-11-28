@@ -59,6 +59,7 @@ export function NoticeBanner({
         {actionLabel && onAction ? (
           <Pressable onPress={onAction} style={styles.actionBtn}>
             <Text
+              numberOfLines={1}
               style={[
                 styles.actionText,
                 { color, fontFamily: FONT_FAMILIES.bengaliSemiBold },

@@ -79,8 +79,8 @@ export default function IslamicEventDetailsScreen() {
             onPress={() => router.push(`/fasting/${event.recommendedFastingRuleId}`)}
             style={[styles.linkBtn, { backgroundColor: theme.primary }]}
           >
-            <Text style={[styles.linkBtnText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-              প্রমাণিত রোজার নিয়ম ও দলীল দেখুন
+            <Text numberOfLines={1} style={[styles.linkBtnText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+              রোজার নিয়ম দেখুন
             </Text>
           </Pressable>
         ) : null}

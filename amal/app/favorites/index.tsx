@@ -243,7 +243,7 @@ export default function FavoritesScreen() {
             onAction={() => router.push('/(tabs)/duas')}
           />
         ) : (
-          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             {items.map(({ fav, dua }, idx) => {
               const asset = getAudioAssetForDua(snapshot, dua);
               const dl = snapshot.audioDownloads.find((d) => d.audioId === asset?.id);
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   searchInput: { flex: 1, fontSize: 14 },
-  listPanel: { marginHorizontal: -SPACING.lg, borderTopWidth: 1, borderBottomWidth: 1 },
+  listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
   itemRow: { padding: SPACING.md, gap: 8 },
   itemBody: { gap: 2 },
   itemTitle: { fontSize: 15, lineHeight: 24 },

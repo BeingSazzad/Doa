@@ -3,8 +3,8 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Swit
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { NoticeBanner } from '../../src/components/NoticeBanner';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
+import { Time12hInput } from '../../src/components/Time12hInput';
 import { getVisibleDuas } from '../../src/repositories/AmalRepository';
-import { formatHhmm12Bn } from '../../src/services/PrayerTimeService';
 import { useAppStore } from '../../src/stores/useAppStore';
 import type { AmalTimeOfDay } from '../../src/types/domain';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
@@ -70,7 +70,7 @@ export default function AddOrEditAmalScreen() {
       return;
     }
     if (enableReminder && !parsedReminder) {
-      setErrorMsg('সঠিক রিমাইন্ডার সময় লিখুন (যেমন: 06:30 বা 21:30)।');
+      setErrorMsg('সঠিক ১২-ঘণ্টার রিমাইন্ডার সময় দিন (যেমন: সকাল ৬:৩০ বা রাত ৯:৩০)।');
       return;
     }
     setErrorMsg(null);
@@ -225,26 +225,7 @@ export default function AddOrEditAmalScreen() {
             />
           </View>
           {enableReminder ? (
-            <View style={{ gap: 6 }}>
-              <TextInput
-                value={reminderTime}
-                onChangeText={setReminderTime}
-                placeholder="06:30"
-                style={[
-                  styles.input,
-                  {
-                    borderColor: theme.border,
-                    color: theme.textPrimary,
-                    fontFamily: FONT_FAMILIES.latinMedium,
-                  },
-                ]}
-              />
-              {parsedReminder ? (
-                <Text style={[styles.note, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                  নির্বাচিত সময়: {formatHhmm12Bn(parsedReminder)}
-                </Text>
-              ) : null}
-            </View>
+            <Time12hInput value={reminderTime} onChange={setReminderTime} label="রিমাইন্ডার সময় (১২ ঘণ্টা)" />
           ) : null}
         </View>
       </ScrollView>

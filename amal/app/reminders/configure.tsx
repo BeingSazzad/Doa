@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { NoticeBanner } from '../../src/components/NoticeBanner';
 import { getVisibleDuas } from '../../src/repositories/AmalRepository';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { formatHhmm12Bn } from '../../src/services/PrayerTimeService';
+import { Time12hInput } from '../../src/components/Time12hInput';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
@@ -58,7 +58,7 @@ export default function ConfigureReminderScreen() {
       return;
     }
     if (!parsedTime) {
-      setErrorMsg('সঠিক সময় লিখুন (যেমন: 06:30 বা 21:30)।');
+      setErrorMsg('সঠিক ১২-ঘণ্টার সময় দিন (যেমন: সকাল ৬:৩০ বা রাত ৯:৩০)।');
       return;
     }
     setErrorMsg(null);
@@ -106,29 +106,7 @@ export default function ConfigureReminderScreen() {
           })}
         </View>
 
-        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.label, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-            দৈনিক সময় (ঘণ্টা:মিনিট, যেমন 06:30 বা 21:30)
-          </Text>
-          <TextInput
-            value={timeHhmm}
-            onChangeText={setTimeHhmm}
-            placeholder="06:30"
-            style={[
-              styles.input,
-              {
-                borderColor: theme.border,
-                color: theme.textPrimary,
-                fontFamily: FONT_FAMILIES.latinMedium,
-              },
-            ]}
-          />
-          {parsedTime ? (
-            <Text style={[styles.previewText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-              নির্বাচিত সময়: {formatHhmm12Bn(parsedTime)}
-            </Text>
-          ) : null}
-        </View>
+        <Time12hInput value={timeHhmm} onChange={setTimeHhmm} />
       </ScrollView>
 
       <View style={[styles.footer, { borderTopColor: theme.border, backgroundColor: theme.background }]}>

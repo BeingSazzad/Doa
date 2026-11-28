@@ -78,12 +78,13 @@ export default function OnboardingNotificationsScreen() {
           accessibilityRole="button"
         >
           <Text
+            numberOfLines={1}
             style={[
               styles.primaryBtnText,
               { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliSemiBold },
             ]}
           >
-            অনুমতি দিন ও এগিয়ে যান
+            অনুমতি দিন
           </Text>
         </Pressable>
         <Pressable
@@ -92,12 +93,13 @@ export default function OnboardingNotificationsScreen() {
           accessibilityRole="button"
         >
           <Text
+            numberOfLines={1}
             style={[
               styles.secondaryBtnText,
               { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium },
             ]}
           >
-            আপাতত এড়িয়ে যান
+            এড়িয়ে যান
           </Text>
         </Pressable>
       </View>

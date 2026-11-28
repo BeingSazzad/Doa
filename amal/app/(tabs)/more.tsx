@@ -18,7 +18,7 @@ import {
 } from 'lucide-react-native';
 import { getCityDisplayBn } from '../../src/content/locations';
 import { useAppStore } from '../../src/stores/useAppStore';
-import { FONT_FAMILIES, MIN_TOUCH_TARGET, SPACING } from '../../src/theme/tokens';
+import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 
 interface MenuItem {
@@ -122,7 +122,7 @@ export default function MoreScreen() {
       <View
         style={[
           styles.listPanel,
-          { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border },
+          { backgroundColor: theme.surface, borderColor: theme.border },
         ]}
       >
         {list.map((item, idx) => (
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, lineHeight: 28 },
   group: { gap: SPACING.xs + 2 },
   groupTitle: { fontSize: 13, lineHeight: 19, paddingHorizontal: SPACING.lg },
-  listPanel: { borderTopWidth: 1, borderBottomWidth: 1 },
+  listPanel: { marginHorizontal: SPACING.lg, borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
   row: {
     minHeight: MIN_TOUCH_TARGET + 8,
     paddingHorizontal: SPACING.lg,

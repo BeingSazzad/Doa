@@ -164,6 +164,7 @@ export default function PrayerTimesScreen() {
                   ]}
                 >
                   <Text
+                    numberOfLines={1}
                     style={[
                       styles.chipText,
                       {

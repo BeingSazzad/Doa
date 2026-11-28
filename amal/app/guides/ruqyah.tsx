@@ -48,7 +48,7 @@ export default function RuqyahGuideScreen() {
           আত্ম-রুকইয়াহ ও সুরক্ষার দোয়া
         </Text>
 
-        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           {ruqyahDuas.map((dua, idx) => (
             <DuaListItem
               key={dua.id}
@@ -70,5 +70,5 @@ const styles = StyleSheet.create({
   heading: { fontSize: 15, lineHeight: 22 },
   body: { fontSize: 14, lineHeight: 22 },
   sectionTitle: { fontSize: 16, lineHeight: 23, marginTop: 4 },
-  listPanel: { marginHorizontal: -SPACING.lg, borderTopWidth: 1, borderBottomWidth: 1 },
+  listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
 });

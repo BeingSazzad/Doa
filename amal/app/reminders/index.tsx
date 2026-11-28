@@ -58,7 +58,7 @@ export default function RemindersHubScreen() {
           <EmptyState
             title="কোনো রিমাইন্ডার এখনো নির্ধারিত নেই"
             description="রোজা পরিকল্পনায় যোগ করলে অথবা দৈনিক আমলে সময় নির্ধারণ করলে রিমাইন্ডার তালিকা এখানে দেখাবে।"
-            actionLabel="দৈনিক আমল রিমাইন্ডার সেট করুন"
+            actionLabel="রিমাইন্ডার সেট করুন"
             onAction={() => router.push('/reminders/configure')}
           />
         ) : (
@@ -82,11 +82,10 @@ export default function RemindersHubScreen() {
                       ? `রোজার রিমাইন্ডার (${formatBengaliDate(n.targetDate)})`
                       : n.kind === 'prayer'
                         ? `নামাজের ওয়াক্ত রিমাইন্ডার — ${n.referenceId.replace('prayer-', '')} (${formatTimeBn(new Date(n.triggerAt), snapshot.userPreferences.timezone)})`
-                        : `দৈনিক আমল রিমাইন্ডার (${
-                            /^\d{2}:\d{2}$/.test(n.triggerAt)
-                              ? formatHhmm12Bn(n.triggerAt)
-                              : n.triggerAt
-                          })`}
+                        : `দৈনিক আমল রিমাইন্ডার (${/^\d{2}:\d{2}$/.test(n.triggerAt)
+                          ? formatHhmm12Bn(n.triggerAt)
+                          : n.triggerAt
+                        })`}
                   </Text>
                   <Text style={[styles.rowSub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
                     {n.offsetDays > 0 ? `${toBengaliDigits(n.offsetDays)} দিন পূর্বে • ` : ''}

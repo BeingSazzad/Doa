@@ -51,7 +51,7 @@ export function EditorialBanner({
         ) : null}
         {actionLabel ? (
           <View style={styles.ctaPill}>
-            <Text style={[styles.ctaText, { fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+            <Text numberOfLines={1} style={[styles.ctaText, { fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
               {actionLabel}
             </Text>
             <ArrowRight size={14} color="#FFFFFF" />

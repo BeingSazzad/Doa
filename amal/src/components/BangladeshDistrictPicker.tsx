@@ -146,12 +146,13 @@ export function BangladeshDistrictPicker({
               <LocateFixed size={18} color={theme.primary} />
             )}
             <Text
+              numberOfLines={1}
               style={[
                 styles.detectBtnText,
                 { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold },
               ]}
             >
-              {detecting ? 'অবস্থান খোঁজা হচ্ছে…' : 'বর্তমান অবস্থান থেকে জেলা নির্ণয় করুন'}
+              {detecting ? 'অবস্থান খোঁজা হচ্ছে…' : 'বর্তমান জেলা নির্ণয়'}
             </Text>
           </Pressable>
           {statusMessage ? (

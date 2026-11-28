@@ -144,7 +144,7 @@ export default function VirtuousDeedsScreen() {
             onAction={() => setSelectedTag('all')}
           />
         ) : (
-          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             {items.map((item, idx) => (
               <DuaListItem
                 key={item.id}
@@ -195,7 +195,9 @@ const styles = StyleSheet.create({
   },
   countText: { fontSize: 13, lineHeight: 19, paddingHorizontal: SPACING.lg },
   listPanel: {
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
+    marginHorizontal: SPACING.lg,
+    borderWidth: 1,
+    borderRadius: RADII.md,
+    overflow: 'hidden',
   },
 });

@@ -43,6 +43,7 @@ export function EmptyState({ title, description, actionLabel, onAction }: EmptyS
           accessibilityRole="button"
         >
           <Text
+            numberOfLines={1}
             style={[
               styles.btnText,
               { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliSemiBold },

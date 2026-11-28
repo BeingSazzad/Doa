@@ -136,7 +136,7 @@ export default function DuaSearchScreen() {
             }}
           />
         ) : (
-          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             {results.map(({ dua, matchKind }, idx) => (
               <DuaListItem
                 key={dua.id}
@@ -175,5 +175,5 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 13, lineHeight: 18 },
   scroll: { paddingTop: SPACING.md, gap: SPACING.md, paddingBottom: 32 },
   countText: { fontSize: 13, lineHeight: 18, paddingHorizontal: SPACING.lg },
-  listPanel: { borderTopWidth: 1, borderBottomWidth: 1 },
+  listPanel: { marginHorizontal: SPACING.lg, borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
 });

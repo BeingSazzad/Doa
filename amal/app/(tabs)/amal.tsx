@@ -199,7 +199,7 @@ export default function MyAmalScreen() {
             onAction={() => router.push('/amal/edit')}
           />
         ) : (
-          <View style={[styles.openList, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+          <View style={[styles.openList, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             {stats.routines.map((routine, idx) => {
               const comp = stats.todayCompletions.get(routine.id);
               const currentCount = comp?.currentCount ?? 0;
@@ -377,9 +377,9 @@ const styles = StyleSheet.create({
   progressCount: { fontSize: 13, lineHeight: 18 },
   sectionTitle: { fontSize: 16, lineHeight: 23 },
   openList: {
-    marginHorizontal: -SPACING.lg,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
+    borderWidth: 1,
+    borderRadius: RADII.md,
+    overflow: 'hidden',
   },
   listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
   routineRow: {

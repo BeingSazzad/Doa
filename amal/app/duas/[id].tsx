@@ -195,6 +195,7 @@ export default function DuaDetailsScreen() {
               ]}
             >
               <Text
+                numberOfLines={1}
                 style={[
                   styles.tabText,
                   {
@@ -241,7 +242,7 @@ export default function DuaDetailsScreen() {
                     ) : (
                       <Play size={17} color={theme.primaryForeground} />
                     )}
-                    <Text style={[styles.audioBtnText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                    <Text numberOfLines={1} style={[styles.audioBtnText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                       {isThisPlaying ? 'তেলাওয়াত থামান' : 'তেলাওয়াত শুনুন'}
                     </Text>
                   </PressableScale>
@@ -362,7 +363,7 @@ export default function DuaDetailsScreen() {
                 <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
                   সংশ্লিষ্ট দোয়া ও আমল
                 </Text>
-                <View style={[styles.relatedPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+                <View style={[styles.relatedPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
                   {relatedDuas.map((rDua, idx) => (
                     <DuaListItem
                       key={rDua.id}
@@ -487,8 +488,8 @@ export default function DuaDetailsScreen() {
               style={[styles.reportBtn, { borderColor: theme.border, backgroundColor: theme.surface }]}
             >
               <Flag size={15} color={theme.error} />
-              <Text style={[styles.reportBtnText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                দলীল বা অনুবাদে ভুল পেলে রিপোর্ট করুন
+              <Text numberOfLines={1} style={[styles.reportBtnText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+                ভুল তথ্য রিপোর্ট
               </Text>
             </Pressable>
           </FadeSlideIn>
@@ -637,7 +638,7 @@ const styles = StyleSheet.create({
   },
   reportBtnText: { fontSize: 13, lineHeight: 19 },
   relatedWrap: { gap: 8, marginTop: 4 },
-  relatedPanel: { marginHorizontal: -SPACING.lg, borderTopWidth: 1, borderBottomWidth: 1 },
+  relatedPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(24, 37, 31, 0.36)',

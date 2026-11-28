@@ -180,7 +180,7 @@ export default function DuaCategoriesScreen() {
             </View>
 
             {/* Open Hairline-Divided 10 Primary Categories */}
-            <View style={[styles.openList, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+            <View style={[styles.openList, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               {categories.map((cat, idx) => (
                 <Pressable
                   key={cat.id}
@@ -239,7 +239,7 @@ export default function DuaCategoriesScreen() {
                 onPress={() => router.push('/amal/virtuous')}
               />
             </View>
-            <View style={[styles.openList, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+            <View style={[styles.openList, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               {LIFESTYLE_PROFILES.map((prof, idx) => (
                 <Pressable
                   key={prof.id}
@@ -335,8 +335,10 @@ const styles = StyleSheet.create({
   section: { gap: SPACING.md },
   bannerWrap: { paddingHorizontal: SPACING.lg, marginTop: SPACING.xs },
   openList: {
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
+    marginHorizontal: SPACING.lg,
+    borderWidth: 1,
+    borderRadius: RADII.md,
+    overflow: 'hidden',
   },
   catRow: {
     minHeight: 60,

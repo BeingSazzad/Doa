@@ -146,15 +146,14 @@ export default function FastingDetailsScreen() {
         ) : null}
 
         {/* Rules & Eligibility as Open Hairline-Divided Sections */}
-        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <RuleField label="ধরন ও মর্যাদা" value={rule.classificationBn} />
           <RuleField
             label="সুপারিশকৃত রোজার সংখ্যা"
             value={
               rule.recommendedDayCount
-                ? `${toBengaliDigits(rule.recommendedDayCount)} দিন (${
-                    rule.consecutiveRequirement ? 'ধারাবাহিকতা জরুরি' : 'ধারাবাহিকতা বাধ্যতামূলক নয়'
-                  })`
+                ? `${toBengaliDigits(rule.recommendedDayCount)} দিন (${rule.consecutiveRequirement ? 'ধারাবাহিকতা জরুরি' : 'ধারাবাহিকতা বাধ্যতামূলক নয়'
+                })`
                 : 'নির্দিষ্ট সংখ্যা সীমাবদ্ধ নয় (সামর্থ্য অনুযায়ী)'
             }
           />
@@ -171,7 +170,7 @@ export default function FastingDetailsScreen() {
             <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
               সংশ্লিষ্ট সহীহ দোয়া
             </Text>
-            <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+            <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               {relatedDuas.map((dua, idx) => (
                 <DuaListItem
                   key={dua.id}
@@ -203,8 +202,8 @@ export default function FastingDetailsScreen() {
           accessibilityRole="button"
         >
           <CalendarPlus size={18} color={theme.primaryForeground} />
-          <Text style={[styles.ctaText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-            আমার পরিকল্পনায় যোগ করুন
+          <Text numberOfLines={1} style={[styles.ctaText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+            পরিকল্পনায় যোগ করুন
           </Text>
         </Pressable>
       </View>
@@ -272,7 +271,7 @@ const styles = StyleSheet.create({
   fieldValue: { fontSize: 14, lineHeight: 22 },
   section: { gap: SPACING.sm, marginTop: 2 },
   sectionTitle: { fontSize: 16, lineHeight: 23 },
-  listPanel: { marginHorizontal: -SPACING.lg, borderTopWidth: 1, borderBottomWidth: 1 },
+  listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
   footer: { padding: SPACING.lg, borderTopWidth: 1 },
   ctaBtn: {
     minHeight: MIN_TOUCH_TARGET + 2,

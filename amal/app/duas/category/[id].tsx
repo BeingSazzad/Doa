@@ -6,7 +6,7 @@ import { EmptyState } from '../../../src/components/EmptyState';
 import { ScreenHeader } from '../../../src/components/ScreenHeader';
 import { searchDuas } from '../../../src/repositories/AmalRepository';
 import { useAppStore } from '../../../src/stores/useAppStore';
-import { SPACING } from '../../../src/theme/tokens';
+import { RADII, SPACING } from '../../../src/theme/tokens';
 import { useTheme } from '../../../src/theme/useTheme';
 import { toBengaliDigits } from '../../../src/utils/bengali';
 
@@ -36,7 +36,7 @@ export default function CategoryDuasScreen() {
             onAction={() => router.push('/duas/search')}
           />
         ) : (
-          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
+          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             {duas.map((dua, idx) => (
               <DuaListItem
                 key={dua.id}
@@ -55,5 +55,5 @@ export default function CategoryDuasScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { paddingTop: SPACING.md, paddingBottom: 32 },
-  listPanel: { borderTopWidth: 1, borderBottomWidth: 1 },
+  listPanel: { marginHorizontal: SPACING.lg, borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
 });
