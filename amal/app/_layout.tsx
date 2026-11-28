@@ -3,7 +3,11 @@ import React, { Component, useCallback, useEffect, useRef, useState } from 'reac
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  initialWindowMetrics,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import {
   AnekBangla_400Regular,
@@ -59,6 +63,40 @@ class AppErrorBoundary extends Component<
     }
     return this.props.children;
   }
+}
+
+function SafeRootShell({
+  inTabs,
+  inAudioModal,
+  backgroundColor,
+  children,
+}: {
+  inTabs: boolean;
+  inAudioModal: boolean;
+  backgroundColor: string;
+  children: React.ReactNode;
+}) {
+  const insets = useSafeAreaInsets();
+  const topSpace = inAudioModal ? 0 : insets.top > 0 ? insets.top + 6 : 6;
+  const bottomSpace =
+    inTabs || inAudioModal ? 0 : insets.bottom > 0 ? insets.bottom + 6 : 8;
+
+  return (
+    <View
+      style={[
+        styles.safeRoot,
+        {
+          backgroundColor,
+          paddingTop: topSpace,
+          paddingBottom: bottomSpace,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        },
+      ]}
+    >
+      {children}
+    </View>
+  );
 }
 
 export default function RootLayout() {
@@ -128,12 +166,13 @@ export default function RootLayout() {
   const inOnboarding = firstSeg === 'onboarding' || !firstSeg || firstSeg === 'index';
 
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <AppErrorBoundary>
         <MobileViewportFrame>
-          <SafeAreaView
-            edges={inTabs ? ['top', 'left', 'right'] : ['top', 'right', 'bottom', 'left']}
-            style={[styles.safeRoot, { backgroundColor: theme.background }]}
+          <SafeRootShell
+            inTabs={inTabs}
+            inAudioModal={inAudioModal}
+            backgroundColor={theme.background}
           >
             <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
             {bootError ? (
@@ -199,7 +238,7 @@ export default function RootLayout() {
                 {!inTabs && !inAudioModal && !inOnboarding ? <AudioMiniPlayer /> : null}
               </View>
             )}
-          </SafeAreaView>
+          </SafeRootShell>
         </MobileViewportFrame>
       </AppErrorBoundary>
     </SafeAreaProvider>

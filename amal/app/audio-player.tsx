@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Download, Pause, Play, Repeat, RotateCcw, Trash2 } from 'lucide-react-native';
 import { ArabicVerseBlock } from '../src/components/ArabicVerseBlock';
 import { EmptyState } from '../src/components/EmptyState';
@@ -24,6 +25,13 @@ const REPEAT_TARGETS: { value: number; label: string }[] = [
 export default function FullAudioPlayerScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const modalSafeStyle = {
+    paddingTop: insets.top > 0 ? insets.top + 6 : 6,
+    paddingBottom: insets.bottom > 0 ? insets.bottom + 6 : 10,
+    paddingLeft: insets.left,
+    paddingRight: insets.right,
+  };
   const snapshot = useAppStore((s) => s.snapshot);
   const contentMode = useAppStore((s) => s.contentMode);
   const downloadAudioAsset = useAppStore((s) => s.downloadAudioAsset);
@@ -52,7 +60,7 @@ export default function FullAudioPlayerScreen() {
 
   if (!snapshot || !currentDuaId) {
     return (
-      <View style={[styles.root, { backgroundColor: theme.background }]}>
+      <View style={[styles.root, modalSafeStyle, { backgroundColor: theme.background }]}>
         <ScreenHeader title="অডিও প্লেয়ার" />
         <View style={styles.padded}>
           <EmptyState
@@ -86,7 +94,7 @@ export default function FullAudioPlayerScreen() {
   const progressPct = durationMs > 0 ? Math.min(100, Math.round((positionMs / durationMs) * 100)) : 0;
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.background }]}>
+    <View style={[styles.root, modalSafeStyle, { backgroundColor: theme.background }]}>
       <ScreenHeader title="অডিও প্লেয়ার" subtitle={asset?.reciterNameBn} />
 
       <ScrollView contentContainerStyle={styles.scroll}>

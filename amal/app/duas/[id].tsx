@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   BellPlus,
   Bookmark,
@@ -45,6 +46,7 @@ export default function DuaDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const snapshot = useAppStore((s) => s.snapshot);
   const contentMode = useAppStore((s) => s.contentMode);
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
@@ -458,7 +460,13 @@ export default function DuaDetailsScreen() {
         animationType="fade"
         onRequestClose={() => setMenuOpen(false)}
       >
-        <Pressable style={styles.modalBackdrop} onPress={() => setMenuOpen(false)}>
+        <Pressable
+          style={[
+            styles.modalBackdrop,
+            { paddingBottom: Math.max(insets.bottom + SPACING.md, SPACING.lg) },
+          ]}
+          onPress={() => setMenuOpen(false)}
+        >
           <View style={[styles.sheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <Pressable
               onPress={() => {

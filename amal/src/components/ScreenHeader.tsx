@@ -84,9 +84,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
+    paddingTop: SPACING.sm + 3,
+    paddingBottom: SPACING.sm + 2,
     borderBottomWidth: 1,
-    minHeight: 56,
+    minHeight: 58,
   },
   leftRow: {
     flexDirection: 'row',

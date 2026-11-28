@@ -38,7 +38,7 @@ export default function TabsLayout() {
             {
               backgroundColor: theme.surface,
               borderTopColor: theme.border,
-              paddingBottom: Math.max(insets.bottom, 6),
+              paddingBottom: insets.bottom > 0 ? insets.bottom + 8 : 10,
             },
           ]}
         >

@@ -552,13 +552,13 @@ function QuickTile({
 
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden' },
-  outerScroll: { paddingBottom: SPACING.xxxl },
+  outerScroll: { paddingBottom: SPACING.xxxl + 12 },
   heroBand: {
     position: 'relative',
     overflow: 'hidden',
     paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.md,
-    paddingBottom: SPACING.lg,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.lg + 2,
     gap: SPACING.md,
   },
   heroBgImage: {
