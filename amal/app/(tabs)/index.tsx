@@ -15,8 +15,8 @@ import {
   Bell,
   BookOpen,
   ChevronRight,
-  Clock,
   Compass,
+  HeartHandshake,
   MapPin,
   Search,
   Sparkles,
@@ -181,38 +181,30 @@ export default function HomeScreen() {
         <View pointerEvents="none" style={styles.heroScrim} />
         <View style={styles.headerRow}>
           <View style={styles.headerTextCol}>
-            <View style={styles.titleDistrictRow}>
-              <Pressable
-                onPress={() => router.push('/settings/personalization')}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 6,
-                  paddingVertical: 2,
-                  backgroundColor: 'transparent',
-                  borderWidth: 0,
-                }}
-                accessibilityRole="button"
-                accessibilityLabel="জেলা পরিবর্তন করুন"
-              >
-                <MapPin size={15} color="#FFFFFF" />
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    styles.districtPillText,
-                    { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliBold, fontSize: 16 },
-                  ]}
-                >
-                  {getCityDisplayBn(prefs.city)}
-                </Text>
-              </Pressable>
-            </View>
-            <Text style={[styles.dateLine, { color: '#FFFFFF', opacity: 0.94, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+            <Text style={[styles.greetingLine, { color: '#FFFFFF', opacity: 0.96, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
               আসসালামু আলাইকুম
             </Text>
-            <Text style={[styles.dateSubLine, { color: '#FFFFFF', opacity: 0.85, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+            <Text style={[styles.dateLine, { color: '#FFFFFF', opacity: 0.88, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
               {bdHijri.formattedBn} • {formatBengaliDate(todayIso)}
             </Text>
+            <Pressable
+              onPress={() => router.push('/settings/personalization')}
+              hitSlop={8}
+              style={styles.locationRow}
+              accessibilityRole="button"
+              accessibilityLabel="জেলা পরিবর্তন করুন"
+            >
+              <MapPin size={12} color="rgba(255, 255, 255, 0.82)" />
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.locationText,
+                  { color: '#FFFFFF', opacity: 0.82, fontFamily: FONT_FAMILIES.bengaliRegular },
+                ]}
+              >
+                {getCityDisplayBn(prefs.city)}
+              </Text>
+            </Pressable>
           </View>
           <Pressable
             accessibilityRole="button"
@@ -342,12 +334,12 @@ export default function HomeScreen() {
           </Text>
         </Pressable>
 
-        {/* Maximum 4 Useful Shortcuts (No tab duplication) */}
+        {/* Maximum 4 Useful Shortcuts (No tab or hero duplication) */}
         <View style={styles.quickGrid}>
           <QuickTile
-            icon={<Clock size={19} color={theme.primary} />}
-            label="নামাজ"
-            onPress={() => router.push('/tools/prayer-times')}
+            icon={<HeartHandshake size={19} color={theme.primary} />}
+            label="নামাজ আমল"
+            onPress={() => router.push('/guides/salah-guide')}
           />
           <QuickTile
             icon={<Compass size={19} color={theme.primary} />}
@@ -593,28 +585,16 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   headerTextCol: { flex: 1, gap: 4 },
-  titleDistrictRow: {
+  greetingLine: { fontSize: 16, lineHeight: 22 },
+  dateLine: { fontSize: 13, lineHeight: 18 },
+  locationRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: SPACING.sm,
+    alignSelf: 'flex-start',
+    gap: 5,
+    paddingVertical: 2,
   },
-  greeting: { fontSize: 22, lineHeight: 29 },
-  districtPill: {
-    minHeight: 28,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-    borderRadius: RADII.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.16)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  districtPillText: { fontSize: 13, lineHeight: 18 },
-  dateLine: { fontSize: 13, lineHeight: 19 },
-  dateSubLine: { fontSize: 12, lineHeight: 17 },
+  locationText: { fontSize: 12, lineHeight: 17 },
   iconBtn: {
     width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,

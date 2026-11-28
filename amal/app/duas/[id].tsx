@@ -1,13 +1,9 @@
 import React, { useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
 import {
   BellPlus,
   Bookmark,
-  Check,
-  Copy,
   Flag,
   MoreVertical,
   Pause,
@@ -54,7 +50,6 @@ export default function DuaDetailsScreen() {
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
   const { currentDuaId, isPlaying, playDua } = useAudioStore();
 
-  const [copiedNotice, setCopiedNotice] = useState(false);
   const [tabState, setTabState] = useState<{ duaId?: string; tab: DetailTab }>({
     duaId: id,
     tab: 'main',
@@ -105,22 +100,6 @@ export default function DuaDetailsScreen() {
   const hasVirtuesOrGuide = Boolean(
     hasEstablishedSchedule || dua.virtuesBn || dua.howToBn || dua.conditionsBn || dua.contextBn
   );
-
-  const handleCopy = async () => {
-    const parts = [
-      dua.titleBn,
-      isRecitation ? dua.arabicText : '',
-      isRecitation && dua.pronunciationBn ? `উচ্চারণ: ${dua.pronunciationBn}` : '',
-      `ব্যাখ্যা/অর্থ: ${dua.meaningBn}`,
-      dua.howToBn ? `কীভাবে করবেন:\n${dua.howToBn}` : '',
-    ].filter(Boolean);
-    await Clipboard.setStringAsync(parts.join('\n\n'));
-    if (Platform.OS !== 'web') {
-      void Haptics.selectionAsync();
-    }
-    setCopiedNotice(true);
-    setTimeout(() => setCopiedNotice(false), 2000);
-  };
 
   const handleShare = async () => {
     const refUrl = evidences[0]?.sourceUrl ?? '';
@@ -304,32 +283,6 @@ export default function DuaDetailsScreen() {
                   {isFav ? 'সংরক্ষিত' : 'সংরক্ষণ'}
                 </Text>
               </Pressable>
-
-              {isRecitation ? (
-                <Pressable
-                  onPress={() => void handleCopy()}
-                  accessibilityRole="button"
-                  style={({ pressed }) => [styles.actionBtn, { opacity: pressed ? 0.65 : 1 }]}
-                >
-                  {copiedNotice ? (
-                    <Check size={18} color={theme.success} />
-                  ) : (
-                    <Copy size={18} color={theme.primary} />
-                  )}
-                  <Text
-                    numberOfLines={1}
-                    style={[
-                      styles.actionBtnText,
-                      {
-                        color: copiedNotice ? theme.success : theme.textPrimary,
-                        fontFamily: FONT_FAMILIES.bengaliMedium,
-                      },
-                    ]}
-                  >
-                    {copiedNotice ? 'কপি হয়েছে' : 'কপি'}
-                  </Text>
-                </Pressable>
-              ) : null}
 
               <Pressable
                 onPress={() => router.push({ pathname: '/amal/edit', params: { duaId: dua.id } })}
