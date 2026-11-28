@@ -87,7 +87,8 @@ export function DuaListItem({
         </View>
         <View style={styles.textCol}>
           <Text
-            numberOfLines={2}
+            numberOfLines={1}
+            ellipsizeMode="tail"
             style={[
               styles.title,
               { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold },

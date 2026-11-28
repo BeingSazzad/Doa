@@ -211,9 +211,6 @@ export default function DuaCategoriesScreen() {
                       {CATEGORY_HINTS_BN[cat.id] ?? `${toBengaliDigits(cat.duaCount)}টি দোয়া`}
                     </Text>
                   </View>
-                  <Text style={[styles.countPill, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
-                    {toBengaliDigits(cat.duaCount)}টি
-                  </Text>
                   <ChevronRight size={17} color={theme.textMuted} />
                 </Pressable>
               ))}
@@ -359,5 +356,4 @@ const styles = StyleSheet.create({
   catTextCol: { flex: 1, gap: 2 },
   catName: { fontSize: 15, lineHeight: 22 },
   catCount: { fontSize: 13, lineHeight: 18 },
-  countPill: { fontSize: 13, lineHeight: 18 },
 });

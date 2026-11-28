@@ -15,7 +15,7 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   timezone: 'Asia/Dhaka',
   selectedInterests: ['int-rizq', 'int-forgiveness', 'int-peace'],
   theme: 'light',
-  arabicFontSize: 26,
+  arabicFontSize: 20,
   notificationPreferences: {
     fastingEnabled: true,
     amalEnabled: true,

@@ -594,7 +594,7 @@ async function readAllFromSqlite(db: SQLite.SQLiteDatabase): Promise<DatabaseSna
         timezone: String(prefsRow.timezone ?? 'Asia/Dhaka'),
         selectedInterests: safeParseJson(prefsRow.selected_interests_json, DEFAULT_USER_PREFERENCES.selectedInterests),
         theme: (prefsRow.theme as UserPreferences['theme']) ?? 'light',
-        arabicFontSize: Number(prefsRow.arabic_font_size ?? 26),
+        arabicFontSize: Number(prefsRow.arabic_font_size ?? 20),
         notificationPreferences: {
           ...DEFAULT_USER_PREFERENCES.notificationPreferences,
           ...safeParseJson(

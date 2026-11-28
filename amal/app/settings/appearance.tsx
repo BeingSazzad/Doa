@@ -13,7 +13,7 @@ const THEMES: { key: 'light' | 'dark' | 'system'; label: string }[] = [
   { key: 'system', label: 'সিস্টেম অনুযায়ী' },
 ];
 
-const ARABIC_SIZES = [22, 26, 30, 34];
+const ARABIC_SIZES = [18, 20, 24, 28];
 
 export default function AppearanceSettingsScreen() {
   const theme = useTheme();

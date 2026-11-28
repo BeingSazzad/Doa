@@ -19,7 +19,7 @@ export function ArabicVerseBlock({
 }: ArabicVerseBlockProps) {
   const theme = useTheme();
   const fontSize = useArabicFontSize();
-  const effectiveSize = compact ? Math.max(22, fontSize - 4) : Math.max(28, Math.min(34, fontSize + 2));
+  const effectiveSize = compact ? Math.max(17, fontSize - 3) : Math.max(18, Math.min(28, fontSize));
 
   return (
     <View
@@ -39,7 +39,7 @@ export function ArabicVerseBlock({
             color: theme.textPrimary,
             fontFamily: FONT_FAMILIES.arabicRegular,
             fontSize: effectiveSize,
-            lineHeight: Math.round(effectiveSize * 1.85),
+            lineHeight: Math.round(effectiveSize * 1.65),
           },
         ]}
       >
@@ -86,10 +86,10 @@ export function ArabicVerseBlock({
 const styles = StyleSheet.create({
   wrapper: {
     borderWidth: 1,
-    borderRadius: RADII.lg,
+    borderRadius: RADII.md,
     paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.xl,
-    paddingBottom: SPACING.md,
+    paddingTop: SPACING.md + 2,
+    paddingBottom: SPACING.sm + 2,
   },
   arabic: {
     textAlign: 'center',

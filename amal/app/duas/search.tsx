@@ -32,15 +32,6 @@ const TYPE_LABELS_BN: Record<IslamicContentType, string> = {
   social_deed: 'মানবিক আমল',
 };
 
-const EXAMPLE_QUERIES = [
-  'আমার টেনশন হচ্ছে',
-  'জুমার দিনের আমল',
-  'বেশি সওয়াবের আমল',
-  'ঘুমানোর আগের আমল',
-  'সদকায়ে জারিয়া',
-  'kaj easy howar doa',
-];
-
 export default function DuaSearchScreen() {
   const router = useRouter();
   const theme = useTheme();
@@ -130,27 +121,6 @@ export default function DuaSearchScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
-        {query.trim().length === 0 ? (
-          <View style={styles.suggestionsWrap}>
-            <Text style={[styles.countText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-              পরিস্থিতি অনুযায়ী খুঁজুন:
-            </Text>
-            <View style={styles.suggestionsGrid}>
-              {EXAMPLE_QUERIES.map((q) => (
-                <Pressable
-                  key={q}
-                  onPress={() => setQuery(q)}
-                  style={[styles.suggestionChip, { backgroundColor: theme.surfaceSubtle }]}
-                >
-                  <Text style={[styles.suggestionText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                    {q}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-        ) : null}
-
         <Text style={[styles.countText, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
           {toBengaliDigits(results.length)}টি যাচাইকৃত ফলাফল
         </Text>
@@ -204,14 +174,6 @@ const styles = StyleSheet.create({
   chip: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 13, paddingVertical: 6 },
   chipText: { fontSize: 13, lineHeight: 18 },
   scroll: { paddingTop: SPACING.md, gap: SPACING.md, paddingBottom: 32 },
-  suggestionsWrap: { gap: 8, paddingHorizontal: SPACING.lg },
-  suggestionsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  suggestionChip: {
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
-  suggestionText: { fontSize: 13, lineHeight: 18 },
   countText: { fontSize: 13, lineHeight: 18, paddingHorizontal: SPACING.lg },
   listPanel: { borderTopWidth: 1, borderBottomWidth: 1 },
 });

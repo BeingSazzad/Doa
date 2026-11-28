@@ -193,8 +193,11 @@ export default function HomeScreen() {
                 </Text>
               </Pressable>
             </View>
-            <Text style={[styles.dateLine, { color: '#FFFFFF', opacity: 0.92, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-              আসসালামু আলাইকুম • {bdHijri.formattedBn} • {formatBengaliDate(todayIso)}
+            <Text style={[styles.dateLine, { color: '#FFFFFF', opacity: 0.94, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+              আসসালামু আলাইকুম
+            </Text>
+            <Text style={[styles.dateSubLine, { color: '#FFFFFF', opacity: 0.85, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+              {bdHijri.formattedBn} • {formatBengaliDate(todayIso)}
             </Text>
           </View>
           <Pressable
@@ -595,6 +598,7 @@ const styles = StyleSheet.create({
   },
   districtPillText: { fontSize: 13, lineHeight: 18 },
   dateLine: { fontSize: 13, lineHeight: 19 },
+  dateSubLine: { fontSize: 12, lineHeight: 17 },
   iconBtn: {
     width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,

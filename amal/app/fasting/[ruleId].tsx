@@ -114,27 +114,39 @@ export default function FastingDetailsScreen() {
             স্থানীয় সেহরি ও ইফতারের সময় ({prefs.city === 'Dhaka' ? 'ঢাকা' : prefs.city})
           </Text>
           <View style={styles.timesRow}>
-            <View style={styles.timeCol}>
+            <View style={[styles.timeTile, { backgroundColor: theme.surfaceSubtle }]}>
               <Text style={[styles.timeCap, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
                 সেহরির শেষ (ফজর)
               </Text>
-              <Text style={[styles.timeVal, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+              <Text style={[styles.timeVal, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                 {formatTimeBn(prayer.suhoorEnd, prefs.timezone)}
               </Text>
             </View>
-            <View style={styles.timeCol}>
+            <View style={[styles.timeTile, { backgroundColor: theme.surfaceSubtle }]}>
               <Text style={[styles.timeCap, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
                 ইফতার (মাগরিব)
               </Text>
-              <Text style={[styles.timeVal, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+              <Text style={[styles.timeVal, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                 {formatTimeBn(prayer.iftar, prefs.timezone)}
               </Text>
             </View>
           </View>
         </View>
 
-        {/* Rules & Eligibility */}
-        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        {/* Virtues & Restrictions Highlighted with Clear Color Hierarchy */}
+        {rule.virtuesBn ? (
+          <View style={[styles.calloutCard, { backgroundColor: theme.surfaceSubtle, borderColor: theme.border }]}>
+            <Text style={[styles.calloutTitle, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+              প্রমাণিত ফজিলত
+            </Text>
+            <Text style={[styles.fieldValue, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+              {rule.virtuesBn}
+            </Text>
+          </View>
+        ) : null}
+
+        {/* Rules & Eligibility as Open Hairline-Divided Sections */}
+        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
           <RuleField label="ধরন ও মর্যাদা" value={rule.classificationBn} />
           <RuleField
             label="সুপারিশকৃত রোজার সংখ্যা"
@@ -148,9 +160,10 @@ export default function FastingDetailsScreen() {
           />
           <RuleField label="কারা রাখবেন" value={rule.eligibleAudienceBn} />
           <RuleField label="শর্ত ও নিয়ম" value={rule.conditionsBn} />
-          <RuleField label="সতর্কতা ও নিষেধাজ্ঞা" value={rule.restrictionsBn} />
-          {rule.virtuesBn ? <RuleField label="প্রমাণিত ফজিলত" value={rule.virtuesBn} /> : null}
-          {rule.scholarlyNoteBn ? <RuleField label="ফিকহি মতামত ও স্পষ্টীকরণ" value={rule.scholarlyNoteBn} /> : null}
+          <RuleField label="সতর্কতা ও নিষেধাজ্ঞা" value={rule.restrictionsBn} tone="warning" isLast={!rule.scholarlyNoteBn} />
+          {rule.scholarlyNoteBn ? (
+            <RuleField label="ফিকহি মতামত ও স্পষ্টীকরণ" value={rule.scholarlyNoteBn} isLast />
+          ) : null}
         </View>
 
         {relatedDuas.length > 0 ? (
@@ -158,7 +171,7 @@ export default function FastingDetailsScreen() {
             <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
               সংশ্লিষ্ট সহীহ দোয়া
             </Text>
-            <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View style={[styles.listPanel, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
               {relatedDuas.map((dua, idx) => (
                 <DuaListItem
                   key={dua.id}
@@ -199,11 +212,30 @@ export default function FastingDetailsScreen() {
   );
 }
 
-function RuleField({ label, value }: { label: string; value: string }) {
+function RuleField({
+  label,
+  value,
+  tone = 'primary',
+  isLast = false,
+}: {
+  label: string;
+  value: string;
+  tone?: 'primary' | 'warning';
+  isLast?: boolean;
+}) {
   const theme = useTheme();
+  const labelColor = tone === 'warning' ? theme.warning : theme.primary;
   return (
-    <View style={styles.fieldRow}>
-      <Text style={[styles.fieldLabel, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+    <View
+      style={[
+        styles.fieldRow,
+        {
+          borderBottomColor: theme.border,
+          borderBottomWidth: isLast ? 0 : 1,
+        },
+      ]}
+    >
+      <Text style={[styles.fieldLabel, { color: labelColor, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
         {label}
       </Text>
       <Text style={[styles.fieldValue, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
@@ -217,22 +249,30 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   padded: { padding: SPACING.lg },
   scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 32 },
-  title: { fontSize: 20, lineHeight: 32 },
+  title: { fontSize: 20, lineHeight: 29 },
   card: { borderWidth: 1, borderRadius: RADII.md, padding: SPACING.lg, gap: 6 },
-  cardLabel: { fontSize: 13, lineHeight: 20 },
-  dateBig: { fontSize: 18, lineHeight: 28 },
-  cardBody: { fontSize: 14, lineHeight: 22 },
-  cardMeta: { fontSize: 12, lineHeight: 19 },
-  timesRow: { flexDirection: 'row', gap: SPACING.md, marginTop: 4 },
-  timeCol: { flex: 1, gap: 2 },
-  timeCap: { fontSize: 12, lineHeight: 19 },
-  timeVal: { fontSize: 16, lineHeight: 24 },
-  fieldRow: { gap: 2, marginBottom: 6 },
-  fieldLabel: { fontSize: 13, lineHeight: 20 },
-  fieldValue: { fontSize: 14, lineHeight: 23 },
-  section: { gap: SPACING.sm },
-  sectionTitle: { fontSize: 15, lineHeight: 24 },
-  listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
+  calloutCard: { borderWidth: 1, borderRadius: RADII.md, padding: SPACING.lg, gap: 5 },
+  calloutTitle: { fontSize: 13, lineHeight: 19 },
+  cardLabel: { fontSize: 13, lineHeight: 19 },
+  dateBig: { fontSize: 18, lineHeight: 26 },
+  cardBody: { fontSize: 14, lineHeight: 21 },
+  cardMeta: { fontSize: 12, lineHeight: 18 },
+  timesRow: { flexDirection: 'row', gap: SPACING.sm, marginTop: 4 },
+  timeTile: {
+    flex: 1,
+    borderRadius: RADII.sm,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm + 2,
+    gap: 2,
+  },
+  timeCap: { fontSize: 12, lineHeight: 18 },
+  timeVal: { fontSize: 16, lineHeight: 23 },
+  fieldRow: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md, gap: 4 },
+  fieldLabel: { fontSize: 13, lineHeight: 19 },
+  fieldValue: { fontSize: 14, lineHeight: 22 },
+  section: { gap: SPACING.sm, marginTop: 2 },
+  sectionTitle: { fontSize: 16, lineHeight: 23 },
+  listPanel: { marginHorizontal: -SPACING.lg, borderTopWidth: 1, borderBottomWidth: 1 },
   footer: { padding: SPACING.lg, borderTopWidth: 1 },
   ctaBtn: {
     minHeight: MIN_TOUCH_TARGET + 2,

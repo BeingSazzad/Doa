@@ -12,5 +12,5 @@ export function useTheme(): ThemePalette {
 }
 
 export function useArabicFontSize(): number {
-  return useAppStore((s) => s.snapshot?.userPreferences.arabicFontSize ?? 26);
+  return useAppStore((s) => s.snapshot?.userPreferences.arabicFontSize ?? 20);
 }

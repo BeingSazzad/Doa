@@ -25,7 +25,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-rabbana-atina',
     slug: 'rabbana-atina-fid-dunya-hasanah',
-    titleBn: 'দুনিয়া ও আখিরাতের কল্যাণের দোয়া',
+    titleBn: 'দুনিয়া ও আখিরাতের কল্যাণ',
     titleEn: 'Dua for Good in This World and Hereafter',
     arabicText: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
     pronunciationBn: 'রব্বানা আতিনা ফিদ্দুনিয়া হাসানাহ, ওয়া ফিল আখিরাতি হাসানাহ, ওয়া কিনা আজাবান্নার।',
@@ -48,7 +48,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-yunus',
     slug: 'dua-yunus-la-ilaha-illa-anta',
-    titleBn: 'বিপদ ও দুশ্চিন্তা থেকে মুক্তির দোয়া',
+    titleBn: 'বিপদ ও দুশ্চিন্তার দোয়া',
     titleEn: 'Dua of Prophet Yunus (AS)',
     arabicText: 'لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ',
     pronunciationBn: 'লা ইলাহা ইল্লা আন্তা সুবহানাকা ইন্নি কুনতু মিনাজ জলিমিন।',
@@ -97,7 +97,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-morning-rizq-ilm',
     slug: 'morning-beneficial-knowledge-rizq',
-    titleBn: 'জ্ঞান, রিজিক ও কবুল আমলের দোয়া',
+    titleBn: 'জ্ঞান, রিজিক ও কবুল আমল',
     titleEn: 'Dua for Beneficial Knowledge, Halal Provision and Accepted Deeds',
     arabicText: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا',
     pronunciationBn: 'আল্লাহুম্মা ইন্নি আসআলুকা ইলমান নাফিআ, ওয়া রিযকান তাইয়্যিবা, ওয়া আমালান মুতাক্বাব্বালা।',
@@ -120,7 +120,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-debt-anxiety-bukhari',
     slug: 'refuge-from-anxiety-and-debt',
-    titleBn: 'দুশ্চিন্তা ও ঋণ থেকে আশ্রয়ের দোয়া',
+    titleBn: 'দুশ্চিন্তা ও ঋণ থেকে আশ্রয়',
     titleEn: 'Dua for Refuge from Anxiety, Laziness and Debt',
     arabicText: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ، وَغَلَبَةِ الرِّجَالِ',
     pronunciationBn: 'আল্লাহুম্মা ইন্নি আউজুবিকা মিনাল হাম্মি ওয়াল হাযানি, ওয়াল আজযি ওয়াল কাসালি, ওয়াল জুবনি ওয়াল বুখলি, ওয়া দালাইদ দাইনি, ওয়া গালাবাতির রিজাল।',
@@ -143,7 +143,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-halal-rizq-debt',
     slug: 'halal-provision-debt-relief',
-    titleBn: 'হালাল রিজিকে তুষ্টি ও ঋণমুক্তির দোয়া',
+    titleBn: 'হালাল রিজিক ও ঋণমুক্তি',
     titleEn: 'Dua for Sufficiency with Halal Provision',
     arabicText: 'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ',
     pronunciationBn: 'আল্লাহুম্মাকফিনি বিহালালিকা আন হারামিকা, ওয়া আগনিনি বিফাদলিকা আম্মান সিওয়াক।',
@@ -166,7 +166,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-shifa-bukhari',
     slug: 'shifa-healing-dua',
-    titleBn: 'রোগ-ব্যাধি থেকে সুস্থতা ও শিফার দোয়া',
+    titleBn: 'রোগমুক্তি ও শিফার দোয়া',
     titleEn: 'Dua for Healing from Illness',
     arabicText: 'أَذْهِبِ الْبَاسَ رَبَّ النَّاسِ، اشْفِ وَأَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا',
     pronunciationBn: 'আযহিবিল বাসা রব্বান নাস, ইশফি ওয়া আন্তাশ শাফি, লা শিফাআ ইল্লা শিফাউকা, শিফাআন লা ইয়ুগাদিরু সাকামা।',
@@ -189,7 +189,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-protection-morning-evening',
     slug: 'bismillahil-ladhi-la-yadurru',
-    titleBn: 'সকল অনিষ্ট ও বিপদ থেকে সুরক্ষার দোয়া',
+    titleBn: 'অনিষ্ট ও বিপদ থেকে সুরক্ষা',
     titleEn: 'Protection from Every Harm (Morning & Evening)',
     arabicText: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
     pronunciationBn: 'বিসমিল্লাহিল্লাযি লা ইয়াদুররু মাআসমিহি শাইউন ফিল আরদি ওয়া লা ফিস সামা-ই ওয়া হুওয়াস সামিউল আলিম।',
@@ -235,7 +235,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-musa-clarity',
     slug: 'rabbi-ishrah-li-sadri',
-    titleBn: 'কাজ সহজ হওয়া ও বক্ষ প্রশস্ত করার দোয়া',
+    titleBn: 'কাজ সহজ হওয়ার দোয়া',
     titleEn: 'Dua of Musa (AS) for Ease and Confidence',
     arabicText: 'رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي ۝ يَفْقَهُوا قَوْلِي',
     pronunciationBn: 'রব্বিশরাহ লি সদরি, ওয়া ইয়াসসির লি আমরি, ওয়াহলুল উকদাতাম মিল লিসানি, ইয়াফকাহু কাওলি।',
@@ -258,7 +258,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-family-qurratu-ayun',
     slug: 'rabbana-hab-lana-min-azwajina',
-    titleBn: 'নেক জীবনসঙ্গী ও নেক সন্তানের দোয়া',
+    titleBn: 'নেক সন্তান ও পরিবার',
     titleEn: 'Dua for Righteous Spouse and Children',
     arabicText: 'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا',
     pronunciationBn: 'রব্বানা হাব লানা মিন আযওয়াজিনা ওয়া যুররিয়্যাতিনা কুররাতা আইয়ুন, ওয়াজআলনা লিল মুত্তাকিনা ইমামা।',
@@ -327,7 +327,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-ayyub-illness',
     slug: 'dua-ayyub-mercy',
-    titleBn: 'কষ্ট ও অসুস্থতায় ধৈর্য ও রহমতের দোয়া',
+    titleBn: 'কষ্টে ধৈর্য ও রহমতের দোয়া',
     titleEn: 'Dua of Prophet Ayyub (AS)',
     arabicText: 'أَنِّي مَسَّنِيَ الضُّرُّ وَأَنتَ أَرْحَمُ الرَّاحِمِينَ',
     pronunciationBn: 'আন্নি মাসসানিয়াদ দুররু ওয়া আন্তা আরহামুর রাহিমিন।',
@@ -350,7 +350,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-steadfast-iman',
     slug: 'rabbana-la-tuzigh-qulubana',
-    titleBn: 'হিদায়াত ও ঈমানের ওপর অবিচল থাকার দোয়া',
+    titleBn: 'ঈমানের ওপর অবিচলতার দোয়া',
     titleEn: 'Dua for Steadfastness on Faith',
     arabicText: 'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً ۚ إِنَّكَ أَنتَ الْوَهَّابُ',
     pronunciationBn: 'রব্বানা লা তুযিগ কুলুবানা বাদা ইয হাদাইতানা, ওয়া হাব লানা মিল্লাদুনকা রাহমাহ, ইন্নাকা আন্তাল ওয়াহহাব।',
@@ -563,7 +563,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-pain-muslim',
     slug: 'physical-pain-headache-ruqyah',
-    titleBn: 'শরীরের ব্যথা ও মাথাব্যথা উপশমের দোয়া',
+    titleBn: 'ব্যথা ও মাথাব্যথার দোয়া',
     titleEn: 'Dua for Physical Pain and Headache',
     arabicText: 'بِسْمِ اللَّهِ — أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ',
     pronunciationBn: 'বিসমিল্লাহ (৩ বার), এরপর ৭ বার: আউজু বিল্লাহি ওয়া কুদরাতিহি মিন শাররি মা আজিদু ওয়া উহাযিরু।',
@@ -640,9 +640,9 @@ export const DUAS: Dua[] = [
     slug: 'before-eating-or-forgotten',
     titleBn: 'খাবার শুরুর দোয়া',
     titleEn: 'Dua Before Eating or When Forgotten',
-    arabicText: 'بِسْمِ اللَّهِ — (ভুলে গেলে) بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ',
-    pronunciationBn: 'বিসমিল্লাহ। আর শুরুতে বলতে ভুলে গেলে: বিসমিল্লাহি আউয়ালাহু ওয়া আখিরাহু।',
-    meaningBn: 'আল্লাহর নামে (শুরু করছি)। (ভুলে গেলে) শুরু ও শেষ উভয় ক্ষেত্রেই আল্লাহর নামে।',
+    arabicText: 'بِسْمِ اللَّهِ\n\nبِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ',
+    pronunciationBn: 'শুরুতে: বিসমিল্লাহ।\n\nভুলে গেলে: বিসমিল্লাহি আউয়ালাহু ওয়া আখিরাহু।',
+    meaningBn: 'শুরুতে: আল্লাহর নামে শুরু করছি।\n\nভুলে গেলে: শুরু ও শেষ উভয় ক্ষেত্রেই আল্লাহর নামে।',
     searchKeywords: ['eating', 'food', 'khabar', 'bismillah', 'খাবার', 'খাওয়া'],
     categoryIds: ['cat-daily'],
     interestIds: ['int-rizq'],
@@ -663,11 +663,11 @@ export const DUAS: Dua[] = [
     slug: 'entering-and-leaving-mosque',
     deedTags: ['salah', 'friday', 'daily'],
     relatedContentIds: ['amal-wudu-hardship-mosque', 'amal-jumuah-early-bath'],
-    titleBn: 'মসজিদে প্রবেশ ও বের হওয়ার দোয়া',
+    titleBn: 'মসজিদে প্রবেশ ও বের হওয়া',
     titleEn: 'Dua When Entering and Leaving the Mosque',
-    arabicText: 'প্রবেশে: اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ ۝ বের হলে: اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',
-    pronunciationBn: 'প্রবেশে: আল্লাহুম্মাফতাহ লি আবওয়াবা রাহমাতিকা। বের হওয়ার সময়: আল্লাহুম্মা ইন্নি আসআলুকা মিন ফাদলিক।',
-    meaningBn: 'প্রবেশে: হে আল্লাহ, আমার জন্য আপনার রহমতের দরজাসমূহ খুলে দিন। বের হলে: হে আল্লাহ, আমি আপনার নিকট আপনার অনুগ্রহ প্রার্থনা করছি।',
+    arabicText: 'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ\n\nاللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',
+    pronunciationBn: 'প্রবেশে: আল্লাহুম্মাফতাহ লি আবওয়াবা রাহমাতিকা।\n\nবের হলে: আল্লাহুম্মা ইন্নি আসআলুকা মিন ফাদলিক।',
+    meaningBn: 'প্রবেশে: হে আল্লাহ, আমার জন্য আপনার রহমতের দরজাসমূহ খুলে দিন।\n\nবের হলে: হে আল্লাহ, আমি আপনার নিকট আপনার অনুগ্রহ প্রার্থনা করছি।',
     searchKeywords: ['masjid', 'mosque', 'মসজিদ', 'নামাজ'],
     categoryIds: ['cat-daily', 'cat-worship'],
     interestIds: ['int-iman', 'int-rizq'],
@@ -714,7 +714,7 @@ export const DUAS: Dua[] = [
     slug: 'after-salah-aini-ala-dhikrika',
     deedTags: ['after_salah', 'salah', 'daily'],
     relatedContentIds: ['amal-after-salah-istighfar-salam', 'dua-after-salah-tasbih'],
-    titleBn: 'ফরজ নামাজের পর জিকির ও ইবাদতের দোয়া',
+    titleBn: 'সুন্দর ইবাদত ও শোকরের দোয়া',
     titleEn: 'Dua After Every Prayer for Remembrance and Gratitude',
     arabicText: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ، وَشُكْرِكَ، وَحُسْنِ عِبَادَتِكَ',
     pronunciationBn: 'আল্লাহুম্মা আইন্নি আলা যিকরিকা, ওয়া শুকরিকা, ওয়া হুসনি ইবাদাতিক।',
@@ -737,7 +737,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-istighfar-zalamtu',
     slug: 'prayer-forgiveness-zalamtu-nafsi',
-    titleBn: 'নামাজে ক্ষমা ও রহমত প্রার্থনার দোয়া',
+    titleBn: 'নামাজে ক্ষমা ও রহমত চাওয়া',
     titleEn: 'Dua Taught to Abu Bakr (RA) for Prayer',
     arabicText: 'اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا، وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ، وَارْحَمْنِي، إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ',
     pronunciationBn: 'আল্লাহুম্মা ইন্নি জালামতু নাফসি জুলমান কাছিরা, ওয়া লা ইয়াগফিরুয যুনুবা ইল্লা আন্তা, ফাগফিরলি মাগফিরাতাম মিন ইনদিকা ওয়ারহামনি, ইন্নাকা আন্তাল গাফুরুর রাহিম।',
@@ -760,7 +760,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-visit-sick-abu-dawud',
     slug: 'visiting-the-sick-seven-times',
-    titleBn: 'অসুস্থ ব্যক্তিকে দেখতে গিয়ে পড়ার দোয়া',
+    titleBn: 'অসুস্থ ব্যক্তিকে দেখার দোয়া',
     titleEn: 'Dua When Visiting a Sick Person',
     arabicText: 'أَسْأَلُ اللَّهَ الْعَظِيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفِيَكَ',
     pronunciationBn: 'আসআলুল্লাহাল আযিমা রব্বাল আরশিল আযিমি আইঁ ইয়াশফিয়াকা। (৭ বার)',
@@ -783,7 +783,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-distress-ya-hayyu',
     slug: 'ya-hayyu-ya-qayyum-distress',
-    titleBn: 'কঠিন দুশ্চিন্তা ও সঙ্কটের মুহূর্তের দোয়া',
+    titleBn: 'কঠিন সঙ্কট মুহূর্তের দোয়া',
     titleEn: 'Dua in Moments of Acute Distress',
     arabicText: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ',
     pronunciationBn: 'ইয়া হাইয়্যু ইয়া কাইয়্যুমু বিরাহমাতিকা আস্তাগিছ।',
@@ -806,7 +806,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-musa-khairin-faqir',
     slug: 'rabbi-inni-lima-anzalta-khairin-faqir',
-    titleBn: 'কল্যাণ, জীবিকা ও হালাল কাজের দোয়া',
+    titleBn: 'কল্যাণ ও জীবিকার দোয়া',
     titleEn: 'Dua of Musa (AS) for Good and Provision',
     arabicText: 'رَبِّ إِنِّي لِمَا أَنزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ',
     pronunciationBn: 'রব্বি ইন্নি লিমা আনযালতা ইলাইয়্যা মিন খাইরিন ফাকীর।',
@@ -829,7 +829,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-useful-knowledge-tirmidhi',
     slug: 'beneficial-knowledge-and-humble-heart',
-    titleBn: 'উপকারী জ্ঞান ও বিনয়ী হৃদয়ের দোয়া',
+    titleBn: 'উপকারী জ্ঞান ও বিনয়ী হৃদয়',
     titleEn: 'Dua for Beneficial Knowledge, Humble Heart and Accepted Supplication',
     arabicText: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عِلْمٍ لَا يَنْفَعُ، وَمِنْ قَلْبٍ لَا يَخْشَعُ، وَمِنْ نَفْسٍ لَا تَشْبَعُ، وَمِنْ دَعْوَةٍ لَا يُسْتَجَابُ لَهَا',
     pronunciationBn: 'আল্লাহুম্মা ইন্নি আউজুবিকা মিন ইলমিন লা ইয়ানফাউ, ওয়া মিন কালবিন লা ইয়াখশাউ, ওয়া মিন নাফসিন লা তাশবাউ, ওয়া মিন দাওয়াতিন লা ইউস্তাজাবু লাহা।',
@@ -852,7 +852,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-janazah-deceased',
     slug: 'for-deceased-parents-or-muslim',
-    titleBn: 'মৃত স্বজন ও মুসলিমদের জন্য দোয়া',
+    titleBn: 'মৃত স্বজনদের জন্য দোয়া',
     titleEn: 'Dua for the Deceased (Forgiveness & Mercy)',
     arabicText: 'اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ، وَوَسِّعْ مُدْخَلَهُ',
     pronunciationBn: 'আল্লাহুম্মাগফির লাহু ওয়ারহামহু ওয়া আফিহি ওয়াফু আনহু, ওয়া আকরিম নুযুলাহু, ওয়া ওয়াসসি মুদখালাহু। (নারী হলে লাহু/আরহামহু-এর স্থানে লাহা/আরহামহা বলবেন)',
@@ -901,7 +901,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-evening-kalimat',
     slug: 'audhu-bi-kalimatillahit-tammat',
-    titleBn: 'নতুন স্থানে ও সন্ধ্যায় সুরক্ষার দোয়া',
+    titleBn: 'নতুন স্থানে সুরক্ষার দোয়া',
     titleEn: 'Seeking Refuge in Allah’s Perfect Words',
     arabicText: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
     pronunciationBn: 'আউজু বিকালিমাতিল্লাহিত তাম্মাতি মিন শাররি মা খালাক।',
@@ -924,7 +924,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-huda-tuqa-muslim',
     slug: 'allahumma-inni-asalukal-huda-wat-tuqa',
-    titleBn: 'হিদায়াত, তাকওয়া, পবিত্রতা ও স্বাবলম্বিতার দোয়া',
+    titleBn: 'হিদায়াত ও তাকওয়ার দোয়া',
     titleEn: 'Dua for Guidance, Piety, Chastity & Contentment',
     arabicText: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى',
     pronunciationBn: 'আল্লাহুম্মা ইন্নি আসআলুকাল হুদা, ওয়াত-তুকা, ওয়াল আফাফা, ওয়াল গিনা।',
@@ -947,7 +947,7 @@ export const DUAS: Dua[] = [
   makeDua({
     id: 'dua-aslih-li-dini',
     slug: 'allahumma-aslih-li-dini',
-    titleBn: 'দ্বীন, দুনিয়া ও আখিরাত সংশোধনের পূর্ণাঙ্গ দোয়া',
+    titleBn: 'দ্বীন ও দুনিয়া সংশোধন',
     titleEn: 'Comprehensive Dua for Religion, World, and Hereafter',
     arabicText: 'اللَّهُمَّ أَصْلِحْ لِي دِينِي الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي، وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ، وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ',
     pronunciationBn: 'আল্লাহুম্মা আসলিহ লি দিনিল্লাযি হুওয়া ইসমাতু আমরি, ওয়া আসলিহ লি দুনিয়ায়াল্লাতি ফিহা মাআশি, ওয়া আসলিহ লি আখিরাতিল্লাতি ফিহা মাআদি, ওয়াজআলিল হায়াতা যিয়াদাতাল লি ফি কুল্লি খাইর, ওয়াজআলিল মাওতা রাহাতাল লি মিন কুল্লি শার।',
