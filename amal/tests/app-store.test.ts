@@ -108,9 +108,9 @@ describe('End-to-End Store Integration Flows', () => {
   });
 
   test('Flow E: Single active audio track & honest unavailable audio error', async () => {
-    const dua1 = DUAS.find((d) => d.id === 'dua-rabbana-atina')!;
+    const dua1 = DUAS.find((d) => d.id === 'dua-steadfast-iman')!;
     const asset1 = AUDIO_ASSETS.find((a) => a.id === dua1.audioId)!;
-    const dua2 = DUAS.find((d) => d.id === 'dua-yunus')!;
+    const dua2 = DUAS.find((d) => d.id === 'dua-ayat-ul-kursi')!;
     const asset2 = AUDIO_ASSETS.find((a) => a.id === dua2.audioId)!;
     const noAudioDua = DUAS.find((d) => d.audioId === null)!;
 
