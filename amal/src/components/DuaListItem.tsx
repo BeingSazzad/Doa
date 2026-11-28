@@ -163,10 +163,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: SPACING.md,
+    paddingVertical: SPACING.md + 2,
     paddingHorizontal: SPACING.lg,
     gap: SPACING.sm,
-    minHeight: 64,
+    minHeight: 68,
   },
   contentPress: {
     flex: 1,
@@ -174,11 +174,11 @@ const styles = StyleSheet.create({
   },
   textCol: {
     flex: 1,
-    gap: 3,
+    gap: 4,
   },
   title: {
-    fontSize: 15,
-    lineHeight: 23,
+    fontSize: 16,
+    lineHeight: 24,
   },
   metaRow: {
     flexDirection: 'row',
@@ -187,14 +187,14 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   ref: {
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 20,
   },
   kindTag: {
-    fontSize: 11,
-    lineHeight: 16,
-    paddingHorizontal: 7,
-    paddingVertical: 1,
+    fontSize: 12,
+    lineHeight: 18,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
     borderRadius: 6,
   },
   actions: {

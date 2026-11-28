@@ -55,32 +55,37 @@ export default function DuaCategoriesScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
-        {/* Smart Search Trigger */}
+        {/* Smart Search Trigger (Tonal borderless pill) */}
         <Pressable
           onPress={() => router.push('/duas/search')}
-          style={[styles.searchBar, { backgroundColor: theme.surface, borderColor: theme.border }]}
+          style={({ pressed }) => [
+            styles.searchBar,
+            { backgroundColor: pressed ? theme.border : theme.surfaceSubtle },
+          ]}
           accessibilityRole="search"
         >
-          <Search size={18} color={theme.textSecondary} />
+          <Search size={19} color={theme.textSecondary} />
           <Text style={[styles.searchPlaceholder, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
             বাংলা, আরবি বা ইংরেজিতে দোয়া খুঁজুন...
           </Text>
         </Pressable>
 
-        {/* Segmented Control */}
-        <View style={[styles.segmentBar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        {/* Clean Underline Tabs (Removes double-box fatigue) */}
+        <View style={[styles.segmentBar, { borderBottomColor: theme.border }]}>
           <Pressable
             onPress={() => setSegment('categories')}
             style={[
               styles.segmentBtn,
-              segment === 'categories' ? { backgroundColor: theme.primary } : null,
+              {
+                borderBottomColor: segment === 'categories' ? theme.primary : 'transparent',
+              },
             ]}
           >
             <Text
               style={[
                 styles.segmentText,
                 {
-                  color: segment === 'categories' ? theme.primaryForeground : theme.textPrimary,
+                  color: segment === 'categories' ? theme.primary : theme.textSecondary,
                   fontFamily: segment === 'categories' ? FONT_FAMILIES.bengaliBold : FONT_FAMILIES.bengaliMedium,
                 },
               ]}
@@ -93,14 +98,16 @@ export default function DuaCategoriesScreen() {
             onPress={() => setSegment('collections')}
             style={[
               styles.segmentBtn,
-              segment === 'collections' ? { backgroundColor: theme.primary } : null,
+              {
+                borderBottomColor: segment === 'collections' ? theme.primary : 'transparent',
+              },
             ]}
           >
             <Text
               style={[
                 styles.segmentText,
                 {
-                  color: segment === 'collections' ? theme.primaryForeground : theme.textPrimary,
+                  color: segment === 'collections' ? theme.primary : theme.textSecondary,
                   fontFamily: segment === 'collections' ? FONT_FAMILIES.bengaliBold : FONT_FAMILIES.bengaliMedium,
                 },
               ]}
@@ -112,31 +119,31 @@ export default function DuaCategoriesScreen() {
 
         {segment === 'categories' ? (
           <>
-            {/* Quick Shortcuts */}
+            {/* Quick Shortcuts (Soft tonal pills without heavy boxes) */}
             <View style={styles.shortcutRow}>
               <Pressable
                 onPress={() => router.push('/duas/quranic')}
-                style={[styles.shortcutBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
+                style={[styles.shortcutBtn, { backgroundColor: theme.surfaceSubtle }]}
               >
-                <BookMarked size={17} color={theme.primary} />
-                <Text style={[styles.shortcutText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                <BookMarked size={18} color={theme.primary} />
+                <Text style={[styles.shortcutText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
                   কুরআনিক দোয়া
                 </Text>
               </Pressable>
 
               <Pressable
                 onPress={() => router.push('/favorites')}
-                style={[styles.shortcutBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
+                style={[styles.shortcutBtn, { backgroundColor: theme.surfaceSubtle }]}
               >
-                <Heart size={17} color={theme.primary} />
-                <Text style={[styles.shortcutText, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                <Heart size={18} color={theme.primary} />
+                <Text style={[styles.shortcutText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
                   প্রিয় দোয়া ({toBengaliDigits(snapshot.favorites.length)})
                 </Text>
               </Pressable>
             </View>
 
-            {/* Consolidated 10 Primary Categories */}
-            <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            {/* Open Hairline-Divided 10 Primary Categories */}
+            <View style={[styles.openList, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
               {categories.map((cat, idx) => (
                 <Pressable
                   key={cat.id}
@@ -179,14 +186,21 @@ export default function DuaCategoriesScreen() {
           <View style={styles.section}>
             <Pressable
               onPress={() => router.push('/amal/virtuous')}
-              style={[styles.shortcutBtn, { backgroundColor: theme.surface, borderColor: theme.border, marginBottom: SPACING.xs }]}
+              style={[
+                styles.shortcutBtn,
+                {
+                  backgroundColor: theme.surfaceSubtle,
+                  marginHorizontal: SPACING.lg,
+                  marginBottom: SPACING.xs,
+                },
+              ]}
             >
-              <Sparkles size={17} color={theme.primary} />
+              <Sparkles size={18} color={theme.primary} />
               <Text style={[styles.shortcutText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
                 ফজিলতপূর্ণ আমল সংগ্রহ দেখুন
               </Text>
             </Pressable>
-            <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View style={[styles.openList, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
               {LIFESTYLE_PROFILES.map((prof, idx) => (
                 <Pressable
                   key={prof.id}
@@ -240,37 +254,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  scroll: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.lg, paddingBottom: SPACING.xxxl, gap: SPACING.md },
+  scroll: { paddingTop: SPACING.lg, paddingBottom: SPACING.xxxl, gap: SPACING.md },
   searchBar: {
-    minHeight: MIN_TOUCH_TARGET,
-    borderWidth: 1,
-    borderRadius: RADII.md,
-    paddingHorizontal: SPACING.md,
+    marginHorizontal: SPACING.lg,
+    minHeight: MIN_TOUCH_TARGET + 4,
+    borderRadius: RADII.lg,
+    paddingHorizontal: SPACING.md + 2,
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
   },
-  searchPlaceholder: { fontSize: 14, lineHeight: 21, flex: 1 },
+  searchPlaceholder: { fontSize: 15, lineHeight: 22, flex: 1 },
   segmentBar: {
+    marginHorizontal: SPACING.lg,
     flexDirection: 'row',
-    borderWidth: 1,
-    borderRadius: RADII.md,
-    padding: SPACING.xs,
-    gap: SPACING.xs,
+    borderBottomWidth: 1,
   },
   segmentBtn: {
     flex: 1,
-    minHeight: MIN_TOUCH_TARGET - 4,
-    borderRadius: RADII.sm,
+    minHeight: MIN_TOUCH_TARGET,
+    borderBottomWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segmentText: { fontSize: 13, lineHeight: 20 },
-  shortcutRow: { flexDirection: 'row', gap: SPACING.sm },
+  segmentText: { fontSize: 15, lineHeight: 22 },
+  shortcutRow: { flexDirection: 'row', gap: SPACING.sm, paddingHorizontal: SPACING.lg },
   shortcutBtn: {
     flex: 1,
     minHeight: MIN_TOUCH_TARGET,
-    borderWidth: 1,
     borderRadius: RADII.md,
     flexDirection: 'row',
     alignItems: 'center',
@@ -278,30 +289,29 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
     paddingHorizontal: SPACING.sm,
   },
-  shortcutText: { fontSize: 13, lineHeight: 20 },
+  shortcutText: { fontSize: 14, lineHeight: 21 },
   section: { gap: SPACING.sm },
-  listPanel: {
-    borderWidth: 1,
-    borderRadius: RADII.md,
-    overflow: 'hidden',
+  openList: {
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
   },
   catRow: {
-    minHeight: 60,
+    minHeight: 68,
     paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
+    paddingVertical: SPACING.md + 2,
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.md,
   },
   iconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: RADII.sm,
+    width: 40,
+    height: 40,
+    borderRadius: RADII.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  catTextCol: { flex: 1, gap: 2 },
-  catName: { fontSize: 15, lineHeight: 23 },
-  catCount: { fontSize: 12, lineHeight: 18 },
-  countPill: { fontSize: 12, lineHeight: 18 },
+  catTextCol: { flex: 1, gap: 3 },
+  catName: { fontSize: 17, lineHeight: 25 },
+  catCount: { fontSize: 14, lineHeight: 20 },
+  countPill: { fontSize: 14, lineHeight: 20 },
 });

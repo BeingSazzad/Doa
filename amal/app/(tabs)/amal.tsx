@@ -199,7 +199,7 @@ export default function MyAmalScreen() {
           onAction={() => router.push('/amal/edit')}
         />
       ) : (
-        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <View style={[styles.openList, { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border }]}>
           {stats.routines.map((routine, idx) => {
             const comp = stats.todayCompletions.get(routine.id);
             const currentCount = comp?.currentCount ?? 0;
@@ -226,9 +226,9 @@ export default function MyAmalScreen() {
                   accessibilityRole="button"
                 >
                   {isDone ? (
-                    <CheckCircle2 size={22} color={theme.success} />
+                    <CheckCircle2 size={24} color={theme.success} />
                   ) : (
-                    <Circle size={22} color={theme.textSecondary} />
+                    <Circle size={24} color={theme.textSecondary} />
                   )}
                   <View style={styles.routineText}>
                     <Text style={[styles.routineTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
@@ -237,8 +237,7 @@ export default function MyAmalScreen() {
                     <Text style={[styles.routineMeta, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
                       {TIME_LABELS[routine.timeOfDay] ?? routine.timeOfDay} •{' '}
                       {routine.recurrence === 'fridays' ? 'প্রতি জুমা • ' : ''}
-                      {toBengaliDigits(currentCount)} / {toBengaliDigits(routine.targetCount)} •{' '}
-                      {routine.isSunnahPrescribed ? 'সুন্নাহ নির্ধারিত' : 'ব্যক্তিগত লক্ষ্য'}
+                      {toBengaliDigits(currentCount)} / {toBengaliDigits(routine.targetCount)}
                       {routine.reminderTimeHhmm ? ` • ${formatHhmm12Bn(routine.reminderTimeHhmm)}` : ''}
                     </Text>
                   </View>
@@ -251,17 +250,17 @@ export default function MyAmalScreen() {
                       style={styles.iconBtn}
                       accessibilityLabel="এক ধাপ কমান"
                     >
-                      <RotateCcw size={16} color={theme.textSecondary} />
+                      <RotateCcw size={17} color={theme.textSecondary} />
                     </Pressable>
                   ) : null}
                   {routine.duaId ? (
                     <Pressable
                       onPress={() => router.push(`/duas/${routine.duaId}`)}
-                      style={styles.iconBtn}
+                      style={[styles.openPill, { backgroundColor: theme.surfaceSubtle }]}
                       accessibilityLabel="দোয়া দেখুন"
                     >
-                      <Text style={[styles.openText, { color: theme.secondary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                        দেখুন
+                      <Text style={[styles.openText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+                        পড়ুন
                       </Text>
                     </Pressable>
                   ) : null}
@@ -270,7 +269,7 @@ export default function MyAmalScreen() {
                     style={styles.iconBtn}
                     accessibilityLabel="আমল মুছুন"
                   >
-                    <Trash2 size={16} color={theme.textMuted} />
+                    <Trash2 size={17} color={theme.textMuted} />
                   </Pressable>
                 </View>
               </View>
@@ -367,27 +366,46 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  bentoTitle: { fontSize: 15, lineHeight: 22 },
-  bentoMeta: { fontSize: 13, lineHeight: 19 },
+  bentoTitle: { fontSize: 16, lineHeight: 24 },
+  bentoMeta: { fontSize: 14, lineHeight: 20 },
   progressHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: SPACING.xs,
   },
-  progressCount: { fontSize: 13, lineHeight: 19 },
-  sectionTitle: { fontSize: 16, lineHeight: 25 },
+  progressCount: { fontSize: 14, lineHeight: 20 },
+  sectionTitle: { fontSize: 18, lineHeight: 26 },
+  openList: {
+    marginHorizontal: -SPACING.lg,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+  },
   listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
-  routineRow: { padding: SPACING.md, gap: 6 },
-  routineMain: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH_TARGET },
-  routineText: { flex: 1, gap: 2 },
+  routineRow: {
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  routineMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH_TARGET },
+  routineText: { flex: 1, gap: 3 },
   routineTitle: { fontSize: 16, lineHeight: 24 },
-  routineMeta: { fontSize: 13, lineHeight: 20 },
-  routineActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8 },
-  iconBtn: { minWidth: 42, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-  openText: { fontSize: 13 },
+  routineMeta: { fontSize: 14, lineHeight: 20 },
+  routineActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  iconBtn: { minWidth: 42, minHeight: 42, alignItems: 'center', justifyContent: 'center' },
+  openPill: {
+    minHeight: 38,
+    paddingHorizontal: 12,
+    borderRadius: RADII.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  openText: { fontSize: 14, lineHeight: 20 },
   emptyHistory: { borderWidth: 1, borderRadius: RADII.md, padding: SPACING.lg },
   histRow: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md, gap: 2 },
-  histTitle: { fontSize: 14, lineHeight: 22 },
-  histDate: { fontSize: 12, lineHeight: 19 },
+  histTitle: { fontSize: 15, lineHeight: 23 },
+  histDate: { fontSize: 14, lineHeight: 20 },
 });

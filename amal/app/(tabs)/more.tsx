@@ -18,7 +18,7 @@ import {
 } from 'lucide-react-native';
 import { getCityDisplayBn } from '../../src/content/locations';
 import { useAppStore } from '../../src/stores/useAppStore';
-import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
+import { FONT_FAMILIES, MIN_TOUCH_TARGET, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 
 interface MenuItem {
@@ -119,7 +119,12 @@ export default function MoreScreen() {
       <Text style={[styles.groupTitle, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
         {heading}
       </Text>
-      <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+      <View
+        style={[
+          styles.listPanel,
+          { backgroundColor: theme.surface, borderTopColor: theme.border, borderBottomColor: theme.border },
+        ]}
+      >
         {list.map((item, idx) => (
           <Pressable
             key={item.route}
@@ -181,22 +186,22 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     justifyContent: 'center',
   },
-  scroll: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.lg, gap: SPACING.lg, paddingBottom: 32 },
+  scroll: { paddingTop: SPACING.lg, gap: SPACING.lg, paddingBottom: 32 },
   title: { fontSize: 20, lineHeight: 30 },
   group: { gap: SPACING.xs + 2 },
-  groupTitle: { fontSize: 12, lineHeight: 19, paddingHorizontal: 2 },
-  listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
+  groupTitle: { fontSize: 14, lineHeight: 20, paddingHorizontal: SPACING.lg },
+  listPanel: { borderTopWidth: 1, borderBottomWidth: 1 },
   row: {
-    minHeight: MIN_TOUCH_TARGET + 12,
+    minHeight: MIN_TOUCH_TARGET + 14,
     paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
+    paddingVertical: SPACING.md + 2,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
   },
-  left: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
-  textCol: { flex: 1, gap: 1 },
-  rowLabel: { fontSize: 15, lineHeight: 22 },
-  rowSub: { fontSize: 12, lineHeight: 18 },
+  left: { flexDirection: 'row', alignItems: 'center', gap: 14, flex: 1 },
+  textCol: { flex: 1, gap: 2 },
+  rowLabel: { fontSize: 16, lineHeight: 24 },
+  rowSub: { fontSize: 14, lineHeight: 20 },
 });

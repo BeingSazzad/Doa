@@ -1,0 +1,56 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Build Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: amal/package-lock.json
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        working-directory: amal
+        run: npm ci
+
+      - name: Run quality & integrity checks
+        working-directory: amal
+        run: |
+          npm run check:slop
+          npx expo lint
+          npm run typecheck
+          npm test -- --runInBand
+          npx expo-doctor
+
+      - name: Generate native Android project
+        working-directory: amal
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Build Android Release APK
+        working-directory: amal/android
+        run: ./gradlew assembleRelease
+
+      - name: Upload downloadable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AMAL-Android-APK
+          path: amal/android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 90

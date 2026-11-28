@@ -1,17 +1,20 @@
 {
   "expo": {
-    "name": "amal",
+    "name": "আমল — AMAL",
     "slug": "amal",
     "version": "1.0.0",
     "orientation": "portrait",
+    "scheme": "amal",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.amal.app"
     },
     "android": {
+      "package": "com.amal.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#144B3A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -26,7 +29,17 @@
       "expo-sqlite",
       "expo-audio",
       "expo-localization",
-      "expo-font"
+      "expo-font",
+      "expo-location",
+      "expo-notifications",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#144B3A",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ]
     ]
   }
 }

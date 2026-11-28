@@ -164,17 +164,17 @@ export default function HomeScreen() {
         />
       }
     >
-      {/* Top Emerald Mosque Hero (Home Only) */}
+      {/* Top Emerald Mosque Hero (Home Only — backdrop stays dark emerald in both light & dark themes, so hero ink stays crisp white) */}
       <ImageBackground
         source={require('../../assets/images/home-hero-bg.jpg')}
         resizeMode="cover"
-        style={[styles.heroBand, { backgroundColor: theme.primary }]}
+        style={[styles.heroBand, { backgroundColor: '#0D3B2B' }]}
       >
         <View pointerEvents="none" style={styles.heroScrim} />
         <View style={styles.headerRow}>
           <View style={styles.headerTextCol}>
             <View style={styles.titleDistrictRow}>
-              <Text style={[styles.greeting, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+              <Text style={[styles.greeting, { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliBold }]}>
                 আমল
               </Text>
               <Pressable
@@ -183,16 +183,16 @@ export default function HomeScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="জেলা পরিবর্তন করুন"
               >
-                <MapPin size={13} color={theme.primaryForeground} />
+                <MapPin size={13} color="#FFFFFF" />
                 <Text
                   numberOfLines={1}
-                  style={[styles.districtPillText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliMedium }]}
+                  style={[styles.districtPillText, { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliMedium }]}
                 >
                   {getCityDisplayBn(prefs.city)}
                 </Text>
               </Pressable>
             </View>
-            <Text style={[styles.dateLine, { color: theme.primaryForeground, opacity: 0.92, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+            <Text style={[styles.dateLine, { color: '#FFFFFF', opacity: 0.92, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
               আসসালামু আলাইকুম • {bdHijri.formattedBn} • {formatBengaliDate(todayIso)}
             </Text>
           </View>
@@ -202,7 +202,7 @@ export default function HomeScreen() {
             onPress={() => router.push('/reminders')}
             style={styles.iconBtn}
           >
-            <Bell size={20} color={theme.primaryForeground} />
+            <Bell size={20} color="#FFFFFF" />
           </Pressable>
         </View>
 
@@ -215,21 +215,21 @@ export default function HomeScreen() {
           style={({ pressed }) => [styles.heroPrayerRow, { opacity: pressed ? 0.88 : 1 }]}
         >
           <View style={styles.prayerCol}>
-            <Text style={[styles.prayerEyebrow, { color: theme.primaryForeground, opacity: 0.88, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+            <Text style={[styles.prayerEyebrow, { color: '#FFFFFF', opacity: 0.88, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
               এখনকার ওয়াক্ত
             </Text>
-            <Text style={[styles.prayerMainTitle, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+            <Text style={[styles.prayerMainTitle, { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliBold }]}>
               {prayer.currentPrayerNameBn}
             </Text>
-            <Text style={[styles.prayerWindowText, { color: theme.primaryForeground, opacity: 0.94, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+            <Text style={[styles.prayerWindowText, { color: '#FFFFFF', opacity: 0.94, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
               {prayer.windowEndRemainingBn}
             </Text>
           </View>
           <View style={styles.heroRightCol}>
-            <Text style={[styles.timerText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+            <Text style={[styles.timerText, { color: '#FFFFFF', fontFamily: FONT_FAMILIES.bengaliBold }]}>
               {prayer.countdownDigitalBn}
             </Text>
-            <Text style={[styles.nextPrayerMini, { color: theme.primaryForeground, opacity: 0.92, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+            <Text style={[styles.nextPrayerMini, { color: '#FFFFFF', opacity: 0.92, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
               পরবর্তী: {prayer.nextPrayerNameBn} • {formatTimeBn(prayer.nextPrayerTime, prefs.timezone)}
             </Text>
           </View>
@@ -305,19 +305,18 @@ export default function HomeScreen() {
           </PressableScale>
         </FadeSlideIn>
 
-        {/* Global Dua Search Trigger */}
+        {/* Global Dua Search Trigger (Soft tonal pill, no heavy box) */}
         <Pressable
           onPress={() => router.push('/duas/search')}
           accessibilityRole="search"
           style={({ pressed }) => [
             styles.searchBar,
             {
-              backgroundColor: pressed ? theme.surfaceSubtle : theme.surface,
-              borderColor: theme.border,
+              backgroundColor: pressed ? theme.border : theme.surfaceSubtle,
             },
           ]}
         >
-          <Search size={18} color={theme.textSecondary} />
+          <Search size={19} color={theme.textSecondary} />
           <Text numberOfLines={1} style={[styles.searchPlaceholder, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
             দোয়া বা পরিস্থিতি খুঁজুন...
           </Text>
@@ -458,7 +457,7 @@ export default function HomeScreen() {
               <ChevronRight size={15} color={theme.primary} />
             </Pressable>
           </View>
-          <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={[styles.plainList, { borderTopColor: theme.border, borderBottomColor: theme.border }]}>
             {recommendedDuas.map((dua, idx) => (
               <DuaListItem
                 key={dua.id}
@@ -484,7 +483,7 @@ export default function HomeScreen() {
                 <ChevronRight size={15} color={theme.primary} />
               </Pressable>
             </View>
-            <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View style={[styles.plainList, { borderTopColor: theme.border, borderBottomColor: theme.border }]}>
               {contextualHighlight.deeds.map((deed, idx) => (
                 <DuaListItem
                   key={deed.id}
@@ -521,16 +520,17 @@ function QuickTile({
         }
         onPress();
       }}
-      style={[
-        styles.quickTile,
-        {
-          backgroundColor: theme.surface,
-          borderColor: theme.border,
-        },
-      ]}
+      style={styles.quickTile}
       accessibilityRole="button"
     >
-      <View style={[styles.quickIconBg, { backgroundColor: theme.surfaceSubtle }]}>{icon}</View>
+      <View
+        style={[
+          styles.quickIconBg,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
+        {icon}
+      </View>
       <Text style={[styles.quickLabel, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
         {label}
       </Text>
@@ -583,8 +583,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  districtPillText: { fontSize: 13, lineHeight: 18 },
-  dateLine: { fontSize: 13, lineHeight: 20 },
+  districtPillText: { fontSize: 14, lineHeight: 19 },
+  dateLine: { fontSize: 14, lineHeight: 21 },
   iconBtn: {
     width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,
@@ -603,77 +603,73 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   prayerCol: { flex: 1, gap: 2 },
-  prayerEyebrow: { fontSize: 13, lineHeight: 19 },
-  prayerMainTitle: { fontSize: 26, lineHeight: 34 },
-  prayerWindowText: { fontSize: 13, lineHeight: 19 },
+  prayerEyebrow: { fontSize: 14, lineHeight: 20 },
+  prayerMainTitle: { fontSize: 28, lineHeight: 36 },
+  prayerWindowText: { fontSize: 14, lineHeight: 20 },
   heroRightCol: { alignItems: 'flex-end', gap: 2 },
   timerText: { fontSize: 22, lineHeight: 30, fontVariant: ['tabular-nums'] },
-  nextPrayerMini: { fontSize: 13, lineHeight: 19 },
+  nextPrayerMini: { fontSize: 14, lineHeight: 20 },
   bodyContent: {
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.lg,
-    gap: SPACING.lg,
+    gap: SPACING.xl,
   },
   fivePrayerStrip: {
     flexDirection: 'row',
     borderWidth: 1,
-    borderRadius: RADII.md,
-    padding: SPACING.xs,
+    borderRadius: RADII.lg,
+    padding: SPACING.xs + 2,
     gap: SPACING.xs,
   },
   prayerSlot: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: SPACING.sm,
+    paddingVertical: SPACING.sm + 2,
     paddingHorizontal: 2,
     borderRadius: RADII.sm,
-    gap: 1,
+    gap: 2,
   },
-  slotName: { fontSize: 13, lineHeight: 18 },
-  slotPeriod: { fontSize: 11, lineHeight: 15 },
-  slotTime: { fontSize: 14, lineHeight: 20, fontVariant: ['tabular-nums'] },
+  slotName: { fontSize: 14, lineHeight: 19 },
+  slotPeriod: { fontSize: 12, lineHeight: 16 },
+  slotTime: { fontSize: 15, lineHeight: 21, fontVariant: ['tabular-nums'] },
   searchBar: {
-    minHeight: MIN_TOUCH_TARGET,
-    borderWidth: 1,
-    borderRadius: RADII.md,
-    paddingHorizontal: SPACING.md,
+    minHeight: MIN_TOUCH_TARGET + 4,
+    borderRadius: RADII.lg,
+    paddingHorizontal: SPACING.md + 2,
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
   },
   searchPlaceholder: { fontSize: 15, lineHeight: 22, flex: 1 },
-  quickGrid: { flexDirection: 'row', gap: SPACING.sm },
+  quickGrid: { flexDirection: 'row', gap: SPACING.xs },
   quickTile: {
-    flex: 1,
-    minHeight: 78,
-    borderWidth: 1,
-    borderRadius: RADII.md,
+    minHeight: 80,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: SPACING.xs,
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.xs,
+    gap: SPACING.xs + 2,
+    paddingVertical: SPACING.xs,
   },
   quickIconBg: {
-    width: 36,
-    height: 36,
-    borderRadius: RADII.sm,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  quickLabel: { fontSize: 13, lineHeight: 19, textAlign: 'center' },
+  quickLabel: { fontSize: 14, lineHeight: 20, textAlign: 'center' },
   section: { gap: SPACING.sm },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sectionTitle: { fontSize: 17, lineHeight: 25 },
+  sectionTitle: { fontSize: 18, lineHeight: 26 },
   seeAllBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    minHeight: MIN_TOUCH_TARGET - 8,
+    minHeight: MIN_TOUCH_TARGET,
     paddingVertical: SPACING.xs,
   },
-  seeAllText: { fontSize: 13, lineHeight: 20 },
+  seeAllText: { fontSize: 14, lineHeight: 20 },
   compactEmptyRow: {
     borderBottomWidth: 1,
     paddingVertical: SPACING.md,
@@ -682,29 +678,25 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: SPACING.sm,
   },
-  compactEmptyText: { fontSize: 13, lineHeight: 20, flex: 1 },
+  compactEmptyText: { fontSize: 14, lineHeight: 22, flex: 1 },
   plainList: {
+    marginHorizontal: -SPACING.lg,
     borderTopWidth: 1,
     borderBottomWidth: 1,
   },
-  listPanel: {
-    borderWidth: 1,
-    borderRadius: RADII.md,
-    overflow: 'hidden',
-  },
   fastRowCard: {
     borderWidth: 1,
-    borderRadius: RADII.md,
+    borderRadius: RADII.lg,
     paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
+    paddingVertical: SPACING.md + 2,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: SPACING.sm,
   },
-  fastMetaCol: { flex: 1, gap: 2 },
-  fastTitle: { fontSize: 15, lineHeight: 22 },
-  fastSub: { fontSize: 12, lineHeight: 19 },
-  badgePill: { paddingHorizontal: SPACING.sm, paddingVertical: SPACING.xs, borderRadius: RADII.sm },
-  badgePillText: { fontSize: 12, lineHeight: 18 },
+  fastMetaCol: { flex: 1, gap: 3 },
+  fastTitle: { fontSize: 16, lineHeight: 24 },
+  fastSub: { fontSize: 14, lineHeight: 21 },
+  badgePill: { paddingHorizontal: SPACING.sm + 2, paddingVertical: SPACING.xs + 2, borderRadius: RADII.sm },
+  badgePillText: { fontSize: 13, lineHeight: 19 },
 });
