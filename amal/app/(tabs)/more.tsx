@@ -16,6 +16,7 @@ import {
   Sliders,
   Sparkles,
 } from 'lucide-react-native';
+import { getCityDisplayBn } from '../../src/content/locations';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
@@ -35,7 +36,7 @@ export default function MoreScreen() {
   const worshipAndGuides: MenuItem[] = [
     {
       label: 'নামাজের সময় ও সেটিংস',
-      sub: `${prefs?.city === 'Dhaka' ? 'ঢাকা' : prefs?.city ?? 'ঢাকা'} • ওয়াক্ত শেষের রিমাইন্ডার`,
+      sub: `${getCityDisplayBn(prefs?.city ?? 'Dhaka')} • ওয়াক্ত শেষের রিমাইন্ডার`,
       route: '/tools/prayer-times',
       icon: <Clock size={18} color={theme.primary} />,
     },
@@ -152,8 +153,13 @@ export default function MoreScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
-      <View style={[styles.topBrandHeader, { backgroundColor: theme.primary }]}>
-        <Text style={[styles.title, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+      <View
+        style={[
+          styles.topBrandHeader,
+          { backgroundColor: theme.surface, borderBottomColor: theme.border },
+        ]}
+      >
+        <Text style={[styles.title, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
           আরও ও সেটিংস
         </Text>
       </View>
@@ -172,6 +178,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     minHeight: 56,
+    borderBottomWidth: 1,
     justifyContent: 'center',
   },
   scroll: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.lg, gap: SPACING.lg, paddingBottom: 32 },

@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import { useRouter } from 'expo-router';
 import { Bell, Compass } from 'lucide-react-native';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
+import { getCityDisplayBn } from '../../src/content/locations';
 import { calculatePrayerTimesForLocation, formatTimeBn } from '../../src/services/PrayerTimeService';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
@@ -45,20 +46,19 @@ export default function PrayerTimesScreen() {
   ];
 
   const reminder20m = prefs.notificationPreferences.prayerEndReminder20m ?? true;
-  const tzLabel = prefs.timezone === 'Asia/Dhaka' ? 'GMT+6' : prefs.timezone;
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <ScreenHeader
         title="নামাজের সময়সূচি"
-        subtitle={`${prefs.city === 'Dhaka' ? 'ঢাকা' : prefs.city} • ${formatBengaliDate(todayIso)} • ${tzLabel}`}
+        subtitle={`${getCityDisplayBn(prefs.city)} • ${formatBengaliDate(todayIso)}`}
         rightAction={
           <Pressable
             onPress={() => router.push('/tools/qibla')}
             style={styles.headerBtn}
             accessibilityLabel="কিবলার দিক"
           >
-            <Compass size={20} color={theme.primaryForeground} />
+            <Compass size={20} color={theme.primary} />
           </Pressable>
         }
       />

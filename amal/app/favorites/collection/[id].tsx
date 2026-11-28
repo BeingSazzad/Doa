@@ -68,7 +68,7 @@ export default function CollectionDetailsScreen() {
         title={collection.nameBn}
         rightAction={
           <Pressable onPress={handleDelete} style={styles.headerBtn} accessibilityLabel="সংগ্রহ মুছুন">
-            <Trash2 size={18} color={theme.primaryForeground} />
+            <Trash2 size={18} color={theme.error} />
           </Pressable>
         }
       />

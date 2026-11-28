@@ -149,8 +149,13 @@ export default function FastingScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
-      <View style={[styles.brandHeader, { backgroundColor: theme.primary }]}>
-        <Text style={[styles.title, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+      <View
+        style={[
+          styles.brandHeader,
+          { backgroundColor: theme.surface, borderBottomColor: theme.border },
+        ]}
+      >
+        <Text style={[styles.title, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
           নফল রোজা ও হিজরি ক্যালেন্ডার
         </Text>
       </View>
@@ -603,6 +608,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     minHeight: 56,
+    borderBottomWidth: 1,
     justifyContent: 'center',
   },
   topHeader: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md, borderBottomWidth: 1 },

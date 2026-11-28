@@ -152,8 +152,8 @@ export default function DuaDetailsScreen() {
             >
               <Bookmark
                 size={20}
-                color={theme.primaryForeground}
-                fill={isFav ? theme.primaryForeground : 'none'}
+                color={theme.primary}
+                fill={isFav ? theme.primary : 'none'}
               />
             </Pressable>
             <Pressable
@@ -161,7 +161,7 @@ export default function DuaDetailsScreen() {
               style={styles.headerIconBtn}
               accessibilityLabel="আরও অপশন"
             >
-              <MoreVertical size={20} color={theme.primaryForeground} />
+              <MoreVertical size={20} color={theme.textPrimary} />
             </Pressable>
           </View>
         }

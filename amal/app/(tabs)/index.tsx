@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   Bell,
@@ -7,11 +7,13 @@ import {
   Clock,
   Compass,
   Heart,
+  MapPin,
   Search,
   Sparkles,
 } from 'lucide-react-native';
 import { DuaListItem } from '../../src/components/DuaListItem';
 import { NoticeBanner } from '../../src/components/NoticeBanner';
+import { getCityDisplayBn } from '../../src/content/locations';
 import {
   getContextualDeedsForTime,
   getPersonalizedDuas,
@@ -19,7 +21,12 @@ import {
   getVisibleFastingRules,
 } from '../../src/repositories/AmalRepository';
 import { generateUpcomingFastingOccurrences } from '../../src/services/FastingCalendarService';
-import { calculatePrayerTimesForLocation, formatCompactTimeBn, formatTimeBn } from '../../src/services/PrayerTimeService';
+import {
+  calculatePrayerTimesForLocation,
+  formatCompactTimeBn,
+  formatTimeBn,
+  formatTimePeriodBn,
+} from '../../src/services/PrayerTimeService';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
@@ -129,28 +136,49 @@ export default function HomeScreen() {
       style={[styles.root, { backgroundColor: theme.background }]}
       contentContainerStyle={styles.outerScroll}
     >
-      {/* Top Emerald Anchor + Dominant Prayer Hierarchy */}
-      <View style={[styles.heroBand, { backgroundColor: theme.primary }]}>
+      {/* Top Emerald Mosque Hero (Home Only) */}
+      <ImageBackground
+        source={require('../../assets/images/home-hero-bg.jpg')}
+        resizeMode="cover"
+        style={[styles.heroBand, { backgroundColor: theme.primary }]}
+      >
+        <View pointerEvents="none" style={styles.heroScrim} />
         <View style={styles.headerRow}>
           <View style={styles.headerTextCol}>
-            <Text style={[styles.greeting, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-              আমল
-            </Text>
-            <Text style={[styles.dateLine, { color: theme.primaryForeground, opacity: 0.88, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
-              আসসালামু আলাইকুম • {bdHijri.formattedBn} • {formatBengaliDate(todayIso)} ({prefs.city === 'Dhaka' ? 'ঢাকা' : prefs.city})
+            <View style={styles.titleDistrictRow}>
+              <Text style={[styles.greeting, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+                আমল
+              </Text>
+              <Pressable
+                onPress={() => router.push('/settings/personalization')}
+                style={styles.districtPill}
+                accessibilityRole="button"
+                accessibilityLabel="জেলা পরিবর্তন করুন"
+              >
+                <MapPin size={13} color={theme.primaryForeground} />
+                <Text
+                  numberOfLines={1}
+                  style={[styles.districtPillText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliMedium }]}
+                >
+                  {getCityDisplayBn(prefs.city)}
+                </Text>
+              </Pressable>
+            </View>
+            <Text style={[styles.dateLine, { color: theme.primaryForeground, opacity: 0.92, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+              আসসালামু আলাইকুম • {bdHijri.formattedBn} • {formatBengaliDate(todayIso)}
             </Text>
           </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="রিমাইন্ডার ও নোটিফিকেশন"
             onPress={() => router.push('/reminders')}
-            style={[styles.iconBtn, { backgroundColor: theme.secondary }]}
+            style={styles.iconBtn}
           >
             <Bell size={20} color={theme.primaryForeground} />
           </Pressable>
         </View>
 
-        <View style={[styles.heroDivider, { backgroundColor: theme.secondary }]} />
+        <View style={styles.heroDivider} />
 
         <Pressable
           onPress={() => router.push('/tools/prayer-times')}
@@ -159,13 +187,13 @@ export default function HomeScreen() {
           style={({ pressed }) => [styles.heroPrayerRow, { opacity: pressed ? 0.88 : 1 }]}
         >
           <View style={styles.prayerCol}>
-            <Text style={[styles.prayerEyebrow, { color: theme.primaryForeground, opacity: 0.85, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+            <Text style={[styles.prayerEyebrow, { color: theme.primaryForeground, opacity: 0.88, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
               এখনকার ওয়াক্ত
             </Text>
             <Text style={[styles.prayerMainTitle, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
               {prayer.currentPrayerNameBn}
             </Text>
-            <Text style={[styles.prayerWindowText, { color: theme.primaryForeground, opacity: 0.9, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+            <Text style={[styles.prayerWindowText, { color: theme.primaryForeground, opacity: 0.94, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
               {prayer.windowEndRemainingBn}
             </Text>
           </View>
@@ -173,16 +201,16 @@ export default function HomeScreen() {
             <Text style={[styles.timerText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
               {prayer.countdownDigitalBn}
             </Text>
-            <Text style={[styles.nextPrayerMini, { color: theme.primaryForeground, opacity: 0.88, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
+            <Text style={[styles.nextPrayerMini, { color: theme.primaryForeground, opacity: 0.92, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
               পরবর্তী: {prayer.nextPrayerNameBn} • {formatTimeBn(prayer.nextPrayerTime, prefs.timezone)}
             </Text>
           </View>
         </Pressable>
-      </View>
+      </ImageBackground>
 
       {/* Main Content Flow */}
       <View style={styles.bodyContent}>
-        {/* Five Daily Prayers At-a-Glance Strip (GMT+6) */}
+        {/* Five Daily Prayers At-a-Glance Strip (12h Everyday Bengali) */}
         <Pressable
           onPress={() => router.push('/tools/prayer-times')}
           accessibilityRole="button"
@@ -196,7 +224,13 @@ export default function HomeScreen() {
                 key={slot.name}
                 style={[
                   styles.prayerSlot,
-                  isActive ? { backgroundColor: theme.surfaceSubtle } : null,
+                  isActive
+                    ? {
+                        backgroundColor: theme.surfaceSubtle,
+                        borderColor: theme.primary,
+                        borderWidth: 1,
+                      }
+                    : null,
                 ]}
               >
                 <Text
@@ -210,6 +244,18 @@ export default function HomeScreen() {
                   ]}
                 >
                   {slot.name}
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.slotPeriod,
+                    {
+                      color: isActive ? theme.primary : theme.textMuted,
+                      fontFamily: FONT_FAMILIES.bengaliRegular,
+                    },
+                  ]}
+                >
+                  {formatTimePeriodBn(slot.time, prefs.timezone)}
                 </Text>
                 <Text
                   numberOfLines={1}
@@ -458,10 +504,20 @@ const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden' },
   outerScroll: { paddingBottom: SPACING.xxxl },
   heroBand: {
+    position: 'relative',
+    overflow: 'hidden',
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.md,
     paddingBottom: SPACING.lg,
     gap: SPACING.md,
+  },
+  heroScrim: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(13, 52, 39, 0.44)',
   },
   headerRow: {
     flexDirection: 'row',
@@ -469,17 +525,39 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: SPACING.sm,
   },
-  headerTextCol: { flex: 1, gap: 2 },
-  greeting: { fontSize: 22, lineHeight: 30 },
-  dateLine: { fontSize: 12, lineHeight: 19 },
+  headerTextCol: { flex: 1, gap: 4 },
+  titleDistrictRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
+  },
+  greeting: { fontSize: 24, lineHeight: 32 },
+  districtPill: {
+    minHeight: 30,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: RADII.full,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  districtPillText: { fontSize: 13, lineHeight: 18 },
+  dateLine: { fontSize: 13, lineHeight: 20 },
   iconBtn: {
     width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,
     borderRadius: RADII.full,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(232, 201, 135, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroDivider: { height: 1, opacity: 0.45 },
+  heroDivider: { height: 1, backgroundColor: 'rgba(232, 201, 135, 0.32)' },
   heroPrayerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -487,12 +565,12 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   prayerCol: { flex: 1, gap: 2 },
-  prayerEyebrow: { fontSize: 12, lineHeight: 18 },
-  prayerMainTitle: { fontSize: 22, lineHeight: 30 },
-  prayerWindowText: { fontSize: 12, lineHeight: 18 },
+  prayerEyebrow: { fontSize: 13, lineHeight: 19 },
+  prayerMainTitle: { fontSize: 26, lineHeight: 34 },
+  prayerWindowText: { fontSize: 13, lineHeight: 19 },
   heroRightCol: { alignItems: 'flex-end', gap: 2 },
-  timerText: { fontSize: 20, lineHeight: 28, fontVariant: ['tabular-nums'] },
-  nextPrayerMini: { fontSize: 12, lineHeight: 18 },
+  timerText: { fontSize: 22, lineHeight: 30, fontVariant: ['tabular-nums'] },
+  nextPrayerMini: { fontSize: 13, lineHeight: 19 },
   bodyContent: {
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.lg,
@@ -512,10 +590,11 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     paddingHorizontal: 2,
     borderRadius: RADII.sm,
-    gap: 2,
+    gap: 1,
   },
-  slotName: { fontSize: 12, lineHeight: 17 },
-  slotTime: { fontSize: 12, lineHeight: 17, fontVariant: ['tabular-nums'] },
+  slotName: { fontSize: 13, lineHeight: 18 },
+  slotPeriod: { fontSize: 11, lineHeight: 15 },
+  slotTime: { fontSize: 14, lineHeight: 20, fontVariant: ['tabular-nums'] },
   searchBar: {
     minHeight: MIN_TOUCH_TARGET,
     borderWidth: 1,
@@ -525,11 +604,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACING.sm,
   },
-  searchPlaceholder: { fontSize: 14, lineHeight: 21, flex: 1 },
+  searchPlaceholder: { fontSize: 15, lineHeight: 22, flex: 1 },
   quickGrid: { flexDirection: 'row', gap: SPACING.sm },
   quickTile: {
     flex: 1,
-    minHeight: 76,
+    minHeight: 78,
     borderWidth: 1,
     borderRadius: RADII.md,
     alignItems: 'center',
@@ -545,7 +624,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  quickLabel: { fontSize: 12, lineHeight: 18, textAlign: 'center' },
+  quickLabel: { fontSize: 13, lineHeight: 19, textAlign: 'center' },
   section: { gap: SPACING.sm },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sectionTitle: { fontSize: 17, lineHeight: 25 },

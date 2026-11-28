@@ -13,6 +13,7 @@ import {
 } from 'lucide-react-native';
 import { AnimatedProgress } from '../../src/components/motion';
 import { EmptyState } from '../../src/components/EmptyState';
+import { formatHhmm12Bn } from '../../src/services/PrayerTimeService';
 import { useAppStore } from '../../src/stores/useAppStore';
 import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
@@ -59,22 +60,27 @@ export default function MyAmalScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
-      <View style={[styles.brandHeader, { backgroundColor: theme.primary }]}>
+      <View
+        style={[
+          styles.brandHeader,
+          { backgroundColor: theme.surface, borderBottomColor: theme.border },
+        ]}
+      >
         <View style={styles.brandTextCol}>
-          <Text style={[styles.title, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+          <Text style={[styles.title, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
             আমার আমল
           </Text>
-          <Text style={[styles.sub, { color: theme.primaryForeground, opacity: 0.88, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
+          <Text style={[styles.sub, { color: theme.textSecondary, fontFamily: FONT_FAMILIES.bengaliRegular }]}>
             আজ সম্পন্ন: {toBengaliDigits(stats.completedToday)} / {toBengaliDigits(stats.routines.length)} • ব্যক্তিগত রেকর্ড
           </Text>
         </View>
         <Pressable
           onPress={() => router.push('/amal/edit')}
-          style={[styles.addBtn, { backgroundColor: theme.surface }]}
+          style={[styles.addBtn, { backgroundColor: theme.primary }]}
           accessibilityLabel="নতুন আমল যোগ করুন"
         >
-          <Plus size={18} color={theme.primary} />
-          <Text style={[styles.addBtnText, { color: theme.primary, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
+          <Plus size={18} color={theme.primaryForeground} />
+          <Text style={[styles.addBtnText, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliSemiBold }]}>
             নতুন
           </Text>
         </Pressable>
@@ -203,7 +209,7 @@ export default function MyAmalScreen() {
                       {routine.recurrence === 'fridays' ? 'প্রতি জুমা • ' : ''}
                       {toBengaliDigits(currentCount)} / {toBengaliDigits(routine.targetCount)} •{' '}
                       {routine.isSunnahPrescribed ? 'সুন্নাহ নির্ধারিত' : 'ব্যক্তিগত লক্ষ্য'}
-                      {routine.reminderTimeHhmm ? ` • ${routine.reminderTimeHhmm}` : ''}
+                      {routine.reminderTimeHhmm ? ` • ${formatHhmm12Bn(routine.reminderTimeHhmm)}` : ''}
                     </Text>
                   </View>
                 </Pressable>
@@ -289,6 +295,7 @@ const styles = StyleSheet.create({
   brandHeader: {
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
+    borderBottomWidth: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -297,16 +304,16 @@ const styles = StyleSheet.create({
   brandTextCol: { flex: 1, gap: 2 },
   scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 32 },
   title: { fontSize: 20, lineHeight: 30 },
-  sub: { fontSize: 12, lineHeight: 19 },
+  sub: { fontSize: 13, lineHeight: 20 },
   addBtn: {
-    minHeight: MIN_TOUCH_TARGET - 4,
+    minHeight: MIN_TOUCH_TARGET - 2,
     paddingHorizontal: SPACING.md,
     borderRadius: RADII.sm,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
   },
-  addBtnText: { fontSize: 13 },
+  addBtnText: { fontSize: 14 },
   bentoGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -328,25 +335,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  bentoTitle: { fontSize: 14, lineHeight: 21 },
-  bentoMeta: { fontSize: 12, lineHeight: 18 },
+  bentoTitle: { fontSize: 15, lineHeight: 22 },
+  bentoMeta: { fontSize: 13, lineHeight: 19 },
   progressHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: SPACING.xs,
   },
-  progressCount: { fontSize: 12, lineHeight: 18 },
+  progressCount: { fontSize: 13, lineHeight: 19 },
   sectionTitle: { fontSize: 16, lineHeight: 25 },
   listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
   routineRow: { padding: SPACING.md, gap: 6 },
   routineMain: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH_TARGET },
   routineText: { flex: 1, gap: 2 },
-  routineTitle: { fontSize: 15, lineHeight: 23 },
-  routineMeta: { fontSize: 12, lineHeight: 19 },
-  routineActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 },
-  iconBtn: { minWidth: 38, minHeight: 36, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  openText: { fontSize: 12 },
+  routineTitle: { fontSize: 16, lineHeight: 24 },
+  routineMeta: { fontSize: 13, lineHeight: 20 },
+  routineActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8 },
+  iconBtn: { minWidth: 42, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  openText: { fontSize: 13 },
   emptyHistory: { borderWidth: 1, borderRadius: RADII.md, padding: SPACING.lg },
   histRow: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md, gap: 2 },
   histTitle: { fontSize: 14, lineHeight: 22 },

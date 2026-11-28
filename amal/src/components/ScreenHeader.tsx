@@ -18,7 +18,7 @@ export function ScreenHeader({
   subtitle,
   showBack = true,
   rightAction,
-  tone = 'brand',
+  tone = 'surface',
 }: ScreenHeaderProps) {
   const router = useRouter();
   const theme = useTheme();

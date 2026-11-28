@@ -156,7 +156,7 @@ export const DEFAULT_TASBIH_SESSIONS: TasbihSession[] = [
     arabicText: 'أَسْتَغْفِرُ اللَّهَ',
     pronunciationBn: 'আস্তাগফিরুল্লাহ',
     meaningBn: 'আমি আল্লাহর কাছে ক্ষমা প্রার্থনা করছি',
-    referenceBn: 'সহীহ মুসলিম ৪৯১ (সালামের পর ৩ বার ও সাধারণ ইস্তিগফার)',
+    referenceBn: 'সহীহ মুসলিম ৫৯১ (সালামের পর ৩ বার ও সাধারণ ইস্তিগফার)',
     currentCount: 0,
     targetCount: 100,
     isSunnahTarget: false,

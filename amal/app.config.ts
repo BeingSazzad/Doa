@@ -14,6 +14,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     bundleIdentifier: 'app.amal.islamic',
     infoPlist: {
       UIBackgroundModes: ['audio'],
+      NSLocationWhenInUseUsageDescription:
+        'আপনার জেলার সঠিক নামাজ ও ইফতারের সময় নির্ণয়ের জন্য অবস্থান প্রয়োজন।',
     },
   },
   android: {
@@ -30,6 +32,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'android.permission.SCHEDULE_EXACT_ALARM',
       'android.permission.RECEIVE_BOOT_COMPLETED',
       'android.permission.VIBRATE',
+      'android.permission.ACCESS_COARSE_LOCATION',
+      'android.permission.ACCESS_FINE_LOCATION',
     ],
     predictiveBackGestureEnabled: true,
     softwareKeyboardLayoutMode: 'pan',
@@ -68,6 +72,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     'expo-localization',
     'expo-font',
+    [
+      'expo-location',
+      {
+        locationWhenInUsePermission:
+          'আপনার জেলার সঠিক নামাজ ও ইফতারের সময় নির্ণয়ের জন্য অবস্থান প্রয়োজন।',
+      },
+    ],
   ],
   experiments: {
     typedRoutes: true,

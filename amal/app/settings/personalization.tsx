@@ -1,10 +1,11 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Check } from 'lucide-react-native';
+import { BangladeshDistrictPicker } from '../../src/components/BangladeshDistrictPicker';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { SUPPORTED_LOCATIONS } from '../../src/content/locations';
+import type { CityLocation } from '../../src/content/locations';
 import { useAppStore } from '../../src/stores/useAppStore';
-import { FONT_FAMILIES, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
+import { FONT_FAMILIES, RADII, SPACING } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 
 export default function PersonalizationSettingsScreen() {
@@ -12,16 +13,32 @@ export default function PersonalizationSettingsScreen() {
   const snapshot = useAppStore((s) => s.snapshot);
   const toggleInterest = useAppStore((s) => s.toggleInterest);
   const updatePreferences = useAppStore((s) => s.updatePreferences);
+  const detectAndSetLocation = useAppStore((s) => s.detectAndSetLocation);
 
   if (!snapshot) return null;
   const selectedSet = new Set(snapshot.userPreferences.selectedInterests);
 
+  const handleSelectDistrict = async (loc: CityLocation) => {
+    await updatePreferences({
+      country: loc.country,
+      city: loc.city,
+      latitude: loc.latitude,
+      longitude: loc.longitude,
+      timezone: loc.timezone,
+    });
+  };
+
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
-      <ScreenHeader title="আগ্রহ ও অবস্থান" />
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
-          ব্যক্তিগত আগ্রহসমূহ (আপনার জন্য সেকশনের জন্য)
+      <ScreenHeader title="আগ্রহ ও জেলা" />
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <Text
+          style={[
+            styles.sectionTitle,
+            { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold },
+          ]}
+        >
+          ব্যক্তিগত আগ্রহসমূহ
         </Text>
         <View style={styles.chipGrid}>
           {snapshot.interests.map((item) => {
@@ -55,43 +72,19 @@ export default function PersonalizationSettingsScreen() {
           })}
         </View>
 
-        <Text style={[styles.sectionTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold, marginTop: 8 }]}>
-          শহর ও টাইমজোন
+        <Text
+          style={[
+            styles.sectionTitle,
+            { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold, marginTop: 8 },
+          ]}
+        >
+          আপনার জেলা (বাংলাদেশ)
         </Text>
-        <View style={[styles.listPanel, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          {SUPPORTED_LOCATIONS.map((loc, idx) => {
-            const active =
-              snapshot.userPreferences.city === loc.city &&
-              snapshot.userPreferences.country === loc.country;
-            return (
-              <Pressable
-                key={loc.id}
-                onPress={() =>
-                  void updatePreferences({
-                    country: loc.country,
-                    city: loc.city,
-                    latitude: loc.latitude,
-                    longitude: loc.longitude,
-                    timezone: loc.timezone,
-                  })
-                }
-                style={[
-                  styles.cityRow,
-                  {
-                    borderBottomColor: theme.border,
-                    borderBottomWidth: idx < SUPPORTED_LOCATIONS.length - 1 ? 1 : 0,
-                    backgroundColor: active ? theme.surfaceSubtle : 'transparent',
-                  },
-                ]}
-              >
-                <Text style={[styles.cityName, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliMedium }]}>
-                  {loc.cityBn} ({loc.countryBn})
-                </Text>
-                {active ? <Check size={18} color={theme.primary} /> : null}
-              </Pressable>
-            );
-          })}
-        </View>
+        <BangladeshDistrictPicker
+          selectedCity={snapshot.userPreferences.city}
+          onSelectDistrict={handleSelectDistrict}
+          onDetectLocation={() => detectAndSetLocation({ requestPermission: true })}
+        />
       </ScrollView>
     </View>
   );
@@ -100,7 +93,7 @@ export default function PersonalizationSettingsScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { padding: SPACING.lg, gap: SPACING.md, paddingBottom: 32 },
-  sectionTitle: { fontSize: 15, lineHeight: 24 },
+  sectionTitle: { fontSize: 16, lineHeight: 24 },
   chipGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     minHeight: 42,
@@ -111,14 +104,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
-  chipText: { fontSize: 13 },
-  listPanel: { borderWidth: 1, borderRadius: RADII.md, overflow: 'hidden' },
-  cityRow: {
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: SPACING.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  cityName: { fontSize: 14 },
+  chipText: { fontSize: 14 },
 });

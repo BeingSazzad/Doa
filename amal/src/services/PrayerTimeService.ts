@@ -149,15 +149,39 @@ export function calculatePrayerTimesForLocation(
   };
 }
 
+export function getPeriodLabelBn(hour24: number, minute = 0): string {
+  if (hour24 >= 4 && hour24 < 6) return 'ভোর';
+  if (hour24 >= 6 && hour24 < 12) return 'সকাল';
+  if (hour24 >= 12 && hour24 < 15) return 'দুপুর';
+  if (hour24 >= 15 && (hour24 < 17 || (hour24 === 17 && minute < 30))) return 'বিকাল';
+  if (hour24 === 17 || hour24 === 18) return 'সন্ধ্যা';
+  return 'রাত';
+}
+
 export function formatTimeBn(date: Date, timezone = DEFAULT_TIMEZONE): string {
   const { hour, minute } = getDatePartsInTimeZone(date, timezone);
-  const period = hour >= 12 ? 'অপরাহ্ণ' : 'পূর্বাহ্ণ';
+  const period = getPeriodLabelBn(hour, minute);
   const hour12 = hour % 12 === 0 ? 12 : hour % 12;
-  return `${toBengaliDigits(hour12)}:${toBengaliDigits(String(minute).padStart(2, '0'))} ${period}`;
+  return `${period} ${toBengaliDigits(hour12)}:${toBengaliDigits(String(minute).padStart(2, '0'))}`;
+}
+
+export function formatTimePeriodBn(date: Date, timezone = DEFAULT_TIMEZONE): string {
+  const { hour, minute } = getDatePartsInTimeZone(date, timezone);
+  return getPeriodLabelBn(hour, minute);
 }
 
 export function formatCompactTimeBn(date: Date, timezone = DEFAULT_TIMEZONE): string {
   const { hour, minute } = getDatePartsInTimeZone(date, timezone);
   const hour12 = hour % 12 === 0 ? 12 : hour % 12;
   return `${toBengaliDigits(hour12)}:${toBengaliDigits(String(minute).padStart(2, '0'))}`;
+}
+
+export function formatHhmm12Bn(hhmm: string): string {
+  const [hhStr, mmStr] = hhmm.split(':');
+  const hh = Number(hhStr);
+  const mm = Number(mmStr);
+  if (Number.isNaN(hh) || Number.isNaN(mm)) return hhmm;
+  const period = getPeriodLabelBn(hh, mm);
+  const hour12 = hh % 12 === 0 ? 12 : hh % 12;
+  return `${period} ${toBengaliDigits(hour12)}:${toBengaliDigits(String(mm).padStart(2, '0'))}`;
 }

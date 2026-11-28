@@ -73,10 +73,10 @@ export const RADII = {
 } as const;
 
 export const FONT_FAMILIES = {
-  bengaliRegular: 'HindSiliguri_400Regular',
-  bengaliMedium: 'HindSiliguri_500Medium',
-  bengaliSemiBold: 'HindSiliguri_600SemiBold',
-  bengaliBold: 'HindSiliguri_700Bold',
+  bengaliRegular: 'AnekBangla_400Regular',
+  bengaliMedium: 'AnekBangla_500Medium',
+  bengaliSemiBold: 'AnekBangla_600SemiBold',
+  bengaliBold: 'AnekBangla_700Bold',
   arabicRegular: 'NotoNaskhArabic_400Regular',
   arabicMedium: 'NotoNaskhArabic_500Medium',
   arabicBold: 'NotoNaskhArabic_700Bold',

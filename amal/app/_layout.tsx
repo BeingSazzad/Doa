@@ -1,16 +1,16 @@
 import '../global.css';
-import React, { Component, useCallback, useEffect, useState } from 'react';
+import React, { Component, useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import {
-  HindSiliguri_400Regular,
-  HindSiliguri_500Medium,
-  HindSiliguri_600SemiBold,
-  HindSiliguri_700Bold,
-} from '@expo-google-fonts/hind-siliguri';
+  AnekBangla_400Regular,
+  AnekBangla_500Medium,
+  AnekBangla_600SemiBold,
+  AnekBangla_700Bold,
+} from '@expo-google-fonts/anek-bangla';
 import {
   NotoNaskhArabic_400Regular,
   NotoNaskhArabic_500Medium,
@@ -67,13 +67,15 @@ export default function RootLayout() {
   const theme = useTheme();
   const initialized = useAppStore((s) => s.initialized);
   const bootstrap = useAppStore((s) => s.bootstrap);
+  const detectAndSetLocation = useAppStore((s) => s.detectAndSetLocation);
   const [bootError, setBootError] = useState<string | null>(null);
+  const locationPromptedRef = useRef(false);
 
   const [fontsLoaded] = useFonts({
-    HindSiliguri_400Regular,
-    HindSiliguri_500Medium,
-    HindSiliguri_600SemiBold,
-    HindSiliguri_700Bold,
+    AnekBangla_400Regular,
+    AnekBangla_500Medium,
+    AnekBangla_600SemiBold,
+    AnekBangla_700Bold,
     NotoNaskhArabic_400Regular,
     NotoNaskhArabic_500Medium,
     NotoNaskhArabic_700Bold,
@@ -94,6 +96,14 @@ export default function RootLayout() {
       setBootError('অফলাইন ডেটাবেস চালু করতে সমস্যা হয়েছে।');
     });
   }, [bootstrap]);
+
+  useEffect(() => {
+    if (!initialized || Platform.OS === 'web' || locationPromptedRef.current) {
+      return;
+    }
+    locationPromptedRef.current = true;
+    void detectAndSetLocation({ requestPermission: true });
+  }, [initialized, detectAndSetLocation]);
 
   useEffect(() => {
     if (Platform.OS === 'web') return;

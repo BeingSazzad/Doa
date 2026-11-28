@@ -60,7 +60,7 @@ export default function VirtuousDeedsScreen() {
             style={styles.headerBtn}
             accessibilityLabel="আমল খুঁজুন"
           >
-            <Search size={20} color={theme.primaryForeground} />
+            <Search size={20} color={theme.primary} />
           </Pressable>
         }
       />

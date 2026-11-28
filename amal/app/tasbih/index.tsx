@@ -94,14 +94,14 @@ export default function DigitalTasbihScreen() {
               style={styles.iconBtn}
               accessibilityLabel="ব্যক্তিগত জিকির যোগ করুন"
             >
-              <Plus size={20} color={theme.primaryForeground} />
+              <Plus size={20} color={theme.primary} />
             </Pressable>
             <Pressable
               onPress={() => router.push('/tasbih/history')}
               style={styles.iconBtn}
               accessibilityLabel="তাসবিহ ইতিহাস"
             >
-              <History size={20} color={theme.primaryForeground} />
+              <History size={20} color={theme.textPrimary} />
             </Pressable>
           </View>
         }

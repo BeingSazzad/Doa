@@ -4,6 +4,10 @@ import { amalDb, type DatabaseSnapshot } from '../database/AmalDatabase';
 import { downloadAudioOffline, removeOfflineAudioFile } from '../services/AudioService';
 import { remapPlansForCalendarOverride } from '../services/FastingCalendarService';
 import {
+  detectCurrentBangladeshLocation,
+  type LocationDetectResult,
+} from '../services/LocationService';
+import {
   getNotificationPermissionState,
   requestNotificationPermission,
   syncAllNotificationsWithOS,
@@ -45,6 +49,9 @@ interface AppStoreState {
 
   // Preferences & Personalization
   updatePreferences: (patch: Partial<UserPreferences>) => Promise<void>;
+  detectAndSetLocation: (options?: {
+    requestPermission?: boolean;
+  }) => Promise<LocationDetectResult>;
   toggleInterest: (interestId: string) => Promise<void>;
   requestNotifications: () => Promise<NotificationPermissionState>;
 
@@ -178,6 +185,20 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       snapshot: cloneSnap(synced),
       notificationPermission: syncRes.permissionState,
     });
+  },
+
+  detectAndSetLocation: async (options) => {
+    const res = await detectCurrentBangladeshLocation(options);
+    if (res.ok && res.district) {
+      await get().updatePreferences({
+        country: 'BD',
+        city: res.district.city,
+        latitude: res.latitude ?? res.district.latitude,
+        longitude: res.longitude ?? res.district.longitude,
+        timezone: 'Asia/Dhaka',
+      });
+    }
+    return res;
   },
 
   toggleInterest: async (interestId) => {

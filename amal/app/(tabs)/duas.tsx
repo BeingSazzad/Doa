@@ -35,8 +35,13 @@ export default function DuaCategoriesScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
-      <View style={[styles.brandHeader, { backgroundColor: theme.primary }]}>
-        <Text style={[styles.pageTitle, { color: theme.primaryForeground, fontFamily: FONT_FAMILIES.bengaliBold }]}>
+      <View
+        style={[
+          styles.brandHeader,
+          { backgroundColor: theme.surface, borderBottomColor: theme.border },
+        ]}
+      >
+        <Text style={[styles.pageTitle, { color: theme.textPrimary, fontFamily: FONT_FAMILIES.bengaliBold }]}>
           দোয়া
         </Text>
         <Pressable
@@ -45,7 +50,7 @@ export default function DuaCategoriesScreen() {
           accessibilityRole="button"
           accessibilityLabel="দোয়া খুঁজুন"
         >
-          <Search size={20} color={theme.primaryForeground} />
+          <Search size={20} color={theme.primary} />
         </Pressable>
       </View>
 
@@ -223,6 +228,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
     minHeight: 56,
+    borderBottomWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
