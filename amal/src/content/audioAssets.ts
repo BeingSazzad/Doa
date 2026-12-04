@@ -69,10 +69,14 @@ export const AUDIO_ASSETS: AudioAsset[] = [
     'Surah Ibrahim 14:40-41 — complete verses'
   ),
   quranAsset(
-    'audio-quran-three-quls-opening',
+    'audio-quran-three-quls',
     'dua-three-quls-protection',
-    ['112001', '113001', '114001'],
-    'Surah Al-Ikhlas 112:1, Al-Falaq 113:1, An-Nas 114:1'
+    [
+      '112000', '112001', '112002', '112003', '112004',
+      '113000', '113001', '113002', '113003', '113004', '113005',
+      '114000', '114001', '114002', '114003', '114004', '114005', '114006',
+    ],
+    'Surah Al-Ikhlas 112:1-4, Al-Falaq 113:1-5, An-Nas 114:1-6 — complete surahs with Basmala'
   ),
 
   // Verified Hisn al-Muslim Prophetic & Quranic Supplications

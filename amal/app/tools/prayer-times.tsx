@@ -84,7 +84,7 @@ export default function PrayerTimesScreen() {
 
   const rows = [
     { name: 'ফজর (সেহরির শেষ)', start: prayer.fajr, end: prayer.sunrise },
-    { name: 'যোহর', start: prayer.dhuhr, end: prayer.asr },
+    { name: prayer.middayNameBn, start: prayer.dhuhr, end: prayer.asr },
     { name: 'আসর (উত্তম সময়)', start: prayer.asr, end: prayer.asrPreferredEnd },
     { name: 'মাগরিব (ইফতার)', start: prayer.maghrib, end: prayer.isha },
     { name: 'ইশা (উত্তম সময়)', start: prayer.isha, end: prayer.middleOfNight },

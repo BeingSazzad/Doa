@@ -154,7 +154,7 @@ export default function HomeScreen() {
   const contextualHighlight = snapshot ? getContextualDeedsForTime(snapshot, contentMode, nowTick) : null;
   const fiveSlots = [
     { name: 'ফজর', time: prayer.fajr },
-    { name: 'যোহর', time: prayer.dhuhr },
+    { name: prayer.middayNameBn, time: prayer.dhuhr },
     { name: 'আসর', time: prayer.asr },
     { name: 'মাগরিব', time: prayer.maghrib },
     { name: 'ইশা', time: prayer.isha },

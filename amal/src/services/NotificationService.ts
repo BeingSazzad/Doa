@@ -7,7 +7,19 @@ import type {
   UserPreferences,
 } from '../types/domain';
 import { addDaysIso, parseIsoDateLocal, toBengaliDigits, toIsoDateInTimeZone } from '../utils/bengali';
-import { calculatePrayerTimesForLocation } from './PrayerTimeService';
+import { calculatePrayerTimesForLocation, type PrayerTimesSnapshot } from './PrayerTimeService';
+
+/** Prayer windows for the end-of-window reminder. On Friday the midday window
+ *  is Jumu'ah (snapshot.middayNameBn), never যোহর. */
+function prayerEndWindows(dayTimes: PrayerTimesSnapshot): { nameBn: string; endTime: Date }[] {
+  return [
+    { nameBn: 'ফজর', endTime: dayTimes.sunrise },
+    { nameBn: dayTimes.middayNameBn, endTime: dayTimes.asr },
+    { nameBn: 'আসর', endTime: dayTimes.asrPreferredEnd },
+    { nameBn: 'মাগরিব', endTime: dayTimes.isha },
+    { nameBn: 'ইশা (উত্তম সময়)', endTime: dayTimes.middleOfNight },
+  ];
+}
 
 export type NotificationPermissionState = 'granted' | 'denied' | 'undetermined' | 'unsupported';
 
@@ -314,13 +326,7 @@ function buildStaticReminderRecords(
       const targetDay = isoToTargetNoonDate(addDaysIso(baseIso, dayOffset));
       if (!targetDay) continue;
       const dayTimes = calculatePrayerTimesForLocation(prefs, targetDay);
-      const windows: { nameBn: string; endTime: Date }[] = [
-        { nameBn: 'ফজর', endTime: dayTimes.sunrise },
-        { nameBn: 'যোহর', endTime: dayTimes.asr },
-        { nameBn: 'আসর', endTime: dayTimes.asrPreferredEnd },
-        { nameBn: 'মাগরিব', endTime: dayTimes.isha },
-        { nameBn: 'ইশা (উত্তম সময়)', endTime: dayTimes.middleOfNight },
-      ];
+      const windows = prayerEndWindows(dayTimes);
       for (const w of windows) {
         const triggerDate = new Date(w.endTime.getTime() - 20 * 60000);
         if (triggerDate.getTime() <= now.getTime()) continue;
@@ -487,13 +493,7 @@ export async function syncAllNotificationsWithOS(
       const targetDay = isoToTargetNoonDate(addDaysIso(baseIso, dayOffset));
       if (!targetDay) continue;
       const dayTimes = calculatePrayerTimesForLocation(prefs, targetDay);
-      const windows: { nameBn: string; endTime: Date }[] = [
-        { nameBn: 'ফজর', endTime: dayTimes.sunrise },
-        { nameBn: 'যোহর', endTime: dayTimes.asr },
-        { nameBn: 'আসর', endTime: dayTimes.asrPreferredEnd },
-        { nameBn: 'মাগরিব', endTime: dayTimes.isha },
-        { nameBn: 'ইশা (উত্তম সময়)', endTime: dayTimes.middleOfNight },
-      ];
+      const windows = prayerEndWindows(dayTimes);
       for (const w of windows) {
         const triggerDate = new Date(w.endTime.getTime() - 20 * 60000);
         if (triggerDate.getTime() <= now.getTime()) continue;

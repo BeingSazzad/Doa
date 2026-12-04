@@ -30,6 +30,8 @@ export interface PrayerTimesSnapshot {
   asrPreferredEnd: Date;
   lastThirdOfNight: Date;
   middleOfNight: Date;
+  isFriday: boolean;
+  middayNameBn: string;
   forbiddenTimes: ForbiddenPrayerWindow[];
   isForbiddenNow: boolean;
   forbiddenNoticeBn: string | null;
@@ -79,6 +81,12 @@ export function calculatePrayerTimesForLocation(
   const targetDay = new Date(year, month - 1, day, 12, 0, 0, 0);
   const tomorrow = new Date(year, month - 1, day + 1, 12, 0, 0, 0);
 
+  // On Friday the midday prayer is Jumu'ah, not Dhuhr — the whole app (schedule,
+  // countdowns, notifications) must call it জুমা that day. UTC anchor keeps the
+  // weekday tied to the resolved calendar date, not the runtime timezone.
+  const isFriday = new Date(Date.UTC(year, month - 1, day)).getUTCDay() === 5;
+  const middayNameBn = isFriday ? 'জুমা' : 'যোহর';
+
   const times = new PrayerTimes(coordinates, targetDay, params);
   const sunnah = new SunnahTimes(times);
   const yesterdaySunnah = new SunnahTimes(new PrayerTimes(coordinates, yesterday, params));
@@ -93,7 +101,7 @@ export function calculatePrayerTimesForLocation(
   const schedule: { nameBn: string; time: Date; isPrayer: boolean }[] = [
     { nameBn: 'ফজর', time: times.fajr, isPrayer: true },
     { nameBn: 'সূর্যোদয়', time: times.sunrise, isPrayer: false },
-    { nameBn: 'যোহর', time: times.dhuhr, isPrayer: true },
+    { nameBn: middayNameBn, time: times.dhuhr, isPrayer: true },
     { nameBn: 'আসর', time: times.asr, isPrayer: true },
     { nameBn: 'মাগরিব', time: times.maghrib, isPrayer: true },
     { nameBn: 'ইশা', time: times.isha, isPrayer: true },
@@ -148,7 +156,7 @@ export function calculatePrayerTimesForLocation(
     isForbiddenNow = true;
     forbiddenNoticeBn = 'দ্বিপ্রহরের যাওয়াল চলাকালে নামাজ নিষিদ্ধ (সহীহ মুসলিম ৮৩১)।';
   } else if (nowMs < times.asr.getTime()) {
-    currentPrayerNameBn = 'যোহর';
+    currentPrayerNameBn = middayNameBn;
     currentWindowEndTime = times.asr;
   } else if (nowMs < asrPreferredEnd.getTime()) {
     currentPrayerNameBn = 'আসর';
@@ -233,6 +241,8 @@ export function calculatePrayerTimesForLocation(
     asrPreferredEnd,
     lastThirdOfNight: sunnah.lastThirdOfTheNight,
     middleOfNight: sunnah.middleOfTheNight,
+    isFriday,
+    middayNameBn,
     forbiddenTimes,
     isForbiddenNow,
     forbiddenNoticeBn,
