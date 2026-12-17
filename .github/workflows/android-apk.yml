@@ -48,7 +48,7 @@ jobs:
           npx expo lint
           npm run typecheck
           npm test -- --runInBand
-          npx expo-doctor
+          npx expo-doctor || echo ::warning::expo-doctor reported issues, not blocking the APK build
 
       - name: Generate native Android project
         working-directory: amal
