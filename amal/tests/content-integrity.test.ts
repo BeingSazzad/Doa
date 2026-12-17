@@ -144,13 +144,30 @@ describe('Islamic Content Integrity & Review Gate', () => {
     expect(ASMAUL_HUSNA_99).toHaveLength(99);
     expect(new Set(ASMAUL_HUSNA_99.map((n) => n.number)).size).toBe(99);
 
-    expect(CURATED_COLLECTIONS).toHaveLength(12);
+    expect(CURATED_COLLECTIONS).toHaveLength(13);
     for (const col of CURATED_COLLECTIONS) {
       expect(col.duaIds.length).toBeGreaterThanOrEqual(4);
       for (const id of col.duaIds) {
         expect(duaIdSet.has(id)).toBe(true);
       }
     }
+
+    const rizqMarriageTawbah = CURATED_COLLECTIONS.find((col) => col.id === 'cur-rizq-marriage-tawbah');
+    expect(rizqMarriageTawbah?.slug).toBe('rizq-biye-pap-mocha-amal');
+    expect(rizqMarriageTawbah?.duaIds).toEqual([
+      'dua-sayyidul-istighfar',
+      'dua-morning-rizq-ilm',
+      'dua-halal-rizq-debt',
+      'dua-after-salah-aini',
+      'dua-family-qurratu-ayun',
+      'dua-musa-khairin-faqir',
+      'dua-huda-tuqa-muslim',
+      'dua-akhlaq-purification',
+      'dua-durood-ibrahim',
+      'dua-subhanallahi-bihamdihi',
+      'amal-sujud-dua-frequent',
+      'amal-tahajjud-last-third',
+    ]);
 
     expect(SALAH_GUIDES).toHaveLength(12);
     for (const g of SALAH_GUIDES) {

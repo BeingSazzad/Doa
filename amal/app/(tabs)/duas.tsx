@@ -37,6 +37,7 @@ function renderProfileIcon(id: string, color: string) {
     case 'life-jobseeker':
       return <Compass size={18} color={color} />;
     case 'life-unmarried':
+    case 'cur-rizq-marriage-tawbah':
       return <Heart size={18} color={color} />;
     case 'life-parents':
       return <HeartHandshake size={18} color={color} />;
