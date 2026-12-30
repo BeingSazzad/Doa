@@ -97,7 +97,7 @@ export const CURATED_COLLECTIONS: LifestyleProfile[] = [
     nameBn: 'সকালের আমল',
     subtitleBn: 'দিন শুরুর মাসনুন জিকির, সুরক্ষা ও বরকতের দোয়া',
     interestIds: ['int-rizq', 'int-protection'],
-    duaIds: ['dua-after-waking', 'dua-morning-rizq-ilm', 'dua-subhanallahi-bihamdihi', 'dua-gratitude-blessings', 'dua-sayyidul-istighfar'],
+    duaIds: ['dua-after-waking', 'dua-morning-rizq-ilm', 'dua-subhanallahi-bihamdihi', 'dua-gratitude-blessings', 'dua-sayyidul-istighfar', 'dua-afwa-afiyah-morning-evening'],
   },
   {
     id: 'cur-evening',
@@ -105,7 +105,7 @@ export const CURATED_COLLECTIONS: LifestyleProfile[] = [
     nameBn: 'সন্ধ্যার আমল',
     subtitleBn: 'সন্ধ্যাকালীন সুরক্ষা, কৃতজ্ঞতা ও প্রশান্তির দোয়া',
     interestIds: ['int-protection', 'int-peace'],
-    duaIds: ['dua-three-quls-protection', 'dua-protection-morning-evening', 'dua-subhanallahi-bihamdihi', 'dua-poverty-kufr-protection', 'dua-sayyidul-istighfar'],
+    duaIds: ['dua-three-quls-protection', 'dua-protection-morning-evening', 'dua-subhanallahi-bihamdihi', 'dua-poverty-kufr-protection', 'dua-sayyidul-istighfar', 'dua-afwa-afiyah-morning-evening'],
   },
   {
     id: 'cur-sleep',
@@ -206,6 +206,6 @@ export const CURATED_COLLECTIONS: LifestyleProfile[] = [
     nameBn: 'বিপদের সময় দোয়া',
     subtitleBn: 'অস্থিরতা, তাওয়াক্কুল, রাগ নিয়ন্ত্রণ ও সঙ্কটমোচন',
     interestIds: ['int-peace', 'int-protection'],
-    duaIds: ['dua-yunus', 'dua-distress-ya-hayyu', 'dua-hasbunallah', 'dua-debt-anxiety-bukhari', 'dua-anger-protection'],
+    duaIds: ['dua-yunus', 'dua-distress-ya-hayyu', 'dua-distress-azimul-halim', 'dua-hasbunallah', 'dua-debt-anxiety-bukhari', 'dua-anger-protection'],
   },
 ];

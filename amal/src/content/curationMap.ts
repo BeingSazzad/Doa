@@ -66,6 +66,7 @@ export const CANONICAL_TOPIC_ORDER: readonly string[] = [
   'dua-three-quls-protection',
   'dua-ayat-ul-kursi',
   'dua-protection-morning-evening',
+  'dua-afwa-afiyah-morning-evening',
 
   // ৯. সুস্থতা ও শিফা
   'dua-shifa-bukhari',
@@ -76,6 +77,7 @@ export const CANONICAL_TOPIC_ORDER: readonly string[] = [
   // ১০. দুশ্চিন্তা ও মানসিক প্রশান্তি
   'dua-yunus',
   'dua-distress-ya-hayyu',
+  'dua-distress-azimul-halim',
   'dua-hasbunallah',
   'dua-anger-protection',
 
@@ -147,5 +149,7 @@ export const CURATED_RELATED_MAP: Record<string, string[]> = {
   'dua-shifa-bukhari': ['dua-pain-muslim', 'dua-ayyub-illness', 'dua-visit-sick-abu-dawud', 'dua-three-quls-protection'],
   'dua-pain-muslim': ['dua-shifa-bukhari', 'dua-ayyub-illness', 'dua-visit-sick-abu-dawud', 'dua-protection-morning-evening'],
   'dua-knowledge-increase': ['dua-useful-knowledge-tirmidhi', 'dua-morning-rizq-ilm', 'dua-musa-clarity', 'amal-quran-learn-teach-letter'],
+  'dua-afwa-afiyah-morning-evening': ['dua-protection-morning-evening', 'dua-sayyidul-istighfar', 'dua-gratitude-blessings', 'dua-three-quls-protection'],
+  'dua-distress-azimul-halim': ['dua-yunus', 'dua-distress-ya-hayyu', 'dua-hasbunallah', 'dua-debt-anxiety-bukhari'],
   'dua-ibrahim-salah-parents': ['dua-parents-mercy', 'dua-family-qurratu-ayun', 'dua-rabbana-atina', 'amal-sadaqah-jariyah'],
 };
